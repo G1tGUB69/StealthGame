@@ -20,6 +20,12 @@ extends Resource
 ## Physics layers that block line of sight (layer 1 = world).
 @export_flags_3d_physics var sight_blocking_mask: int = 1
 
+@export_group("Light")
+## How strongly darkness slows detection: time = detection_time / light^exponent.
+@export var light_exponent: float = 1.0
+## At or below this light level the guard cannot detect the player at all.
+@export var dark_threshold: float = 0.01
+
 @export_group("Detection")
 ## Seconds of continuous sight to fill suspicion and catch the player.
 @export var detection_time: float = 0.6

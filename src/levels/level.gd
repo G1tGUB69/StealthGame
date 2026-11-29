@@ -11,6 +11,11 @@ extends Node3D
 ##   --color=<i>      start wearing palette color i (0 = Red)
 ##   --blend          blend into the wall at the spawn point on start
 ##   --default-camera use default camera options; don't load or save user ones
+##   --lights-off     start with every light zone switched off
+##   --lights-dim=<i> start every light zone at dim step i (0 = 100%, 3 = 25%)
+
+## Level-wide lighting values (outdoor light level, dim steps).
+@export var lighting: LightingTuning
 
 @onready var player: Player = $Player
 @onready var camera_rig: CameraRig = $CameraRig
@@ -26,6 +31,7 @@ func _ready() -> void:
 		guard.player = player
 		guard.player_spotted.connect(_on_player_spotted)
 	goal.reached.connect(_on_goal_reached)
+	player.ambient_light_level = lighting.outdoor_light_level
 	player.respawned.connect(camera_rig.snap_to_focus)
 	hud.setup(player, camera_rig)
 	camera_menu.setup(camera_rig)
@@ -46,6 +52,14 @@ func _apply_launch_args(args: PackedStringArray) -> void:
 			camera_rig.snap_to_focus()
 		elif arg.begins_with("--color="):
 			color_wheel.choose(arg.get_slice("=", 1).to_int())
+		elif arg.begins_with("--lights-dim="):
+			var steps := arg.get_slice("=", 1).to_int()
+			for zone: LightZone in _light_zones():
+				for i: int in steps:
+					zone.cycle_dim()
+	if "--lights-off" in args:
+		for zone: LightZone in _light_zones():
+			zone.set_on(false)
 	if "--anchor-mode" in args:
 		camera_rig.set_lock_mode(CameraSettings.LockMode.ANCHOR)
 		camera_rig.snap_to_focus()
@@ -57,6 +71,14 @@ func _apply_launch_args(args: PackedStringArray) -> void:
 		color_wheel.open()
 	if "--camera-menu" in args:
 		camera_menu.open()
+
+
+func _light_zones() -> Array[LightZone]:
+	var zones: Array[LightZone] = []
+	for node: Node in $Lights.get_children():
+		if node is LightZone:
+			zones.append(node as LightZone)
+	return zones
 
 
 func _on_player_spotted(_guard: Guard) -> void:

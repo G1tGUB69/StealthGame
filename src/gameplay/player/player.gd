@@ -15,6 +15,10 @@ signal color_changed(index: int)
 signal blend_changed(is_blended: bool, box: ColorBox)
 ## Blend was pressed with no colored wall in reach.
 signal blend_failed
+## Light at the player's position changed (0 = full dark, 1 = full light).
+signal light_level_changed(level: float)
+## A [LightSwitch] came into or went out of reach (null = none in reach).
+signal switch_in_reach_changed(light_switch: LightSwitch)
 signal respawned
 
 @export var tuning: PlayerTuning
@@ -27,8 +31,15 @@ var color_index: int = 0
 ## +1 facing right, -1 facing left.
 var facing: int = 1
 var spawn_position: Vector3
+## Light level where no [LightZone] covers the player. Injected by the level.
+var ambient_light_level: float = 1.0
+## Current light level at the player (see [method get_light_level]).
+var light_level: float = 1.0
 
 var _shadow_zone_count: int = 0
+var _light_zones: Array[LightZone] = []
+var _zone_levels: PackedFloat32Array = PackedFloat32Array()
+var _switches: Array[LightSwitch] = []
 var _color_boxes: Array[ColorBox] = []
 var _blend_box: ColorBox
 var _coyote_timer: float = 0.0
@@ -62,6 +73,12 @@ func _physics_process(delta: float) -> void:
 	_update_timers(delta)
 
 	var axis := Input.get_axis(&"move_left", &"move_right")
+	var light_switch := get_switch_in_reach()
+	if light_switch != null:
+		if Input.is_action_just_pressed(&"interact"):
+			light_switch.toggle()
+		elif Input.is_action_just_pressed(&"dim_light"):
+			light_switch.cycle_dim()
 	if Input.is_action_just_pressed(&"blend"):
 		toggle_blend()
 	elif is_blended and (not is_zero_approx(axis) or Input.is_action_just_pressed(&"jump")):
@@ -91,6 +108,44 @@ func _physics_process(delta: float) -> void:
 	if global_position.y < tuning.kill_height:
 		respawn()
 	_update_hidden()
+	_update_light_level()
+
+
+## Light level at the player: the brightest [LightZone] covering them, or
+## [member ambient_light_level] outside every zone. 0 = full dark.
+func get_light_level() -> float:
+	return light_level
+
+
+## Called by [LightZone] on enter.
+func enter_light_zone(zone: LightZone) -> void:
+	if not _light_zones.has(zone):
+		_light_zones.append(zone)
+	_update_light_level()
+
+
+## Called by [LightZone] on exit.
+func exit_light_zone(zone: LightZone) -> void:
+	_light_zones.erase(zone)
+	_update_light_level()
+
+
+## The light switch the player can use right now, or null.
+func get_switch_in_reach() -> LightSwitch:
+	return null if _switches.is_empty() else _switches.back()
+
+
+## Called by [LightSwitch] on enter.
+func enter_switch(light_switch: LightSwitch) -> void:
+	if not _switches.has(light_switch):
+		_switches.append(light_switch)
+	switch_in_reach_changed.emit(get_switch_in_reach())
+
+
+## Called by [LightSwitch] on exit.
+func exit_switch(light_switch: LightSwitch) -> void:
+	_switches.erase(light_switch)
+	switch_in_reach_changed.emit(get_switch_in_reach())
 
 
 ## True while every guard is unable to see the player (crouched in shadow).
@@ -226,6 +281,16 @@ func _set_body_height(height: float) -> void:
 	_capsule.height = height
 	_shape_node.position.y = height * 0.5
 	_visual.scale.y = height / tuning.stand_height
+
+
+func _update_light_level() -> void:
+	_zone_levels.resize(_light_zones.size()) # reused buffer, no per-frame allocation
+	for i: int in _light_zones.size():
+		_zone_levels[i] = _light_zones[i].get_light_level()
+	var level := LightZone.combined_level(_zone_levels, ambient_light_level)
+	if not is_equal_approx(level, light_level):
+		light_level = level
+		light_level_changed.emit(level)
 
 
 func _update_hidden() -> void:

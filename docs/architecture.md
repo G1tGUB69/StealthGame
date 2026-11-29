@@ -12,6 +12,8 @@
   - `ChromaPalette.distance`
   - `ChromaGuardTuning.detection_time_for`
   - `ColorWheel.index_for_offset`
+  - `Guard.detection_time_in_light`
+  - `LightZone.combined_level`
 
 ## Scene tree (level_01.tscn)
 
@@ -21,6 +23,8 @@ Level01 (level.gd)
 ├── Geometry           CSGBox3D platforms, walls, crate (collision layer 1 = world)
 ├── ShadowZones        ShadowZone areas (mask 2 = player)
 ├── ColorWall          7 ColorBox areas (one per rainbow color)
+├── Lights             LightZone ×3 (lamp, OmniLight3D, darkness overlay)
+├── Switches           LightSwitch ×3 (target_paths → zones)
 ├── Guards             guard.tscn ×3 + chroma_guard.tscn (group "guard")
 ├── CameraAnchors      Marker3D nodes (group "camera_anchor")
 ├── Goal               Goal area
@@ -39,9 +43,12 @@ Level01 (level.gd)
 | `PlayerTuning` | `src/gameplay/player/player_tuning.gd` | Movement and blend data |
 | `ChromaPalette` | `src/gameplay/color/chroma_palette.gd` | Named colors and the distance rule (named so it doesn't clash with Godot's built-in `ColorPalette`) |
 | `ColorBox` | `src/gameplay/color/color_box.gd` | Colored wall panel, a reach trigger and a label |
-| `Guard` | `src/gameplay/stealth/guard.gd` | Patrol, sight check, suspicion, cone. The virtual `current_detection_time()` sets how fast it detects |
+| `Guard` | `src/gameplay/stealth/guard.gd` | Patrol, sight check, suspicion, cone. `current_detection_time()` (virtual) is then scaled by the light via `detection_time_in_light()` |
 | `ChromaGuard` | `src/gameplay/stealth/chroma_guard.gd` | Overrides `current_detection_time()` using the player's blend color distance |
 | `GuardTuning` / `ChromaGuardTuning` | `src/gameplay/stealth/` | Guard data. The Chroma version adds the close-color rules |
+| `LightZone` | `src/gameplay/lighting/light_zone.gd` | Lit area: on/off, dim steps, lamp, darkness overlay |
+| `LightSwitch` | `src/gameplay/lighting/light_switch.gd` | Controls zones (E toggles, F dims). Indicator light |
+| `LightingTuning` | `src/gameplay/lighting/lighting_tuning.gd` | Dim steps, outdoor light level, overlay and lamp values |
 | `ShadowZone` | `src/gameplay/stealth/shadow_zone.gd` | Dark area. Crouching inside it hides the player |
 | `Goal` | `src/gameplay/level/goal.gd` | Level exit trigger |
 | `CameraRig` / `CameraSettings` | `src/core/camera/` | Camera focus, view and persistence |
@@ -56,6 +63,8 @@ Level01 (level.gd)
 | `ColorWheel` | `color_chosen(index)` | level → `Player.set_color_index` |
 | `Player` | `color_changed`, `blend_changed`, `blend_failed` | HUD swatch, blend status, hint message |
 | `Player` | `hidden_changed`, `crouch_changed` | HUD status |
+| `Player` | `light_level_changed`, `switch_in_reach_changed` | HUD light readout, switch prompt |
+| `LightZone` | `light_changed(level)` | LightSwitch indicator |
 | `Player` | `respawned` | `CameraRig.snap_to_focus()` |
 | `Guard` / `ChromaGuard` | `player_spotted` | level → HUD "SPOTTED!", `Player.respawn()` |
 | `CameraRig` | `settings_changed` | menu sync, HUD camera label |
@@ -66,7 +75,7 @@ Level01 (level.gd)
 | Layer | Name | Used by |
 |---|---|---|
 | 1 | world | CSG geometry. It also blocks the guards' line of sight |
-| 2 | player | Player body. Shadow zones, color boxes and the goal detect it |
+| 2 | player | Player body. Shadow zones, color boxes, light zones, switches and the goal detect it |
 
 ## Engine notes
 

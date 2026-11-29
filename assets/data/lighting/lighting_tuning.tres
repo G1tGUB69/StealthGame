@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="LightingTuning" format=3]
+
+[ext_resource type="Script" path="res://src/gameplay/lighting/lighting_tuning.gd" id="1_lighting"]
+
+[resource]
+script = ExtResource("1_lighting")
+dim_levels = PackedFloat32Array(1, 0.75, 0.5, 0.25)
+outdoor_light_level = 1.0
+darkness_alpha = 0.85
+lamp_energy = 2.5
+lamp_range_padding = 2.0

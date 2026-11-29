@@ -54,6 +54,32 @@ seen, the time needed to catch them depends on their camouflage:
 - Formula: `time_to_detect(d) = INF if d == 0; close_detection_time if 0 < d ≤ close_max_distance; detection_time otherwise`,
   where `d` is the color distance and `d = −1` means not blended.
 
+### Lighting (`assets/data/lighting/lighting_tuning.tres`)
+
+- **Light zones**: areas lit by a hanging lamp. Level 01 has three, covering Guard 1 (x 14 to 30), the ledge (x 52.5 to 67.5) and Guard 3 (x 73 to 87).
+  The Chroma Guard's color wall stays lit by daylight, so you still need the right color there.
+- **Light switches**: wall panels placed before each zone (x 12.5, 50 and 68). In reach:
+  - **E** turns the zone's lights **on/off**. Turning them back on restores the last dim step.
+  - **F** cycles the dim step through `dim_levels` = 100% → 75% → 50% → 25% → 100%. It also turns the lights on if they were off.
+  - The indicator is green with brightness matching the level, or red when off. The HUD shows a prompt.
+- **Light at the player** = the brightest zone covering them. Outside every zone it is `outdoor_light_level` (1.0).
+  So an **off zone is fully dark** even though it is outdoors.
+- **Effect on detection** (all guards, including the Chroma Guard), in `guard_tuning.tres` and `chroma_guard_tuning.tres`:
+  - `time_in_light = base_time / light ^ light_exponent`, with `light_exponent = 1`.
+  - If `light ≤ dark_threshold` (0.01), the result is **INF**: no guard can detect you in full dark.
+  - `base_time` is the guard's own detection time (after any Chroma color rule). A perfect color match stays undetectable whatever the light.
+
+| Light | Normal guard (0.6 s) | Chroma Guard, wrong color (1.5 s) | Chroma Guard, close color (5 s) |
+|---|---|---|---|
+| 100% | 0.6 s | 1.5 s | 5 s |
+| 75% | 0.8 s | 2.0 s | 6.7 s |
+| 50% | 1.2 s | 3.0 s | 10 s |
+| 25% | 2.4 s | 6.0 s | 20 s |
+| Off | never | never | never |
+
+> Design note: "dimming reduces the detection" is read as dimmer light = **slower** detection, which leads naturally to "no detection in full dark".
+> To flip it, change the formula in `Guard.detection_time_in_light`.
+
 ### Movement (`assets/data/player/player_tuning.tres`)
 
 | Value | Default | Notes |
@@ -83,11 +109,11 @@ seen, the time needed to catch them depends on their camouflage:
 | Section | X range | Challenge |
 |---|---|---|
 | Start | 0 to 12 | Steps that teach jumping |
-| Guard 1 | 18 to 25 | Hide behind the crate or in Shadow 1 (x 27.5) |
+| Guard 1 | 18 to 25 | Hide behind the crate or in Shadow 1 (x 27.5), or turn off the lights at the switch (x 12.5) |
 | Gap | 30 to 34 | Running jump |
 | **Color wall + Chroma Guard** | 35.5 to 47.5 | Pick the matching color and blend while the Chroma Guard (patrol 37.5 to 46.5) passes |
-| Guard 2 (ledge) | 53 to 67, y 3 | Wait in Shadow 2 at the ledge edge |
-| Guard 3 | 76 to 84 | Hide in Shadow 3, or take the overpass |
+| Guard 2 (ledge) | 53 to 67, y 3 | Wait in Shadow 2, or use the switch on the ledge step (x 50) |
+| Guard 3 | 76 to 84 | Hide in Shadow 3, take the overpass, or use the switch (x 68) |
 | Exit | 92 | Goal |
 
 ## The character
@@ -110,4 +136,6 @@ Every part under `Visual/Skin` shares one material that takes the current color.
 - Color-shift animation and sound when changing color.
 - Walls with patterns or two colors.
 - Normal guards could get a partial bonus from blending.
+- Guards that notice lights going off and come to investigate, or switch them back on.
+- Flashlight guards that carry their own light.
 - Checkpoints instead of a full restart.

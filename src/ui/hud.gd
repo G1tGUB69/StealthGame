@@ -9,6 +9,8 @@ var _status_label: Label
 var _camera_label: Label
 var _color_swatch: ColorRect
 var _color_label: Label
+var _light_label: Label
+var _switch_prompt: Label
 var _message_label: Label
 var _message_timer: float = 0.0
 var _player: Player
@@ -25,21 +27,25 @@ func _ready() -> void:
 	_color_swatch.size = Vector2(22, 22)
 	add_child(_color_swatch)
 	_color_label = _add_label(Vector2(46, 66), 18)
+	_light_label = _add_label(Vector2(16, 96), 18)
+
+	_switch_prompt = _add_label(Vector2.ZERO, 20)
+	_make_full_width(_switch_prompt, 1.0, -84.0)
+	_switch_prompt.modulate = Color(1.0, 0.95, 0.7)
 
 	var controls := _add_label(Vector2(16, 0), 14)
 	controls.anchor_top = 1.0
 	controls.anchor_bottom = 1.0
 	controls.offset_top = -34.0
-	controls.text = "A/D move   Space jump   S crouch   Q (hold) color wheel   1-7 color   B blend into wall   Esc camera"
+	controls.text = "A/D move   Space jump   S crouch   Q color wheel   1-7 color   B blend   E light on/off   F dim   Esc camera"
 	controls.modulate = Color(1, 1, 1, 0.7)
 	_message_label = _add_label(Vector2.ZERO, 40)
-	_message_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_message_label.offset_top = 90.0
-	_message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_message_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_make_full_width(_message_label, 0.0, 90.0)
 
 
 func _process(delta: float) -> void:
+	if _player != null and _player.get_switch_in_reach() != null:
+		_refresh_switch_prompt() # the switch's zone may not cover the player
 	if _message_timer > 0.0:
 		_message_timer -= delta
 		if _message_timer <= 0.0:
@@ -57,8 +63,34 @@ func setup(player: Player, rig: CameraRig) -> void:
 	player.blend_failed.connect(func() -> void:
 		show_message("No colored wall to blend into", Color(1, 1, 1, 0.8), 1.2))
 	rig.settings_changed.connect(func(_s: CameraSettings) -> void: _refresh_camera())
+	player.light_level_changed.connect(func(_l: float) -> void: _refresh_light())
+	player.switch_in_reach_changed.connect(func(_s: LightSwitch) -> void: _refresh_switch_prompt())
 	_refresh_status()
 	_refresh_camera()
+	_refresh_light()
+	_refresh_switch_prompt()
+
+
+func _refresh_light() -> void:
+	var level := _player.get_light_level()
+	if level <= 0.0:
+		_light_label.text = "Light: DARK (undetectable)"
+		_light_label.modulate = Color(0.55, 0.65, 1.0)
+	else:
+		_light_label.text = "Light: %d%%" % roundi(level * 100.0)
+		_light_label.modulate = Color(1.0, 0.95, 0.6).lerp(Color(0.6, 0.65, 0.8), 1.0 - level)
+	_refresh_status()
+	_refresh_switch_prompt()
+
+
+func _refresh_switch_prompt() -> void:
+	var light_switch := _player.get_switch_in_reach()
+	if light_switch == null:
+		_switch_prompt.text = ""
+		return
+	var level := light_switch.get_light_level()
+	var state := "OFF" if level <= 0.0 else "%d%%" % roundi(level * 100.0)
+	_switch_prompt.text = "Lights %s    [E] on/off    [F] dim" % state
 
 
 ## Shows [param text] in the centre for [member message_duration] seconds (0 = until replaced).
@@ -86,6 +118,9 @@ func _refresh_status() -> void:
 		else:
 			_status_label.text = "BLENDED: wrong color (%s wall)" % wall
 			_status_label.modulate = Color(1.0, 0.6, 0.5)
+	elif _player.get_light_level() <= 0.0:
+		_status_label.text = "IN THE DARK"
+		_status_label.modulate = Color(0.55, 0.65, 1.0)
 	elif _player.is_hidden():
 		_status_label.text = "HIDDEN"
 		_status_label.modulate = Color(0.5, 1.0, 0.8)
@@ -102,6 +137,20 @@ func _refresh_camera() -> void:
 	if _rig.settings.lock_mode == CameraSettings.LockMode.ANCHOR and _rig.get_current_anchor():
 		text = "Camera: anchor '%s'" % _rig.get_current_anchor().name
 	_camera_label.text = text
+
+
+## Stretches [param label] across the screen, centred, at [param offset_y]
+## from the top ([param anchor_y] = 0) or the bottom ([param anchor_y] = 1).
+func _make_full_width(label: Label, anchor_y: float, offset_y: float) -> void:
+	label.anchor_left = 0.0
+	label.anchor_right = 1.0
+	label.anchor_top = anchor_y
+	label.anchor_bottom = anchor_y
+	label.offset_left = 0.0
+	label.offset_right = 0.0
+	label.offset_top = offset_y
+	label.offset_bottom = offset_y + 48.0
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
 func _add_label(pos: Vector2, font_size: int) -> Label:

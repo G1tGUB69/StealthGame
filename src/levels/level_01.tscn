@@ -13,6 +13,9 @@
 [ext_resource type="Resource" path="res://assets/data/color/rainbow_palette.tres" id="11_palette"]
 [ext_resource type="PackedScene" path="res://src/gameplay/stealth/chroma_guard.tscn" id="12_chroma"]
 [ext_resource type="Script" path="res://src/ui/color_wheel.gd" id="13_wheel"]
+[ext_resource type="Script" path="res://src/gameplay/lighting/light_zone.gd" id="14_lightzone"]
+[ext_resource type="Script" path="res://src/gameplay/lighting/light_switch.gd" id="15_lightswitch"]
+[ext_resource type="Resource" path="res://assets/data/lighting/lighting_tuning.tres" id="16_lighting"]
 
 [sub_resource type="Environment" id="Environment_main"]
 background_mode = 1
@@ -32,6 +35,7 @@ albedo_color = Color(0.55, 0.38, 0.22, 1)
 
 [node name="Level01" type="Node3D"]
 script = ExtResource("1_level")
+lighting = ExtResource("16_lighting")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_main")
@@ -174,6 +178,43 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.5, 0, 0)
 script = ExtResource("10_colorbox")
 palette = ExtResource("11_palette")
 color_index = 6
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Zone_Guard1" type="Area3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, 0)
+script = ExtResource("14_lightzone")
+lighting = ExtResource("16_lighting")
+size = Vector3(16, 6, 2.2)
+
+[node name="Zone_Ledge" type="Area3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 3, 0)
+script = ExtResource("14_lightzone")
+lighting = ExtResource("16_lighting")
+size = Vector3(15, 5, 2.2)
+
+[node name="Zone_Guard3" type="Area3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 0, 0)
+script = ExtResource("14_lightzone")
+lighting = ExtResource("16_lighting")
+size = Vector3(14, 6.5, 2.2)
+
+[node name="Switches" type="Node3D" parent="."]
+
+[node name="Switch_Guard1" type="Area3D" parent="Switches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, 0)
+script = ExtResource("15_lightswitch")
+target_paths = Array[NodePath]([NodePath("../../Lights/Zone_Guard1")])
+
+[node name="Switch_Ledge" type="Area3D" parent="Switches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 1.5, 0)
+script = ExtResource("15_lightswitch")
+target_paths = Array[NodePath]([NodePath("../../Lights/Zone_Ledge")])
+
+[node name="Switch_Guard3" type="Area3D" parent="Switches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68, 0, 0)
+script = ExtResource("15_lightswitch")
+target_paths = Array[NodePath]([NodePath("../../Lights/Zone_Guard3")])
 
 [node name="Guards" type="Node3D" parent="."]
 

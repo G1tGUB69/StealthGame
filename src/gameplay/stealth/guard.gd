@@ -41,7 +41,10 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if suspicion <= 0.0:
 		_patrol(delta) # guards freeze and stare while suspicious
-	var time_to_detect := current_detection_time() if can_see_player() else INF
+	var time_to_detect := INF
+	if can_see_player():
+		time_to_detect = detection_time_in_light(current_detection_time(),
+			player.get_light_level(), tuning.light_exponent, tuning.dark_threshold)
 	if is_finite(time_to_detect):
 		suspicion = minf(suspicion + delta / maxf(time_to_detect, 0.01), 1.0)
 	else:
@@ -75,6 +78,17 @@ func can_see_player() -> bool:
 ## subclasses (see [ChromaGuard]).
 func current_detection_time() -> float:
 	return tuning.detection_time
+
+
+## Scales a detection time by the light on the player. Dimmer light =
+## slower detection: [code]base / light^exponent[/code], so 50% light doubles
+## the time and 25% quadruples it (exponent 1). At or below
+## [param dark_threshold] the player cannot be detected ([constant @GDScript.INF]).
+static func detection_time_in_light(base_time: float, light: float, exponent: float,
+		dark_threshold: float) -> float:
+	if light <= dark_threshold or is_inf(base_time):
+		return INF
+	return base_time / pow(minf(light, 1.0), exponent)
 
 
 ## Pure cone test, unit-testable. [param forward] and [param to_target] need not be normalised.

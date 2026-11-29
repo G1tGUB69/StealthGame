@@ -9,6 +9,7 @@ character or to fixed anchors.
 ![Blended into the orange wall: the Chroma Guard can't see you](docs/screenshots/blended_match.png)
 ![Wrong color: the Chroma Guard's cone turns red](docs/screenshots/chroma_wall.png)
 ![Color wheel](docs/screenshots/color_wheel.png)
+![Lights switched off: the guard can't detect you](docs/screenshots/lights_off.png)
 ![Camera settings menu](docs/screenshots/camera_settings_menu.png)
 
 ## Features
@@ -21,6 +22,10 @@ character or to fixed anchors.
   - **Same color** as the wall: it never detects you.
   - **Close color** (a neighbour on the wheel, e.g. Orange on a Red wall): it detects you slowly, in 5 s.
   - **Any other color**, or not blended: it detects you in **X = 1.5 s**.
+- **Lighting**: three guard areas are lit by lamps with wall switches.
+  - **E** at a switch turns the lights on/off. **F** dims them: 100% → 75% → 50% → 25%.
+  - Dimmer light makes every guard **slower to detect you**: detection time ÷ light level, so 50% = ×2 and 25% = ×4.
+  - In **full dark** (lights off) no guard can detect you.
 - **Stealth**: normal guards with vision cones, sight blocked by walls and crates, crouching inside shadow zones to hide.
 - **Platforming**: run, variable-height jump, coyote time, jump buffering, crouch.
 - **Horizontal-scrolling camera** with look-ahead and a vertical dead zone.
@@ -36,6 +41,8 @@ character or to fixed anchors.
 | Color wheel | Hold Q, aim with the mouse, release (or click) |
 | Pick color directly | 1–7 (Red … Violet) |
 | Blend into wall / step out | B |
+| Light switch on/off (at a switch) | E |
+| Dim light 100/75/50/25% (at a switch) | F |
 | Camera settings menu | Esc |
 | Zoom | Mouse wheel |
 | Toggle lock character/anchor | C |
@@ -60,6 +67,8 @@ Launch options go after `--`, for example `godot --path . -- --spawn-x=37.5 --co
 | `--spawn-x=<x>` | Start the player at this X (the color wall is at 35.5–47.5) |
 | `--color=<i>` | Start wearing color i (0 = Red … 6 = Violet) |
 | `--blend` | Blend into the wall at the spawn point |
+| `--lights-off` | Start with every light zone off |
+| `--lights-dim=<i>` | Start every light zone at dim step i (1 = 75%, 2 = 50%, 3 = 25%) |
 | `--default-camera` | Use default camera options and don't save them (for screenshots) |
 
 ## Tests
@@ -74,10 +83,15 @@ godot --headless --path . -s res://tests/unit/camera/camera_rig_test.gd
 godot --headless --path . -s res://tests/unit/color/chroma_detection_test.gd
 ```
 
+```powershell
+godot --headless --path . -s res://tests/unit/lighting/lighting_test.gd
+```
+
 They cover:
 - color distance on the wheel, including Violet wrapping round to Red;
 - Chroma Guard detection times for a match, a close color, a wrong color and no blend;
 - color wheel segment picking;
+- light-scaled detection time (100/75/50/25% and full dark) and overlapping light zones;
 - camera follow math and settings clamping;
 - the guard vision cone test.
 
@@ -85,10 +99,11 @@ They cover:
 
 ```
 project.godot
-assets/data/            Tuning resources (.tres): camera, player, guards, rainbow palette
+assets/data/            Tuning resources (.tres): camera, player, guards, rainbow palette, lighting
 src/core/camera/        CameraRig + CameraSettings
 src/gameplay/player/    Chameleon player controller and scene
 src/gameplay/color/     ChromaPalette, ColorBox (blendable wall)
+src/gameplay/lighting/  LightZone, LightSwitch, LightingTuning
 src/gameplay/stealth/   Guard, ChromaGuard, ShadowZone
 src/gameplay/level/     Goal
 src/levels/             Level scenes + level wiring script
