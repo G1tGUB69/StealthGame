@@ -7,69 +7,153 @@ horizontal-scrolling camera can be zoomed, rotated on all three axes, and locked
 character or to fixed anchors.
 
 ![Blended into the orange wall: the Chroma Guard can't see you](docs/screenshots/blended_match.png)
-![Wrong color: the Chroma Guard's cone turns red](docs/screenshots/chroma_wall.png)
-![Color wheel](docs/screenshots/color_wheel.png)
-![Lights switched off: the guard can't detect you](docs/screenshots/lights_off.png)
-![A big noise: the guard hears it inside its hearing zone and turns](docs/screenshots/hearing_big_noise.png)
-![Hiding in the floor trap with no air left: life drops](docs/screenshots/hide_trap_no_air.png)
-![Getting into the wardrobe](docs/screenshots/hide_wardrobe_open.png)
-![Blended into the Green climb wall mid-climb, at the wall-mounted light switch](docs/screenshots/climb_blended_green.png)
-![Up the Orange wall onto the perch above the color wall](docs/screenshots/climb_perch.png)
-![Swinging on the tongue from the beam over the gap](docs/screenshots/tongue_swing.png)
-![The tongue taps a guard: only a "?"](docs/screenshots/tongue_guard.png)
-![Camera settings menu](docs/screenshots/camera_settings_menu.png)
-![Tuning menu, Detection tab](docs/screenshots/tuning_detection.png)
-![Tuning menu, Lighting tab](docs/screenshots/tuning_lighting.png)
+
+> Click a section to expand it.
 
 ## Features
 
-- **Chameleon camouflage**
-  - **Color wheel** (hold Q): choose one of the 7 rainbow colors. Time slows while the wheel is open. Keys 1–7 pick a color directly.
-  - **Color wall**: 7 colored boxes along the ground, one per rainbow color.
-  - **Blend (B)**: press B while touching a box to blend into the wall. Press B again, move or jump to step out.
-- **Chroma Guard**: a new enemy that judges your camouflage.
+<details>
+<summary><b>🦎 Chameleon camouflage & the Chroma Guard</b></summary>
+
+- **Color wheel** (hold Q): choose one of the 7 rainbow colors. Time slows while the wheel is open. Keys 1–7 pick a color directly.
+- **Color wall**: 7 colored boxes along the ground, one per rainbow color.
+- **Blend (B)**: press B while touching a box to blend into the wall. Press B again, move or jump to step out.
+- **Chroma Guard**: an enemy that judges your camouflage.
   - **Same color** as the wall: it never detects you.
   - **Close color** (a neighbour on the wheel, e.g. Orange on a Red wall): it detects you slowly, in 5 s.
   - **Any other color**, or not blended: it detects you in **X = 1.5 s**.
-- **Lighting**: three guard areas are lit by lamps with wall switches.
-  - **E** at a switch turns the lights on/off. **F** dims them: 100% → 75% → 50% → 25%.
-  - Dimmer light makes every guard **slower to detect you**: detection time ÷ light level, so 50% = ×2 and 25% = ×4.
-  - In **full dark** (lights off) no guard can detect you.
-- **Audio detection**: every enemy hears you inside a hearing zone that depends on how loud you are.
-  - **Big** noise: jumping, or landing after a fall. **Fair** noise: every running step.
-  - **Small** noise: blending in or out, crouching down, and every crouch-walking step. Standing still or staying blended is silent.
-  - A heard noise adds suspicion, turns the guard toward the sound and shows **?**. Hearing ignores light.
-  - Zone sizes and suspicion per noise are set per enemy in the Tuning menu's **Hearing** tab. **H** shows every guard's zones.
-- **Climbable walls**: tall rainbow-colored panels on the background.
-  - **Hold W/↑** at one to grab it. W/S climb, A/D shuffle sideways, and at the top you hop onto the ledge. **Space** jumps off.
-  - Every climbing move is a *small* noise. They are colored walls, so **B blends you in mid-climb** and the Chroma Guard judges the color.
-  - Light switches still work while you're on a wall: one is mounted halfway up the ledge's Green wall.
-  - Level 01 has Blue (start), Orange (to a new perch above the color wall), Green (to the ledge) and Indigo (to the overpass).
-- **Tongue** (R or right mouse button), 7 m reach. Aimed up-forward by default; hold **W** for straight up, **S** for straight ahead.
-  - **Ceiling or the underside of a platform**: it sticks and you hang like a rope. A/D swing, W/S reel in or out, Space or R let go and keep your momentum.
-    Three high beams (over the gap, above the color wall, between the ledge and the overpass) and every platform underside are grapple points.
-  - **Light switch**: turns it on or off (dimming stays on F).
-  - **Fly**: pulls it in and eats it for its life.
-  - **Guard**: only makes it show **?**. No damage and no suspicion.
-  - Sticking to a ceiling is a *small* noise. Tongue and climbing values are in the Tuning menu's **Movement** tab.
-- **Flies**: buzzing bonus pickups (6 in level 01). Touch one for **+15 life**. It comes back after 30 s. Both values are in the Tuning menu (Survival tab → Flies).
-- **Hiding props**: press **E** in reach to get in, and E again to get out. Inside you are invisible to every guard and silent. Getting in or out is a *small* noise.
-  - **Trap** below the ground: small oxygen (4 s). **Chest** on the ground: medium (8 s). **Wardrobe** against the back wall: big (15 s).
-  - When the oxygen timer drops below 0, the chameleon **loses life** (20 per second). At 0 life it passes out and respawns with full life.
-  - The HUD shows a life bar, plus an oxygen bar while you're hidden.
-- **Stealth**: normal guards with vision cones, sight blocked by walls and crates, crouching inside shadow zones to hide.
+
+![Wrong color: the Chroma Guard's cone turns red](docs/screenshots/chroma_wall.png)
+![Color wheel](docs/screenshots/color_wheel.png)
+
+</details>
+
+<details>
+<summary><b>💡 Lighting</b></summary>
+
+- Three guard areas are lit by lamps with wall switches.
+- **E** at a switch turns the lights on/off. **F** dims them: 100% → 75% → 50% → 25%. The dim steps are editable in the Tuning menu.
+- Dimmer light makes every guard **slower to detect you**: detection time ÷ light level, so 50% = ×2 and 25% = ×4.
+- In **full dark** (lights off) no guard can see you.
+
+![Lights switched off: the guard can't detect you](docs/screenshots/lights_off.png)
+
+</details>
+
+<details>
+<summary><b>👂 Audio detection</b></summary>
+
+- Every enemy hears you inside a hearing zone that depends on how loud you are.
+- **Big** noise: jumping, or landing after a fall. **Fair** noise: every running step.
+- **Small** noise:
+  - blending in or out, and crouching down;
+  - every crouch-walking step and every climbing move;
+  - the tongue sticking to a ceiling.
+- Standing still, hanging or staying blended is silent.
+- A heard noise adds suspicion, turns the guard toward the sound and shows **?**. Hearing ignores light.
+- Zone sizes and suspicion per noise are set per enemy in the Tuning menu's **Hearing** tab. **H** shows every guard's zones.
+
+![A big noise: the guard hears it inside its hearing zone and turns](docs/screenshots/hearing_big_noise.png)
+
+</details>
+
+<details>
+<summary><b>🧗 Climbable walls</b></summary>
+
+- Tall rainbow-colored panels on the background.
+- **Hold W/↑** at one to grab it. W/S climb, A/D shuffle sideways, and at the top you hop onto the ledge. **Space** jumps off.
+- Every climbing move is a *small* noise. They are colored walls, so **B blends you in mid-climb** and the Chroma Guard judges the color.
+- Light switches still work while you're on a wall: one is mounted halfway up the ledge's Green wall.
+- Level 01 has Blue (start), Orange (to a perch above the color wall), Green (to the ledge) and Indigo (to the overpass).
+
+![Blended into the Green climb wall mid-climb, at the wall-mounted light switch](docs/screenshots/climb_blended_green.png)
+![Up the Orange wall onto the perch above the color wall](docs/screenshots/climb_perch.png)
+
+</details>
+
+<details>
+<summary><b>👅 Tongue</b></summary>
+
+- **R** or the right mouse button, 7 m reach. Aimed up-forward by default; hold **W** for straight up, **S** for straight ahead.
+- It acts on the nearest thing it hits:
+
+| Hit | Effect |
+|---|---|
+| Ceiling or underside of a platform | Sticks, and you hang like a rope. A/D swing, W/S reel in or out, Space or R let go and keep your momentum |
+| Light switch | Turns it on or off. Dimming stays on F |
+| Fly | Pulls it in and eats it for its life |
+| Guard | Only makes it show **?**. No damage, no suspicion |
+
+- Grapple points: three high beams (over the gap, above the color wall, between the ledge and the overpass) and every platform underside.
+- Tongue and climbing values are in the Tuning menu's **Movement** tab.
+
+![Swinging on the tongue from the beam over the gap](docs/screenshots/tongue_swing.png)
+![The tongue taps a guard: only a "?"](docs/screenshots/tongue_guard.png)
+
+</details>
+
+<details>
+<summary><b>📦 Hiding props, oxygen & life</b></summary>
+
+- Press **E** in reach to get in, and E again to get out. Inside you are invisible to every guard and silent. Getting in or out is a *small* noise.
+
+| Prop | Where | Oxygen timer |
+|---|---|---|
+| **Trap** | below the ground | small, 4 s |
+| **Chest** | on the ground | medium, 8 s |
+| **Wardrobe** | against the back wall | big, 15 s |
+
+- When the oxygen timer drops below 0, the chameleon **loses life** (20 per second). At 0 life it passes out and respawns with full life.
+- The HUD shows a life bar, plus an oxygen bar while you're hidden.
+- **Flies**: buzzing bonus pickups (6 in level 01). Touch or tongue one for **+15 life**. It comes back after 30 s.
+
+![Hiding in the floor trap with no air left: life drops](docs/screenshots/hide_trap_no_air.png)
+![Getting into the wardrobe](docs/screenshots/hide_wardrobe_open.png)
+
+</details>
+
+<details>
+<summary><b>🕵️ Stealth basics & platforming</b></summary>
+
+- **Stealth**: normal guards with vision cones, sight blocked by walls and crates, and shadow zones you can crouch in to hide.
 - **Platforming**: run, variable-height jump, coyote time, jump buffering, crouch.
-- **Tuning menu** (F2): live tweaking, organised in tabs.
-  - **Detection**: the guard and Chroma Guard values, such as time to detect (X), close-color time, view distance and angle, suspicion decay, darkness strength and the full-dark threshold.
-  - **Hearing**: zone size and suspicion per loudness for each enemy, plus the player's step timing and how hard a landing must be to count as loud.
-  - **Movement**: climb speeds, tongue reach, aim angle, reel speed, swing push, let-go boost and hit radius.
-  - **Survival**: max life, life regen, life per fly, fly respawn time, the trap, chest and wardrobe oxygen timers, and life lost per second without air.
-  - **Lighting**: the dim steps. Edit any %, **add a new dim step** or remove one. Also the darkness when lights are off, and lamp brightness.
-  - **Save** (loaded automatically next launch), **Export CSV…**, **Import CSV…**, **Reset tab to defaults**.
+
+</details>
+
+<details>
+<summary><b>🎛️ Tuning menu (F2)</b></summary>
+
+Live tweaking, organised in tabs. Every change applies at once.
+
+| Tab | What it tunes |
+|---|---|
+| **Detection** | Guard and Chroma Guard values, such as time to detect (X), close-color time, view distance and angle, suspicion decay, darkness strength and the full-dark threshold |
+| **Lighting** | The dim steps (edit any %, **add a new step** or remove one), the darkness when lights are off, and lamp brightness |
+| **Hearing** | Zone size and suspicion per loudness for each enemy, the player's step timing, and how hard a landing must be to count as loud |
+| **Survival** | Max life, life regen, life per fly, fly respawn time, the trap, chest and wardrobe oxygen timers, and life lost per second without air |
+| **Movement** | Climb speeds, tongue reach, aim angle, reel speed, swing push, let-go boost and hit radius |
+
+Buttons: **Save** (loaded automatically next launch), **Export CSV…**, **Import CSV…** and **Reset tab to defaults**. See [docs/tuning.md](docs/tuning.md).
+
+![Tuning menu, Detection tab](docs/screenshots/tuning_detection.png)
+![Tuning menu, Lighting tab](docs/screenshots/tuning_lighting.png)
+
+</details>
+
+<details>
+<summary><b>🎥 Camera</b></summary>
+
 - **Horizontal-scrolling camera** with look-ahead and a vertical dead zone.
 - **Camera settings menu** (Esc): zoom, X/Y/Z angles, lock to the character or to an anchor, reset. Your options are saved.
 
-## Controls
+![Camera settings menu](docs/screenshots/camera_settings_menu.png)
+
+</details>
+
+## Playing
+
+<details>
+<summary><b>🎮 Controls</b></summary>
 
 | Action | Keys |
 |---|---|
@@ -92,7 +176,10 @@ character or to fixed anchors.
 | Toggle lock character/anchor | C |
 | Next anchor | V |
 
-## Getting started
+</details>
+
+<details>
+<summary><b>🚀 Getting started</b></summary>
 
 1. Install [Godot 4.7.2](https://godotengine.org/download) (standard build, not .NET).
 2. Clone this repo and open `project.godot` in Godot, or run it from the command line:
@@ -100,6 +187,11 @@ character or to fixed anchors.
 ```powershell
 godot --path . --windowed --resolution 1280x720
 ```
+
+</details>
+
+<details>
+<summary><b>⚙️ Launch options (testing & screenshots)</b></summary>
 
 Launch options go after `--`, for example `godot --path . -- --spawn-x=37.5 --color=1 --blend`:
 
@@ -109,6 +201,7 @@ Launch options go after `--`, for example `godot --path . -- --spawn-x=37.5 --co
 | `--anchor-mode` | Start locked to the first anchor |
 | `--color-wheel` | Open the color wheel on start |
 | `--spawn-x=<x>` | Start the player at this X (the color wall is at 35.5–47.5) |
+| `--spawn-y=<y>` | Start the player at this Y (the chest is on the ledge at x 57, y 3.1) |
 | `--color=<i>` | Start wearing color i (0 = Red … 6 = Violet) |
 | `--blend` | Blend into the wall at the spawn point |
 | `--lights-off` | Start with every light zone off |
@@ -116,17 +209,21 @@ Launch options go after `--`, for example `godot --path . -- --spawn-x=37.5 --co
 | `--tuning-menu` | Open the Tuning menu on start |
 | `--tuning-tab=<i>` | Tuning tab i (0 = Detection, 1 = Lighting, 2 = Hearing, 3 = Survival, 4 = Movement) |
 | `--hearing-zones` | Show the guards' hearing zones on start |
-| `--make-noise=<l>` | Make one noise after 0.6 s (0 small, 1 fair, 2 big). For tests and screenshots |
-| `--spawn-y=<y>` | Start the player at this Y (the chest is on the ledge at x 57, y 3.1) |
+| `--make-noise=<l>` | Make one noise after 0.6 s (0 small, 1 fair, 2 big) |
 | `--hide` | Get into the hiding prop in reach of the spawn point (trap x 19, chest x 57, wardrobe x 77) |
 | `--climb` | Grab the climb wall at the spawn point |
-| `--hold=<action>` | Hold an input action from 0.3 s on (e.g. `climb_up`). For automated checks |
 | `--tongue` | Shoot the tongue after 0.4 s (aim with `--hold=climb_up` or `--hold=climb_down`) |
-| `--no-guards` | Disable every guard. For automated movement checks |
+| `--hold=<action>` | Hold an input action from 0.3 s on (e.g. `climb_up`) |
+| `--no-guards` | Disable every guard |
 | `--default-tuning` | Ignore tuning saved in `user://tuning.cfg` |
-| `--default-camera` | Use default camera options and don't save them (for screenshots) |
+| `--default-camera` | Use default camera options and don't save them |
 
-## Tests
+</details>
+
+## Development
+
+<details>
+<summary><b>🧪 Tests</b></summary>
 
 The tests have no dependencies and run headless:
 
@@ -179,14 +276,17 @@ They cover:
 - tongue aim, target picking and the rope constraint;
 - tuning edits, dim-step add/remove, reset, and the CSV format (comma or semicolon) including a real file round-trip.
 
-## Project layout
+</details>
+
+<details>
+<summary><b>🗂️ Project layout</b></summary>
 
 ```
 project.godot
 assets/data/            Tuning resources (.tres): camera, player, guards, rainbow palette, lighting, tuning menu tabs
 src/core/camera/        CameraRig + CameraSettings
 src/core/tuning/        TuningStore, TuningCategory, TuningParam
-src/gameplay/player/    Chameleon player controller and scene
+src/gameplay/player/    Chameleon player controller, scene, Tongue
 src/gameplay/color/     ChromaPalette, ColorBox (blendable wall)
 src/gameplay/climbing/  ClimbWall (climbable ColorBox)
 src/gameplay/pickups/   FlyPickup, PickupTuning
@@ -200,6 +300,8 @@ tests/unit/             Headless unit tests
 tests/integration/      Headless integration tests (file I/O)
 docs/                   Design and technical documentation
 ```
+
+</details>
 
 ## Documentation
 
