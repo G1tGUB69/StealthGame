@@ -4,7 +4,7 @@ extends Node3D
 ## noise position, sized and coloured by loudness. Display only; guards use
 ## their own hearing radii. Call [method setup], then [method spawn].
 
-const COLORS: Array[Color] = [Color(0.5, 0.85, 1.0), Color(1.0, 0.85, 0.3), Color(1.0, 0.45, 0.25)]
+const COLORS: Array[Color] = [Color(0.78, 0.82, 0.92), Color(0.5, 0.85, 1.0), Color(1.0, 0.85, 0.3), Color(1.0, 0.45, 0.25)]
 const DURATION := 0.45
 
 var _tuning: PlayerTuning
@@ -47,5 +47,7 @@ func _radius_for(loudness: int) -> float:
 			return _tuning.noise_ring_radius_big
 		StealthNoise.Loudness.FAIR:
 			return _tuning.noise_ring_radius_fair
+		StealthNoise.Loudness.TINY:
+			return _tuning.noise_ring_radius_tiny
 		_:
 			return _tuning.noise_ring_radius_small

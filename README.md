@@ -52,13 +52,15 @@ character or to fixed anchors.
 <details>
 <summary><b>👂 Audio detection</b></summary>
 
-- Every enemy hears you inside a hearing zone that depends on how loud you are.
-- **Big** noise: jumping, or landing after a fall. **Fair** noise: every running step.
-- **Fair** noise also: moving inside a bush (rustling), blended or not.
-- **Small** noise:
-  - blending in or out, and crouching down;
-  - every crouch-walking step and every climbing move;
-  - the tongue sticking to a ceiling.
+- Every enemy hears you inside a hearing zone that depends on how loud you are. Four levels, quietest first:
+
+| Loudness | Made by | Guard zone |
+|---|---|---|
+| **Tiny** | each crawling step | 1 m |
+| **Small** | blending in/out, crouching down, crouch-walking, climbing a **quiet** wall, the tongue sticking | 2.5 m |
+| **Fair** | running, climbing a normal wall, moving inside a bush | 6 m |
+| **Big** | jumping, landing after a fall | 11 m |
+
 - Standing still, hanging or staying blended is silent.
 - A heard noise adds suspicion, turns the guard toward the sound and shows **?**. Hearing ignores light.
 - Zone sizes and suspicion per noise are set per enemy in the Tuning menu's **Hearing** tab. **H** shows every guard's zones.
@@ -72,7 +74,10 @@ character or to fixed anchors.
 
 - Tall rainbow-colored panels on the background.
 - **Hold W/↑** at one to grab it. W/S climb, A/D shuffle sideways, and at the top you hop onto the ledge. **Space** jumps off.
-- Every climbing move is a *small* noise. They are colored walls, so **B blends you in mid-climb** and the Chroma Guard judges the color.
+- Two types of wall:
+  - **Normal** (grip slats): full speed, each climbing move is a **fair** noise.
+  - **Quiet** (soft moss pads, tagged *quiet*): each move is only a **small** noise, but you climb at half speed. The Orange (perch) and Green (ledge) walls are quiet.
+- They are colored walls, so **B blends you in mid-climb** and the Chroma Guard judges the color.
 - Light switches still work while you're on a wall: one is mounted halfway up the ledge's Green wall.
 - Level 01 has Blue (start), Orange (to a perch above the color wall), Green (to the ledge) and Indigo (to the overpass).
 
@@ -142,7 +147,8 @@ character or to fixed anchors.
 <summary><b>🕵️ Stealth basics & platforming</b></summary>
 
 - **Stealth**: normal guards with vision cones, sight blocked by walls and crates, and shadow zones you can crouch in to hide.
-- **Platforming**: run, variable-height jump, coyote time, jump buffering, crouch.
+- **Platforming**: run, variable-height jump, coyote time, jump buffering, crouch, and **crawl** (hold X).
+- **Crawling**: the lowest posture (0.7 m). Slow (1.2 m/s), each step is a **tiny** noise, and normal guards see you at only 40% of their range. You can't jump, and you need to crawl to get under the low vent before the exit.
 
 </details>
 
@@ -221,6 +227,7 @@ In game, press **P** to see this list on the pause screen.
 | Move | A / D or ← / → |
 | Jump | Space, W or ↑ (hold for higher) |
 | Crouch | S, ↓ or Ctrl |
+| Crawl | Hold X |
 | Color wheel | Hold Q, aim with the mouse, release (or click) |
 | Pick color directly | 1–7 (Red … Violet) |
 | Blend into a wall or bush / step out | B (Space also steps out of a bush) |
@@ -272,7 +279,7 @@ Launch options go after `--`, for example `godot --path . -- --spawn-x=37.5 --co
 | `--tuning-tab=<i>` | Tuning tab i (0 = Detection, 1 = Lighting, 2 = Hearing, 3 = Survival, 4 = Movement, 5 = Interface, 6 = Level) |
 | `--pause` | Open the pause screen on start |
 | `--hearing-zones` | Show the guards' hearing zones on start |
-| `--make-noise=<l>` | Make one noise after 0.6 s (0 small, 1 fair, 2 big) |
+| `--make-noise=<l>` | Make one noise after 0.6 s (0 tiny, 1 small, 2 fair, 3 big) |
 | `--hide` | Get into the hiding prop in reach of the spawn point (trap x 19, chest x 57, wardrobe x 77) |
 | `--climb` | Grab the climb wall at the spawn point |
 | `--tongue` | Shoot the tongue after 0.4 s (aim with `--hold=climb_up` or `--hold=climb_down`) |
@@ -315,6 +322,10 @@ godot --headless --path . -s res://tests/unit/stealth/hearing_test.gd
 ```
 
 ```powershell
+godot --headless --path . -s res://tests/unit/stealth/crawl_test.gd
+```
+
+```powershell
 godot --headless --path . -s res://tests/unit/hiding/oxygen_test.gd
 ```
 
@@ -354,7 +365,7 @@ They cover:
 - light-scaled detection time (100/75/50/25% and full dark) and overlapping light zones;
 - camera follow math and settings clamping;
 - the guard vision cone test;
-- noise rules (running, crouch-walking, landing, blended) and hearing zones;
+- noise rules (running, crouch-walking, crawling, landing, blended, wall types) and hearing zones;
 - oxygen timers per prop and life lost without air;
 - climbing speed and top-out, and fly healing;
 - tongue aim, target picking and the rope constraint;

@@ -87,8 +87,9 @@ The chameleon makes noises. Each enemy hears a noise only if it happens inside t
 | Loudness | Made by | Guard zone | Chroma Guard zone | Suspicion added |
 |---|---|---|---|---|
 | **Big** | jumping, or landing at a fall speed of `landing_noise_min_speed` (6 m/s) or more | 11 m | 9 m | 0.6 |
-| **Fair** | each running step (every `run_step_interval` = 0.33 s); moving inside a bush (every `bush_step_interval` = 0.45 s) | 6 m | 5 m | 0.3 |
-| **Small** | blending in, stepping out, crouching down, and each crouch-walking step (every 0.5 s) | 2.5 m | 2 m | 0.15 |
+| **Fair** | each running step (every `run_step_interval` = 0.33 s); climbing a normal wall; moving inside a bush (every `bush_step_interval` = 0.45 s) | 6 m | 5 m | 0.3 |
+| **Tiny** | each crawling step, going down to a crawl | 1 m | 0.8 m | 0.05 |
+| **Small** | blending in/out, crouching down, crouch-walking steps, climbing a quiet wall, the tongue sticking | 2.5 m | 2 m | 0.15 |
 
 - Silent: standing still, airborne steps, staying blended, and moving slower than `step_min_speed` (0.5 m/s).
 - Heard when `distance(guard head, player centre) ≤ hearing_radius_for(loudness)`. Walls don't muffle sound.
@@ -105,6 +106,15 @@ The chameleon makes noises. Each enemy hears a noise only if it happens inside t
   - the HUD shows "Noise: BIG → heard!";
   - **H** draws each guard's three hearing zones.
 - All values are in `guard_tuning.tres`, `chroma_guard_tuning.tres` and `player_tuning.tres`, and editable live in the Tuning menu's **Hearing** tab.
+
+### Crawling (hold X; values in `player_tuning.tres`)
+
+- The posture below crouching: `crawl_height` **0.7 m** (stand 1.8, crouch 1.0), `crawl_speed` **1.2 m/s**. You can't jump.
+- Each step is a **TINY** noise (every `crawl_step_interval` 0.7 s). Going down to a crawl is also a tiny noise. Lying still is silent.
+- Normal guards see a crawling chameleon at `crawl_view_multiplier` × range (**0.4**; crouching is 0.6). The Chroma Guard's is 1.0.
+- It counts as crouching for shadow zones, so crawling in a shadow hides you.
+- Rising checks headroom: crawl → crouch if only a crouch fits, otherwise you stay down.
+- The `Crawl_Vent` before the exit (x 89.5, gap 0.85 m) can only be passed crawling. A sign says "Crawl (hold X)".
 
 ### Bushes (`Bush`, values in `player_tuning.tres` → Bush)
 
@@ -138,7 +148,11 @@ The chameleon makes noises. Each enemy hears a noise only if it happens inside t
   - Near the top while climbing up, you hop off at `climb_top_hop` (7 m/s) up and `climb_top_push` (3 m/s) toward `top_exit_side`. No air braking applies for `climb_top_assist_time` (0.4 s), so the hop lands on the ledge.
   - **Space** jumps off (a big noise). S at the bottom steps off. Walking out of the wall's width drops you.
   - The wall can't be re-grabbed for `climb_regrab_delay` (0.3 s), nor from its top.
-- Each climbing move is a **small noise** (every `climb_step_interval` 0.4 s). Hanging still is silent.
+- Two wall types:
+  - **Normal** (grip slats): `climb_speed` 3 m/s, each move a **FAIR** noise.
+  - **Quiet** (`quiet = true`; soft moss pads, *quiet* tag): `quiet_climb_speed` 1.5 m/s and `quiet_climb_side_speed` 0.75 m/s, each move only a **SMALL** noise.
+  - Moves are every `climb_step_interval` (0.4 s). Hanging still is silent.
+  - Quiet in level 01: Orange (perch) and Green (ledge). Normal: Blue and Indigo.
 - **Light switches work on a wall** (climbing or blended). `Switch_Ledge_Wall` is mounted halfway up the ledge's Green wall (`plate_z` −0.68).
 - Level 01:
 

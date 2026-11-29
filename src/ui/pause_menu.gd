@@ -16,6 +16,7 @@ const CONTROLS := [
 	["A / D", "Move"],
 	["Space", "Jump (hold for higher)"],
 	["S", "Crouch"],
+	["Hold X", "Crawl (tiny noise, fits under vents)"],
 	["Hold W", "Grab a climb wall · W/S climb"],
 	["R / right click", "Tongue (W aim up · S aim ahead)"],
 	["Hold Q / 1–7", "Color wheel / pick a color"],

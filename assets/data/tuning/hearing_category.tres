@@ -180,8 +180,63 @@ max_value = 1.5
 step = 0.05
 suffix = " s"
 
+[sub_resource type="Resource" id="Param_g_tiny_r"]
+script = ExtResource("2_param")
+group = "Guard"
+target = "guard"
+property = &"hearing_radius_tiny"
+label = "Zone size, tiny noise"
+min_value = 0.0
+max_value = 10.0
+step = 0.25
+suffix = " m"
+
+[sub_resource type="Resource" id="Param_g_tiny_s"]
+script = ExtResource("2_param")
+group = "Guard"
+target = "guard"
+property = &"hearing_suspicion_tiny"
+label = "Suspicion per tiny noise"
+min_value = 0.0
+max_value = 1.0
+step = 0.05
+suffix = ""
+
+[sub_resource type="Resource" id="Param_c_tiny_r"]
+script = ExtResource("2_param")
+group = "Chroma Guard"
+target = "chroma_guard"
+property = &"hearing_radius_tiny"
+label = "Zone size, tiny noise"
+min_value = 0.0
+max_value = 10.0
+step = 0.25
+suffix = " m"
+
+[sub_resource type="Resource" id="Param_c_tiny_s"]
+script = ExtResource("2_param")
+group = "Chroma Guard"
+target = "chroma_guard"
+property = &"hearing_suspicion_tiny"
+label = "Suspicion per tiny noise"
+min_value = 0.0
+max_value = 1.0
+step = 0.05
+suffix = ""
+
+[sub_resource type="Resource" id="Param_crawl_step"]
+script = ExtResource("2_param")
+group = "Player noise"
+target = "player"
+property = &"crawl_step_interval"
+label = "Time between crawl steps (tiny noise)"
+min_value = 0.1
+max_value = 2.0
+step = 0.05
+suffix = " s"
+
 [resource]
 script = ExtResource("1_category")
 title = "Hearing"
 icon = ExtResource("3_icon")
-params = Array[ExtResource("2_param")]([SubResource("Param_00"), SubResource("Param_01"), SubResource("Param_02"), SubResource("Param_03"), SubResource("Param_04"), SubResource("Param_05"), SubResource("Param_06"), SubResource("Param_07"), SubResource("Param_08"), SubResource("Param_09"), SubResource("Param_10"), SubResource("Param_11"), SubResource("Param_12"), SubResource("Param_13"), SubResource("Param_14"), SubResource("Param_bush_rustle")])
+params = Array[ExtResource("2_param")]([SubResource("Param_g_tiny_r"), SubResource("Param_00"), SubResource("Param_01"), SubResource("Param_02"), SubResource("Param_g_tiny_s"), SubResource("Param_03"), SubResource("Param_04"), SubResource("Param_05"), SubResource("Param_c_tiny_r"), SubResource("Param_06"), SubResource("Param_07"), SubResource("Param_08"), SubResource("Param_c_tiny_s"), SubResource("Param_09"), SubResource("Param_10"), SubResource("Param_11"), SubResource("Param_12"), SubResource("Param_13"), SubResource("Param_14"), SubResource("Param_crawl_step"), SubResource("Param_bush_rustle")])

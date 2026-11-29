@@ -19,6 +19,8 @@ extends CharacterBody3D
 ## guards show "?" (no damage, no suspicion).
 
 signal crouch_changed(is_crouching: bool)
+## Started or stopped crawling (hold X; the posture below crouching).
+signal crawl_changed(is_crawling: bool)
 signal hidden_changed(is_hidden: bool)
 signal color_changed(index: int)
 ## [param box] is null when unblending.
@@ -54,7 +56,10 @@ signal respawned
 @export var palette: ChromaPalette
 @export var hiding_tuning: HidingTuning
 
+## True while crouching or crawling (any lowered posture).
 var is_crouching: bool = false
+## True while crawling: lowest posture, TINY-noise steps, guards see you at a shorter range.
+var is_crawling: bool = false
 var is_blended: bool = false
 ## Index into [member palette].
 var color_index: int = 0
@@ -185,8 +190,12 @@ func _physics_process(delta: float) -> void:
 	elif is_swinging:
 		_process_swinging(delta, axis, climb_input)
 	else:
-		_update_crouch(Input.is_action_pressed(&"crouch"))
-		var max_speed := tuning.crouch_speed if is_crouching else tuning.run_speed
+		_update_posture(Input.is_action_pressed(&"crouch"), Input.is_action_pressed(&"crawl"))
+		var max_speed := tuning.run_speed
+		if is_crawling:
+			max_speed = tuning.crawl_speed
+		elif is_crouching:
+			max_speed = tuning.crouch_speed
 		var accel := tuning.ground_accel if is_on_floor() else tuning.air_accel
 		if _top_out_timer <= 0.0 or not is_zero_approx(axis):
 			velocity.x = move_toward(velocity.x, axis * max_speed, accel * delta)
@@ -560,13 +569,15 @@ func make_noise(loudness: StealthNoise.Loudness) -> void:
 ## Moving inside a bush = FAIR (rustling, blended or not); running = FAIR;
 ## crouch-walking = SMALL; standing, airborne or blended on a wall = silent.
 static func footstep_loudness(on_floor: bool, crouching: bool, blended: bool,
-		speed_x: float, min_speed: float, in_bush: bool = false) -> int:
+		speed_x: float, min_speed: float, in_bush: bool = false, crawling: bool = false) -> int:
 	if not on_floor or absf(speed_x) < min_speed:
 		return -1
 	if in_bush:
 		return StealthNoise.Loudness.FAIR
 	if blended:
 		return -1
+	if crawling:
+		return StealthNoise.Loudness.TINY
 	return StealthNoise.Loudness.SMALL if crouching else StealthNoise.Loudness.FAIR
 
 
@@ -657,8 +668,9 @@ func _can_grab_wall() -> bool:
 
 
 func _process_climbing(delta: float, axis: float, climb_input: float) -> void:
-	velocity.y = climb_vertical_speed(climb_input, tuning.climb_speed)
-	velocity.x = axis * tuning.climb_side_speed
+	var quiet := _climb_wall.quiet
+	velocity.y = climb_vertical_speed(climb_input, tuning.quiet_climb_speed if quiet else tuning.climb_speed)
+	velocity.x = axis * (tuning.quiet_climb_side_speed if quiet else tuning.climb_side_speed)
 	_face(axis)
 	if Input.is_action_just_pressed(&"jump") and not Input.is_action_pressed(&"climb_up"):
 		stop_climbing() # Space jumps off the wall
@@ -681,7 +693,7 @@ func _process_climbing(delta: float, axis: float, climb_input: float) -> void:
 		return
 	_climb_step_timer -= delta
 	if _climb_step_timer <= 0.0:
-		make_noise(StealthNoise.Loudness.SMALL) # climbing move
+		make_noise(climb_noise(_climb_wall.quiet)) # fair on a normal wall, small on a quiet one
 		_climb_step_timer = tuning.climb_step_interval
 
 
@@ -728,15 +740,49 @@ func _update_timers(delta: float) -> void:
 
 
 func _update_crouch(wants_crouch: bool) -> void:
-	if wants_crouch == is_crouching:
+	_update_posture(wants_crouch, false)
+
+
+## Stand / crouch / crawl. Rising checks headroom; from a crawl under a low
+## ceiling it rises to a crouch if only that fits. Crouching down is a SMALL
+## noise, going down to a crawl a TINY one.
+func _update_posture(wants_crouch: bool, wants_crawl: bool) -> void:
+	var target := posture_height(wants_crouch, wants_crawl, tuning)
+	var current := _capsule.height
+	if is_equal_approx(target, current):
 		return
-	if not wants_crouch and not _can_stand():
-		return # ceiling overhead: stay crouched
-	is_crouching = wants_crouch
-	_set_body_height(tuning.crouch_height if is_crouching else tuning.stand_height)
-	crouch_changed.emit(is_crouching)
-	if is_crouching:
+	if target > current and not _has_headroom(target - current):
+		if is_crawling and _has_headroom(tuning.crouch_height - current):
+			target = tuning.crouch_height # only room to crouch
+		else:
+			return # ceiling overhead: stay low
+	var was_crouching := is_crouching
+	var was_crawling := is_crawling
+	is_crawling = is_equal_approx(target, tuning.crawl_height)
+	is_crouching = target < tuning.stand_height - 0.01
+	_set_body_height(target)
+	if is_crouching != was_crouching:
+		crouch_changed.emit(is_crouching)
+	if is_crawling != was_crawling:
+		crawl_changed.emit(is_crawling)
+	if is_crawling and not was_crawling:
+		make_noise(StealthNoise.Loudness.TINY) # lying down
+	elif is_crouching and not was_crouching:
 		make_noise(StealthNoise.Loudness.SMALL) # crouching down
+
+
+## Body height for a posture request; crawl wins over crouch.
+static func posture_height(wants_crouch: bool, wants_crawl: bool, t: PlayerTuning) -> float:
+	if wants_crawl:
+		return t.crawl_height
+	if wants_crouch:
+		return t.crouch_height
+	return t.stand_height
+
+
+## Climbing noise: FAIR on a normal wall, SMALL on a quiet wall.
+static func climb_noise(quiet_wall: bool) -> int:
+	return StealthNoise.Loudness.SMALL if quiet_wall else StealthNoise.Loudness.FAIR
 
 
 func _update_footsteps(delta: float) -> void:
@@ -744,7 +790,7 @@ func _update_footsteps(delta: float) -> void:
 		return # climbing moves make their own noise
 	var in_bush := is_in_bush()
 	var loudness := footstep_loudness(is_on_floor(), is_crouching, is_blended,
-		velocity.x, tuning.step_min_speed, in_bush)
+		velocity.x, tuning.step_min_speed, in_bush, is_crawling)
 	if loudness < 0:
 		_step_timer = 0.0 # the first step after starting to move sounds at once
 		return
@@ -753,20 +799,23 @@ func _update_footsteps(delta: float) -> void:
 		make_noise(loudness)
 		if in_bush:
 			_step_timer = tuning.bush_step_interval # rustling leaves
+		elif loudness == StealthNoise.Loudness.TINY:
+			_step_timer = tuning.crawl_step_interval
 		elif loudness == StealthNoise.Loudness.SMALL:
 			_step_timer = tuning.crouch_step_interval
 		else:
 			_step_timer = tuning.run_step_interval
 
 
-func _can_stand() -> bool:
-	return not test_move(global_transform, Vector3.UP * (tuning.stand_height - tuning.crouch_height))
+func _has_headroom(extra_height: float) -> bool:
+	return not test_move(global_transform, Vector3.UP * extra_height)
 
 
 func _set_body_height(height: float) -> void:
 	_capsule.height = height
 	_shape_node.position.y = height * 0.5
 	_visual.scale.y = height / tuning.stand_height
+	_visual.scale.x = 1.3 if is_equal_approx(height, tuning.crawl_height) else 1.0 # stretched out when crawling
 
 
 func _update_light_level() -> void:

@@ -17,7 +17,7 @@ signal heard_noise(guard: Guard, loudness: int)
 
 const CONE_SEGMENTS := 16
 const RING_SEGMENTS := 48
-const RING_COLORS: Array[Color] = [Color(0.5, 0.85, 1.0, 0.8), Color(1.0, 0.85, 0.3, 0.8), Color(1.0, 0.45, 0.25, 0.8)]
+const RING_COLORS: Array[Color] = [Color(0.78, 0.82, 0.92, 0.8), Color(0.5, 0.85, 1.0, 0.8), Color(1.0, 0.85, 0.3, 0.8), Color(1.0, 0.45, 0.25, 0.8)]
 
 @export var tuning: GuardTuning
 ## Metres walked either side of the start position. 0 = sentry.
@@ -122,7 +122,9 @@ func can_see_player() -> bool:
 	var target := player.get_center()
 	var to_player := target - eye
 	var view_range := tuning.view_distance
-	if player.is_crouching:
+	if player.is_crawling:
+		view_range *= tuning.crawl_view_multiplier
+	elif player.is_crouching:
 		view_range *= tuning.crouch_view_multiplier
 	if to_player.length() > view_range:
 		return false
@@ -209,7 +211,7 @@ func _build_hearing_rings() -> void:
 		_hearing_rings.visible = false
 		add_child(_hearing_rings)
 	var mesh := ArrayMesh.new()
-	for loudness: int in [StealthNoise.Loudness.SMALL, StealthNoise.Loudness.FAIR, StealthNoise.Loudness.BIG]:
+	for loudness: int in [StealthNoise.Loudness.TINY, StealthNoise.Loudness.SMALL, StealthNoise.Loudness.FAIR, StealthNoise.Loudness.BIG]:
 		var r := tuning.hearing_radius_for(loudness)
 		var points := PackedVector3Array()
 		for i: int in RING_SEGMENTS + 1:

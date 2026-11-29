@@ -169,8 +169,30 @@ max_value = 0.5
 step = 0.01
 suffix = ""
 
+[sub_resource type="Resource" id="Param_g_crawl_view"]
+script = ExtResource("2_param")
+group = "Guard"
+target = "guard"
+property = &"crawl_view_multiplier"
+label = "Range vs crawling"
+min_value = 0.0
+max_value = 1.0
+step = 0.05
+suffix = "×"
+
+[sub_resource type="Resource" id="Param_c_crawl_view"]
+script = ExtResource("2_param")
+group = "Chroma Guard"
+target = "chroma_guard"
+property = &"crawl_view_multiplier"
+label = "Range vs crawling"
+min_value = 0.0
+max_value = 1.0
+step = 0.05
+suffix = "×"
+
 [resource]
 script = ExtResource("1_category")
 title = "Detection"
 icon = ExtResource("3_icon")
-params = Array[ExtResource("2_param")]([SubResource("Param_00"), SubResource("Param_01"), SubResource("Param_02"), SubResource("Param_03"), SubResource("Param_04"), SubResource("Param_05"), SubResource("Param_06"), SubResource("Param_07"), SubResource("Param_08"), SubResource("Param_09"), SubResource("Param_10"), SubResource("Param_11"), SubResource("Param_12"), SubResource("Param_13"), SubResource("Param_14")])
+params = Array[ExtResource("2_param")]([SubResource("Param_00"), SubResource("Param_01"), SubResource("Param_02"), SubResource("Param_03"), SubResource("Param_g_crawl_view"), SubResource("Param_04"), SubResource("Param_05"), SubResource("Param_06"), SubResource("Param_07"), SubResource("Param_08"), SubResource("Param_09"), SubResource("Param_10"), SubResource("Param_11"), SubResource("Param_c_crawl_view"), SubResource("Param_12"), SubResource("Param_13"), SubResource("Param_14")])

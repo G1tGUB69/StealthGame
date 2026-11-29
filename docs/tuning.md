@@ -36,6 +36,8 @@ Vision cones are rebuilt as you drag.
 | Player noise | Time between running steps | `player.run_step_interval` | 0.1 to 1 s |
 | Player noise | Time between crouch steps | `player.crouch_step_interval` | 0.1 to 2 s |
 | Player noise | Fall speed for loud landing | `player.landing_noise_min_speed` | 0 to 25 m/s |
+| Guard / Chroma Guard | Zone size, tiny noise / Suspicion per tiny noise | `<enemy>.hearing_radius_tiny`, `hearing_suspicion_tiny` | 0 to 10 m, 0 to 1 |
+| Player noise | Time between crawl steps (tiny noise) | `player.crawl_step_interval` | 0.1 to 2 s |
 | Player noise | Time between bush rustles (fair noise) | `player.bush_step_interval` | 0.1 to 1.5 s |
 
 Tip: press **H** in game to see each guard's three hearing zones while you tweak them. They resize live.
@@ -59,6 +61,8 @@ Oxygen changes apply the next time you get into a prop.
 | Group | Setting | Property | Range |
 |---|---|---|---|
 | Climbing | Climb speed / Sideways speed on a wall / Top hop | `player.climb_speed`, `climb_side_speed`, `climb_top_hop` | 0.5 to 8, 0 to 5, 2 to 12 m/s |
+| Climbing | Quiet wall climb speed / sideways speed | `player.quiet_climb_speed`, `quiet_climb_side_speed` | 0.3 to 6, 0 to 4 m/s |
+| Crawling | Crawl speed | `player.crawl_speed` | 0.3 to 4 m/s |
 | Bush | Speed while blended in a bush | `player.bush_move_speed` | 0.5 to 5 m/s |
 | Tongue | Tongue reach | `player.tongue_max_length` | 2 to 15 m |
 | Tongue | Default aim angle | `player.tongue_angle_deg` | 20 to 90° |

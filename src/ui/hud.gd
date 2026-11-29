@@ -12,7 +12,7 @@ extends CanvasLayer
 ## How long the noise / camera notice line stays, s.
 @export var notice_duration: float = 1.2
 
-const NOISE_COLORS: Array[Color] = [Color(0.5, 0.85, 1.0), Color(1.0, 0.85, 0.3), Color(1.0, 0.45, 0.25)]
+const NOISE_COLORS: Array[Color] = [Color(0.78, 0.82, 0.92), Color(0.5, 0.85, 1.0), Color(1.0, 0.85, 0.3), Color(1.0, 0.45, 0.25)]
 
 var _status_label: Label
 var _color_swatch: ColorRect
@@ -72,6 +72,7 @@ func setup(player: Player, rig: CameraRig) -> void:
 	_rig = rig
 	player.hidden_changed.connect(func(_h: bool) -> void: _refresh_status())
 	player.crouch_changed.connect(func(_c: bool) -> void: _refresh_status())
+	player.crawl_changed.connect(func(_c: bool) -> void: _refresh_status())
 	player.color_changed.connect(func(_i: int) -> void: _refresh_status())
 	player.blend_changed.connect(func(_b: bool, _box: ColorBox) -> void: _refresh_status())
 	player.blend_failed.connect(func() -> void:
@@ -180,8 +181,9 @@ func _status_text() -> Array:
 		return ["Swinging   (A/D swing · W/S reel · Space let go)", Color(1.0, 0.65, 0.8)]
 	if _player.is_climbing and not _player.is_blended:
 		var wall := _player.get_climb_wall_in_reach()
-		return ["Climbing%s" % ("" if wall == null else " the %s wall" % palette.get_color_name(wall.color_index)),
-			Color(0.85, 0.95, 1.0)]
+		var wall_text := "" if wall == null else " the %s%s wall" % [
+			"quiet " if wall.quiet else "", palette.get_color_name(wall.color_index)]
+		return ["Climbing%s" % wall_text, Color(0.85, 0.95, 1.0)]
 	if _player.is_blended:
 		var color_name := palette.get_color_name(_player.get_blend_box().color_index)
 		var place := ("in the %s bush" if _player.is_blended_in_bush() else "on %s") % color_name
@@ -196,6 +198,8 @@ func _status_text() -> Array:
 		return ["In the dark", Color(0.6, 0.7, 1.0)]
 	if _player.is_hidden():
 		return ["Hidden in shadow", Color(0.5, 1.0, 0.8)]
+	if _player.is_crawling:
+		return ["Crawling", Color(0.75, 0.95, 0.75)]
 	if _player.is_crouching:
 		return ["Crouching", Color(1.0, 0.9, 0.5)]
 	return ["Visible", Color(1.0, 0.6, 0.5)]

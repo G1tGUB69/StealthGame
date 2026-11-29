@@ -18,7 +18,7 @@ extends Node3D
 ##   --tuning-tab=<i> select Tuning menu tab i (0 = Detection, 1 = Lighting, 2 = Hearing, 3 = Survival, 4 = Movement, 5 = Interface, 6 = Level)
 ##   --default-tuning ignore tuning saved in user://tuning.cfg
 ##   --hearing-zones  show every guard's hearing zones on start (H toggles)
-##   --make-noise=<l> make one noise of loudness l (0 small, 1 fair, 2 big) after 0.6 s
+##   --make-noise=<l> make one noise of loudness l (0 tiny, 1 small, 2 fair, 3 big) after 0.6 s
 ##   --hide           get into the hiding prop in reach of the spawn point after 0.2 s
 ##   --climb          grab the climb wall in reach of the spawn point after 0.2 s
 ##   --tongue         shoot the tongue after 0.4 s (combine with --hold=climb_up / crouch to aim)
@@ -159,7 +159,7 @@ func _apply_launch_args(args: PackedStringArray) -> void:
 		_set_hearing_zones_visible(true)
 	for arg: String in args:
 		if arg.begins_with("--make-noise="):
-			var loudness := clampi(arg.get_slice("=", 1).to_int(), 0, 2)
+			var loudness := clampi(arg.get_slice("=", 1).to_int(), 0, 3)
 			get_tree().create_timer(0.6).timeout.connect(func() -> void: player.make_noise(loudness))
 	if "--pause" in args:
 		pause_menu.open()

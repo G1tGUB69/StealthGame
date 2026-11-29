@@ -5,12 +5,13 @@ extends RefCounted
 ## ([method GuardTuning.hearing_radius_for]).
 
 enum Loudness {
-	SMALL, ## blending in/out, crouching down, crouch-walking steps
-	FAIR, ## running steps
+	TINY, ## crawling steps
+	SMALL, ## blending in/out, crouching down, crouch-walking steps, quiet-wall climbing, tongue slap
+	FAIR, ## running steps, normal-wall climbing, moving inside a bush
 	BIG, ## jumping, hard landings
 }
 
-const NAMES: PackedStringArray = ["small", "fair", "big"]
+const NAMES: PackedStringArray = ["tiny", "small", "fair", "big"]
 
 
 ## Display name for [param loudness].

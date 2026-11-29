@@ -173,6 +173,19 @@ use_collision = true
 size = Vector3(2.5, 0.4, 2)
 material = SubResource("Mat_beam")
 
+[node name="Crawl_Vent" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 89.5, 2.425, 0)
+use_collision = true
+size = Vector3(1.5, 3.15, 4)
+material = SubResource("Mat_beam")
+
+[node name="Crawl_Sign" type="Label3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 87.3, 1.7, -0.6)
+text = "Crawl (hold X)"
+font_size = 40
+pixel_size = 0.006
+outline_size = 8
+
 [node name="ShadowZones" type="Node3D" parent="."]
 
 [node name="Shadow_1" type="Area3D" parent="ShadowZones"]
@@ -314,6 +327,7 @@ palette = ExtResource("11_palette")
 color_index = 1
 panel_size = Vector2(0.8, 5.5)
 top_exit_side = 1
+quiet = true
 
 [node name="Wall_Ledge_Green" type="Area3D" parent="ClimbWalls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.0, 0, 0)
@@ -322,6 +336,7 @@ palette = ExtResource("11_palette")
 color_index = 3
 panel_size = Vector2(1.2, 3.0)
 top_exit_side = 1
+quiet = true
 
 [node name="Wall_Overpass_Indigo" type="Area3D" parent="ClimbWalls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74.6, 0, 0)

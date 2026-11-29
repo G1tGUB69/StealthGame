@@ -15,6 +15,8 @@ extends Resource
 @export var view_half_angle_deg: float = 30.0
 ## Sight range multiplier against a crouching player (outside shadow).
 @export var crouch_view_multiplier: float = 0.6
+## Sight range multiplier against a crawling player (outside shadow).
+@export var crawl_view_multiplier: float = 0.4
 ## Height of the eyes above the guard's feet, m.
 @export var eye_height: float = 1.5
 ## Physics layers that block line of sight (layer 1 = world).
@@ -29,10 +31,12 @@ extends Resource
 @export_group("Hearing")
 ## Hearing zone size per loudness: a noise is heard if it happens within
 ## this distance (m) of the guard's head.
+@export var hearing_radius_tiny: float = 1.0
 @export var hearing_radius_small: float = 2.5
 @export var hearing_radius_fair: float = 6.0
 @export var hearing_radius_big: float = 11.0
 ## Suspicion added (0..1 meter) each time a noise of that loudness is heard.
+@export var hearing_suspicion_tiny: float = 0.05
 @export var hearing_suspicion_small: float = 0.15
 @export var hearing_suspicion_fair: float = 0.3
 @export var hearing_suspicion_big: float = 0.6
@@ -55,6 +59,8 @@ func hearing_radius_for(loudness: int) -> float:
 			return hearing_radius_big
 		StealthNoise.Loudness.FAIR:
 			return hearing_radius_fair
+		StealthNoise.Loudness.TINY:
+			return hearing_radius_tiny
 		_:
 			return hearing_radius_small
 
@@ -66,5 +72,7 @@ func hearing_suspicion_for(loudness: int) -> float:
 			return hearing_suspicion_big
 		StealthNoise.Loudness.FAIR:
 			return hearing_suspicion_fair
+		StealthNoise.Loudness.TINY:
+			return hearing_suspicion_tiny
 		_:
 			return hearing_suspicion_small
