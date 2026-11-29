@@ -33,6 +33,7 @@ func _ready() -> void:
 	dim_index = clampi(start_dim_index, 0, lighting.dim_levels.size() - 1)
 	_build()
 	_apply()
+	lighting.changed.connect(_on_lighting_changed) # live edits from the Tuning menu
 
 
 ## Current light level: 0 (off / full dark) to 1 (full light).
@@ -66,6 +67,11 @@ static func combined_level(levels: PackedFloat32Array, ambient: float) -> float:
 	for level: float in levels:
 		best = maxf(best, level)
 	return best
+
+
+func _on_lighting_changed() -> void:
+	dim_index = clampi(dim_index, 0, lighting.dim_levels.size() - 1)
+	_apply()
 
 
 func _apply() -> void:

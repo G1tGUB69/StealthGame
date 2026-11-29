@@ -37,7 +37,7 @@ func _ready() -> void:
 	controls.anchor_top = 1.0
 	controls.anchor_bottom = 1.0
 	controls.offset_top = -34.0
-	controls.text = "A/D move   Space jump   S crouch   Q color wheel   1-7 color   B blend   E light on/off   F dim   Esc camera"
+	controls.text = "A/D move   Space jump   S crouch   Q color wheel   1-7 color   B blend   E light   F dim   Esc camera   F2 tuning"
 	controls.modulate = Color(1, 1, 1, 0.7)
 	_message_label = _add_label(Vector2.ZERO, 40)
 	_make_full_width(_message_label, 0.0, 90.0)

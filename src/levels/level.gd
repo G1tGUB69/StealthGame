@@ -13,9 +13,20 @@ extends Node3D
 ##   --default-camera use default camera options; don't load or save user ones
 ##   --lights-off     start with every light zone switched off
 ##   --lights-dim=<i> start every light zone at dim step i (0 = 100%, 3 = 25%)
+##   --tuning-menu    open the Tuning menu on start
+##   --tuning-tab=<i> select Tuning menu tab i (0 = Detection, 1 = Lighting)
+##   --default-tuning ignore tuning saved in user://tuning.cfg
 
 ## Level-wide lighting values (outdoor light level, dim steps).
 @export var lighting: LightingTuning
+## Shared tuning resources edited live by the Tuning menu. They are the same
+## cached instances the guards load, so edits affect every guard at once.
+@export var guard_tuning: GuardTuning
+@export var chroma_guard_tuning: ChromaGuardTuning
+## Tabs of the Tuning menu (Detection, Lighting).
+@export var tuning_categories: Array[TuningCategory] = []
+
+var tuning_store: TuningStore
 
 @onready var player: Player = $Player
 @onready var camera_rig: CameraRig = $CameraRig
@@ -23,6 +34,7 @@ extends Node3D
 @onready var camera_menu: CameraSettingsMenu = $CameraSettingsMenu
 @onready var color_wheel: ColorWheel = $ColorWheel
 @onready var goal: Goal = $Goal
+@onready var tuning_menu: TuningMenu = $TuningMenu
 
 
 func _ready() -> void:
@@ -37,6 +49,16 @@ func _ready() -> void:
 	camera_menu.setup(camera_rig)
 	color_wheel.setup(player.palette, player.color_index)
 	color_wheel.color_chosen.connect(player.set_color_index)
+
+	var targets: Dictionary[String, Resource] = {
+		"guard": guard_tuning,
+		"chroma_guard": chroma_guard_tuning,
+		"lighting": lighting,
+	}
+	tuning_store = TuningStore.new(targets, tuning_categories)
+	if not "--default-tuning" in OS.get_cmdline_user_args():
+		tuning_store.load_saved()
+	tuning_menu.setup(tuning_store)
 	_apply_launch_args(OS.get_cmdline_user_args())
 
 
@@ -71,6 +93,11 @@ func _apply_launch_args(args: PackedStringArray) -> void:
 		color_wheel.open()
 	if "--camera-menu" in args:
 		camera_menu.open()
+	if "--tuning-menu" in args:
+		tuning_menu.open()
+	for arg: String in args:
+		if arg.begins_with("--tuning-tab="):
+			tuning_menu.show_tab(arg.get_slice("=", 1).to_int())
 
 
 func _light_zones() -> Array[LightZone]:

@@ -16,6 +16,12 @@
 [ext_resource type="Script" path="res://src/gameplay/lighting/light_zone.gd" id="14_lightzone"]
 [ext_resource type="Script" path="res://src/gameplay/lighting/light_switch.gd" id="15_lightswitch"]
 [ext_resource type="Resource" path="res://assets/data/lighting/lighting_tuning.tres" id="16_lighting"]
+[ext_resource type="Resource" path="res://assets/data/stealth/guard_tuning.tres" id="17_guardtuning"]
+[ext_resource type="Resource" path="res://assets/data/stealth/chroma_guard_tuning.tres" id="18_chromatuning"]
+[ext_resource type="Resource" path="res://assets/data/tuning/detection_category.tres" id="19_cat_detection"]
+[ext_resource type="Resource" path="res://assets/data/tuning/lighting_category.tres" id="20_cat_lighting"]
+[ext_resource type="Script" path="res://src/ui/tuning_menu.gd" id="21_tuningmenu"]
+[ext_resource type="Script" path="res://src/core/tuning/tuning_category.gd" id="22_catscript"]
 
 [sub_resource type="Environment" id="Environment_main"]
 background_mode = 1
@@ -36,6 +42,9 @@ albedo_color = Color(0.55, 0.38, 0.22, 1)
 [node name="Level01" type="Node3D"]
 script = ExtResource("1_level")
 lighting = ExtResource("16_lighting")
+guard_tuning = ExtResource("17_guardtuning")
+chroma_guard_tuning = ExtResource("18_chromatuning")
+tuning_categories = Array[ExtResource("22_catscript")]([ExtResource("19_cat_detection"), ExtResource("20_cat_lighting")])
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_main")
@@ -273,3 +282,6 @@ script = ExtResource("9_menu")
 
 [node name="ColorWheel" type="CanvasLayer" parent="."]
 script = ExtResource("13_wheel")
+
+[node name="TuningMenu" type="CanvasLayer" parent="."]
+script = ExtResource("21_tuningmenu")

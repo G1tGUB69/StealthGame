@@ -1,0 +1,65 @@
+# Tuning Menu
+
+Press **F2** in game. The game pauses and a tabbed panel opens. Every change
+applies **live** to the shared tuning resources, so all guards and lights react at once.
+Vision cones are rebuilt as you drag.
+
+## Tabs
+
+### Detection
+| Group | Setting | Property | Range |
+|---|---|---|---|
+| Guard | Time to detect | `guard.detection_time` | 0.1 to 5 s |
+| Guard | View distance | `guard.view_distance` | 2 to 20 m |
+| Guard | View half-angle | `guard.view_half_angle_deg` | 5 to 90° |
+| Guard | Range vs crouching | `guard.crouch_view_multiplier` | 0 to 1 × |
+| Guard | Suspicion decay | `guard.suspicion_decay_rate` | 0 to 3 /s |
+| Guard | Darkness strength | `guard.light_exponent` | 0 to 3 |
+| Guard | Full-dark threshold | `guard.dark_threshold` | 0 to 0.5 |
+| Chroma Guard | Time to detect (X) | `chroma_guard.detection_time` | 0.1 to 5 s |
+| Chroma Guard | Close-color time | `chroma_guard.close_detection_time` | 0.5 to 20 s |
+| Chroma Guard | Close-color range | `chroma_guard.close_max_distance` | 0 to 3 steps |
+| Chroma Guard | View distance, half-angle, suspicion decay, darkness strength, full-dark threshold | same as Guard | |
+
+### Lighting
+| Group | Setting | Property | Notes |
+|---|---|---|---|
+| Light switches | Dim step 1…n | `lighting.dim_levels` | A list. Edit each %, **+ Add dim step** (new steps start at 60%), or ✕ to remove one (at least 1 remains). New steps are sorted from brightest to dimmest. **F** at a switch cycles through this list. |
+| Look | Darkness when off | `lighting.darkness_alpha` | Opacity of the dark overlay at 0% |
+| Look | Lamp brightness | `lighting.lamp_energy` | Lamp energy at 100% |
+
+## Buttons
+
+- **Save**: writes every value to `user://tuning.cfg`, which loads automatically at the next launch.
+  On Windows that is `%APPDATA%\Godot\app_userdata\Chroma Chameleon\tuning.cfg`.
+  Launch with `-- --default-tuning` to ignore it.
+- **Export CSV…**: a file dialog (Documents by default) writes every value as CSV.
+- **Import CSV…**: reads a CSV and applies every known row. The status line reports how many rows were applied and skipped.
+  Imported values are live but **not saved** until you press Save.
+- **Reset tab to defaults**: restores the current tab to the shipped `.tres` values. Not saved until you press Save.
+
+## CSV format
+
+```csv
+category,target,property,value
+Detection,guard,detection_time,0.6
+Detection,chroma_guard,detection_time,1.5
+Detection,chroma_guard,close_max_distance,1
+Lighting,lighting,dim_levels,1|0.75|0.5|0.25
+Lighting,lighting,darkness_alpha,0.85
+```
+
+- Values are stored raw: 0.75 means 75%. Lists use `|` between entries.
+- Import also accepts **Excel's French/European format**, with `;` as the separator and a decimal comma.
+  For example `Detection;guard;detection_time;0,6`.
+- Rows are matched on `target` + `property`; the `category` column is only informative.
+  Unknown properties and non-numeric values are skipped. Values are clamped to the slider range and snapped to its step.
+- Blank lines and lines starting with `#` are ignored.
+
+## Adding a setting or a tab
+
+1. Add a `TuningParam` sub-resource to `assets/data/tuning/detection_category.tres` (or `lighting_category.tres`).
+   Set `group`, `target`, `property`, `label`, `min_value`, `max_value`, `step`, `suffix`, and optionally `display_scale` and `is_list`.
+2. For a new tab, create a new `TuningCategory` `.tres` and add it to `tuning_categories` on the `Level01` root node.
+3. For a new target resource, register it in the `targets` dictionary in `src/levels/level.gd`.
+   If the game must react live, connect to the resource's `changed` signal.

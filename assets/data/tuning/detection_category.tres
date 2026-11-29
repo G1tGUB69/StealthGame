@@ -1,0 +1,174 @@
+[gd_resource type="Resource" script_class="TuningCategory" format=3]
+
+[ext_resource type="Script" path="res://src/core/tuning/tuning_category.gd" id="1_category"]
+[ext_resource type="Script" path="res://src/core/tuning/tuning_param.gd" id="2_param"]
+
+[sub_resource type="Resource" id="Param_00"]
+script = ExtResource("2_param")
+group = "Guard"
+target = "guard"
+property = &"detection_time"
+label = "Time to detect"
+min_value = 0.1
+max_value = 5.0
+step = 0.05
+suffix = " s"
+
+[sub_resource type="Resource" id="Param_01"]
+script = ExtResource("2_param")
+group = "Guard"
+target = "guard"
+property = &"view_distance"
+label = "View distance"
+min_value = 2.0
+max_value = 20.0
+step = 0.5
+suffix = " m"
+
+[sub_resource type="Resource" id="Param_02"]
+script = ExtResource("2_param")
+group = "Guard"
+target = "guard"
+property = &"view_half_angle_deg"
+label = "View half-angle"
+min_value = 5.0
+max_value = 90.0
+step = 1.0
+suffix = "°"
+
+[sub_resource type="Resource" id="Param_03"]
+script = ExtResource("2_param")
+group = "Guard"
+target = "guard"
+property = &"crouch_view_multiplier"
+label = "Range vs crouching"
+min_value = 0.0
+max_value = 1.0
+step = 0.05
+suffix = "×"
+
+[sub_resource type="Resource" id="Param_04"]
+script = ExtResource("2_param")
+group = "Guard"
+target = "guard"
+property = &"suspicion_decay_rate"
+label = "Suspicion decay"
+min_value = 0.0
+max_value = 3.0
+step = 0.05
+suffix = "/s"
+
+[sub_resource type="Resource" id="Param_05"]
+script = ExtResource("2_param")
+group = "Guard"
+target = "guard"
+property = &"light_exponent"
+label = "Darkness strength"
+min_value = 0.0
+max_value = 3.0
+step = 0.1
+suffix = ""
+
+[sub_resource type="Resource" id="Param_06"]
+script = ExtResource("2_param")
+group = "Guard"
+target = "guard"
+property = &"dark_threshold"
+label = "Full-dark threshold"
+min_value = 0.0
+max_value = 0.5
+step = 0.01
+suffix = ""
+
+[sub_resource type="Resource" id="Param_07"]
+script = ExtResource("2_param")
+group = "Chroma Guard"
+target = "chroma_guard"
+property = &"detection_time"
+label = "Time to detect (X)"
+min_value = 0.1
+max_value = 5.0
+step = 0.05
+suffix = " s"
+
+[sub_resource type="Resource" id="Param_08"]
+script = ExtResource("2_param")
+group = "Chroma Guard"
+target = "chroma_guard"
+property = &"close_detection_time"
+label = "Close-color time"
+min_value = 0.5
+max_value = 20.0
+step = 0.5
+suffix = " s"
+
+[sub_resource type="Resource" id="Param_09"]
+script = ExtResource("2_param")
+group = "Chroma Guard"
+target = "chroma_guard"
+property = &"close_max_distance"
+label = "Close-color range"
+min_value = 0.0
+max_value = 3.0
+step = 1.0
+suffix = " steps"
+
+[sub_resource type="Resource" id="Param_10"]
+script = ExtResource("2_param")
+group = "Chroma Guard"
+target = "chroma_guard"
+property = &"view_distance"
+label = "View distance"
+min_value = 2.0
+max_value = 20.0
+step = 0.5
+suffix = " m"
+
+[sub_resource type="Resource" id="Param_11"]
+script = ExtResource("2_param")
+group = "Chroma Guard"
+target = "chroma_guard"
+property = &"view_half_angle_deg"
+label = "View half-angle"
+min_value = 5.0
+max_value = 90.0
+step = 1.0
+suffix = "°"
+
+[sub_resource type="Resource" id="Param_12"]
+script = ExtResource("2_param")
+group = "Chroma Guard"
+target = "chroma_guard"
+property = &"suspicion_decay_rate"
+label = "Suspicion decay"
+min_value = 0.0
+max_value = 3.0
+step = 0.05
+suffix = "/s"
+
+[sub_resource type="Resource" id="Param_13"]
+script = ExtResource("2_param")
+group = "Chroma Guard"
+target = "chroma_guard"
+property = &"light_exponent"
+label = "Darkness strength"
+min_value = 0.0
+max_value = 3.0
+step = 0.1
+suffix = ""
+
+[sub_resource type="Resource" id="Param_14"]
+script = ExtResource("2_param")
+group = "Chroma Guard"
+target = "chroma_guard"
+property = &"dark_threshold"
+label = "Full-dark threshold"
+min_value = 0.0
+max_value = 0.5
+step = 0.01
+suffix = ""
+
+[resource]
+script = ExtResource("1_category")
+title = "Detection"
+params = Array[ExtResource("2_param")]([SubResource("Param_00"), SubResource("Param_01"), SubResource("Param_02"), SubResource("Param_03"), SubResource("Param_04"), SubResource("Param_05"), SubResource("Param_06"), SubResource("Param_07"), SubResource("Param_08"), SubResource("Param_09"), SubResource("Param_10"), SubResource("Param_11"), SubResource("Param_12"), SubResource("Param_13"), SubResource("Param_14")])

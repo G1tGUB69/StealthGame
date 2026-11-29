@@ -32,7 +32,8 @@ Level01 (level.gd)
 ├── CameraRig          CameraRig → Camera3D (target = Player)
 ├── Hud                CanvasLayer
 ├── CameraSettingsMenu CanvasLayer (layer 10)
-└── ColorWheel         CanvasLayer (layer 5)
+├── ColorWheel         CanvasLayer (layer 5)
+└── TuningMenu         CanvasLayer (layer 11)
 ```
 
 ## Classes
@@ -54,6 +55,9 @@ Level01 (level.gd)
 | `CameraRig` / `CameraSettings` | `src/core/camera/` | Camera focus, view and persistence |
 | `ColorWheel` | `src/ui/color_wheel.gd` | Radial picker, slow motion, keys 1–7 |
 | `CameraSettingsMenu` | `src/ui/camera_settings_menu.gd` | Camera options UI and pausing |
+| `TuningStore` | `src/core/tuning/tuning_store.gd` | Live edits of the registered tuning resources. Save/load, CSV export/import, reset |
+| `TuningCategory` / `TuningParam` | `src/core/tuning/` | Tab and slider definitions (data in `assets/data/tuning/*.tres`) |
+| `TuningMenu` | `src/ui/tuning_menu.gd` | Tabbed tweaking UI, list editor for dim steps, file dialogs |
 | `Hud` | `src/ui/hud.gd` | Status, color swatch, blend quality, camera mode, messages |
 
 ## Signals
@@ -68,6 +72,8 @@ Level01 (level.gd)
 | `Player` | `respawned` | `CameraRig.snap_to_focus()` |
 | `Guard` / `ChromaGuard` | `player_spotted` | level → HUD "SPOTTED!", `Player.respawn()` |
 | `CameraRig` | `settings_changed` | menu sync, HUD camera label |
+| `GuardTuning` / `ChromaGuardTuning` | `changed` (emitted by TuningStore) | every guard rebuilds its vision cone |
+| `LightingTuning` | `changed` | every LightZone clamps its dim step and re-applies |
 | `Goal` | `reached` | level → HUD "Level complete!" |
 
 ## Physics layers

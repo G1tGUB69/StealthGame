@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="TuningCategory" format=3]
+
+[ext_resource type="Script" path="res://src/core/tuning/tuning_category.gd" id="1_category"]
+[ext_resource type="Script" path="res://src/core/tuning/tuning_param.gd" id="2_param"]
+
+[sub_resource type="Resource" id="Param_dim_levels"]
+script = ExtResource("2_param")
+group = "Light switches"
+target = "lighting"
+property = &"dim_levels"
+label = "Dim step"
+min_value = 0.05
+max_value = 1.0
+step = 0.05
+suffix = "%"
+display_scale = 100.0
+is_list = true
+min_items = 1
+new_item_value = 0.6
+
+[sub_resource type="Resource" id="Param_darkness"]
+script = ExtResource("2_param")
+group = "Look"
+target = "lighting"
+property = &"darkness_alpha"
+label = "Darkness when off"
+min_value = 0.0
+max_value = 1.0
+step = 0.05
+suffix = "%"
+display_scale = 100.0
+
+[sub_resource type="Resource" id="Param_lamp_energy"]
+script = ExtResource("2_param")
+group = "Look"
+target = "lighting"
+property = &"lamp_energy"
+label = "Lamp brightness"
+min_value = 0.0
+max_value = 8.0
+step = 0.1
+
+[resource]
+script = ExtResource("1_category")
+title = "Lighting"
+params = Array[ExtResource("2_param")]([SubResource("Param_dim_levels"), SubResource("Param_darkness"), SubResource("Param_lamp_energy")])

@@ -36,6 +36,7 @@ func _ready() -> void:
 	_dir = -1 if start_facing < 0 else 1
 	_build_cone()
 	_apply_facing()
+	tuning.changed.connect(_build_cone) # live edits from the Tuning menu
 
 
 func _physics_process(delta: float) -> void:
@@ -131,11 +132,12 @@ func _build_cone() -> void:
 		st.add_vertex(Vector3(cos(a0), sin(a0), 0.0) * r)
 		st.add_vertex(Vector3(cos(a1), sin(a1), 0.0) * r)
 	_cone.mesh = st.commit()
-	_cone_material = StandardMaterial3D.new()
-	_cone_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_cone_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_cone_material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_cone_material.albedo_color = tuning.cone_color_calm
-	_cone.material_override = _cone_material
+	if _cone_material == null:
+		_cone_material = StandardMaterial3D.new()
+		_cone_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_cone_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_cone_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_cone_material.albedo_color = tuning.cone_color_calm
+		_cone.material_override = _cone_material
 	_cone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_cone.position = Vector3.UP * tuning.eye_height
