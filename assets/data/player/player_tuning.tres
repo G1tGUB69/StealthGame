@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="PlayerTuning" format=3]
+
+[ext_resource type="Script" path="res://src/gameplay/player/player_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+run_speed = 6.0
+crouch_speed = 2.5
+ground_accel = 60.0
+air_accel = 35.0
+jump_velocity = 10.0
+gravity = 24.0
+fall_gravity_multiplier = 1.6
+max_fall_speed = 25.0
+jump_cut_multiplier = 0.5
+coyote_time = 0.1
+jump_buffer_time = 0.12
+stand_height = 1.8
+crouch_height = 1.0
+kill_height = -10.0

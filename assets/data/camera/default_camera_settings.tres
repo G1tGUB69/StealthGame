@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CameraSettings" format=3]
+
+[ext_resource type="Script" path="res://src/core/camera/camera_settings.gd" id="1_settings"]
+
+[resource]
+script = ExtResource("1_settings")
+zoom = 14.0
+zoom_min = 4.0
+zoom_max = 40.0
+zoom_step = 1.0
+angle_x = -8.0
+angle_y = 0.0
+angle_z = 0.0
+fov = 50.0
+lock_mode = 0
+anchor_index = 0
+focus_height_offset = 1.0
+look_ahead = 2.0
+look_ahead_reference_speed = 6.0
+horizontal_smoothing = 6.0
+vertical_smoothing = 3.0
+vertical_dead_zone = 1.5
+anchor_smoothing = 3.0

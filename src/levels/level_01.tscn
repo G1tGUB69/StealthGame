@@ -1,0 +1,175 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/levels/level.gd" id="1_level"]
+[ext_resource type="PackedScene" path="res://src/gameplay/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://src/gameplay/stealth/guard.tscn" id="3_guard"]
+[ext_resource type="Script" path="res://src/gameplay/stealth/shadow_zone.gd" id="4_shadow"]
+[ext_resource type="Script" path="res://src/gameplay/level/goal.gd" id="5_goal"]
+[ext_resource type="Script" path="res://src/core/camera/camera_rig.gd" id="6_rig"]
+[ext_resource type="Resource" path="res://assets/data/camera/default_camera_settings.tres" id="7_camsettings"]
+[ext_resource type="Script" path="res://src/ui/hud.gd" id="8_hud"]
+[ext_resource type="Script" path="res://src/ui/camera_settings_menu.gd" id="9_menu"]
+
+[sub_resource type="Environment" id="Environment_main"]
+background_mode = 1
+background_color = Color(0.05, 0.06, 0.11, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.45, 0.5, 0.7, 1)
+ambient_light_energy = 0.6
+
+[sub_resource type="StandardMaterial3D" id="Mat_platform"]
+albedo_color = Color(0.36, 0.4, 0.5, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_backdrop"]
+albedo_color = Color(0.13, 0.14, 0.2, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_crate"]
+albedo_color = Color(0.55, 0.38, 0.22, 1)
+
+[node name="Level01" type="Node3D"]
+script = ExtResource("1_level")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_main")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, 0, -0.5, -0.383, 0.6428, -0.6634, 0.3214, 0.766, 0.5567, 0, 10, 0)
+light_energy = 1.1
+shadow_enabled = true
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="Backdrop" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 6, -3)
+size = Vector3(110, 18, 1)
+material = SubResource("Mat_backdrop")
+
+[node name="Ground_A" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, -0.5, 0)
+use_collision = true
+size = Vector3(36, 1, 4)
+material = SubResource("Mat_platform")
+
+[node name="Ground_B" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65, -0.5, 0)
+use_collision = true
+size = Vector3(62, 1, 4)
+material = SubResource("Mat_platform")
+
+[node name="Wall_Left" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 5, 0)
+use_collision = true
+size = Vector3(1, 12, 4)
+material = SubResource("Mat_platform")
+
+[node name="Wall_Right" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96.5, 5, 0)
+use_collision = true
+size = Vector3(1, 12, 4)
+material = SubResource("Mat_platform")
+
+[node name="Step_1" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.5, 0)
+use_collision = true
+size = Vector3(3, 0.5, 4)
+material = SubResource("Mat_platform")
+
+[node name="Step_2" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 3, 0)
+use_collision = true
+size = Vector3(3, 0.5, 4)
+material = SubResource("Mat_platform")
+
+[node name="Crate_Cover" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0.6, 0)
+use_collision = true
+size = Vector3(1.2, 1.2, 2)
+material = SubResource("Mat_crate")
+
+[node name="Ledge_Step" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0.75, 0)
+use_collision = true
+size = Vector3(2, 1.5, 4)
+material = SubResource("Mat_platform")
+
+[node name="Ledge" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 1.5, 0)
+use_collision = true
+size = Vector3(14, 3, 4)
+material = SubResource("Mat_platform")
+
+[node name="Overpass" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 79, 3.6, 0)
+use_collision = true
+size = Vector3(7, 0.5, 4)
+material = SubResource("Mat_platform")
+
+[node name="Overpass_Step" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72.5, 1.8, 0)
+use_collision = true
+size = Vector3(2, 0.5, 4)
+material = SubResource("Mat_platform")
+
+[node name="ShadowZones" type="Node3D" parent="."]
+
+[node name="Shadow_1" type="Area3D" parent="ShadowZones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5, 0, 0)
+script = ExtResource("4_shadow")
+size = Vector3(3, 3, 2)
+
+[node name="Shadow_2" type="Area3D" parent="ShadowZones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.5, 3, 0)
+script = ExtResource("4_shadow")
+size = Vector3(2.5, 3, 2)
+
+[node name="Shadow_3" type="Area3D" parent="ShadowZones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 0, 0)
+script = ExtResource("4_shadow")
+size = Vector3(2.5, 3, 2)
+
+[node name="Guards" type="Node3D" parent="."]
+
+[node name="Guard_1" parent="Guards" instance=ExtResource("3_guard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 0, 0)
+patrol_half_width = 3.5
+
+[node name="Guard_2" parent="Guards" instance=ExtResource("3_guard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61, 3, 0)
+patrol_half_width = 4.0
+start_facing = -1
+
+[node name="Guard_3" parent="Guards" instance=ExtResource("3_guard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 0, 0)
+patrol_half_width = 4.0
+start_facing = -1
+
+[node name="CameraAnchors" type="Node3D" parent="."]
+
+[node name="Start" type="Marker3D" parent="CameraAnchors" groups=["camera_anchor"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3, 0)
+
+[node name="Guard_Ledge" type="Marker3D" parent="CameraAnchors" groups=["camera_anchor"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 5, 0)
+
+[node name="Exit" type="Marker3D" parent="CameraAnchors" groups=["camera_anchor"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 85, 3, 0)
+
+[node name="Goal" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 92, 0, 0)
+script = ExtResource("5_goal")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+
+[node name="CameraRig" type="Node3D" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("6_rig")
+default_settings = ExtResource("7_camsettings")
+target = NodePath("../Player")
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig"]
+current = true
+
+[node name="Hud" type="CanvasLayer" parent="."]
+script = ExtResource("8_hud")
+
+[node name="CameraSettingsMenu" type="CanvasLayer" parent="."]
+script = ExtResource("9_menu")

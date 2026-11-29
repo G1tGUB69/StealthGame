@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="GuardTuning" format=3]
+
+[ext_resource type="Script" path="res://src/gameplay/stealth/guard_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+walk_speed = 2.0
+turn_pause = 1.2
+view_distance = 9.0
+view_half_angle_deg = 30.0
+crouch_view_multiplier = 0.6
+eye_height = 1.5
+sight_blocking_mask = 1
+detection_time = 0.6
+suspicion_decay_rate = 0.8
+cone_color_calm = Color(1, 0.9, 0.3, 0.18)
+cone_color_alert = Color(1, 0.15, 0.1, 0.45)

@@ -1,0 +1,16 @@
+# Godot 4
+.godot/*
+!.godot/global_script_class_cache.cfg
+*.translation
+export_presets.cfg
+/android/
+
+# Builds
+build/
+builds/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/settings.json
