@@ -40,6 +40,8 @@ extends Node3D
 @export var pickup_tuning: PickupTuning
 ## Interface options (stealth indicator on/off).
 @export var hud_tuning: HudTuning
+## Color door timing.
+@export var door_tuning: ColorDoorTuning
 ## Tabs of the Tuning menu (Detection, Lighting, Hearing, Survival, Movement, Interface, Level).
 @export var tuning_categories: Array[TuningCategory] = []
 
@@ -74,6 +76,8 @@ func _ready() -> void:
 	player.noise_made.connect(_on_player_noise)
 	player.respawned.connect(camera_rig.snap_to_focus)
 	player.died.connect(_on_player_died)
+	for color_floor: Node in $ColorFloors.get_children():
+		(color_floor as ColorFloor).setup(player)
 	for fly: Node in $Flies.get_children():
 		(fly as FlyPickup).eaten.connect(_on_fly_eaten)
 	hud.setup(player, camera_rig)
@@ -102,6 +106,7 @@ func _ready() -> void:
 		"pickups": pickup_tuning,
 		"hud": hud_tuning,
 		"timer": level_timer.tuning,
+		"doors": door_tuning,
 	}
 	tuning_store = TuningStore.new(targets, tuning_categories)
 	if not "--default-tuning" in OS.get_cmdline_user_args():

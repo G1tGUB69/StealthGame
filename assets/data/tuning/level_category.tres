@@ -37,8 +37,30 @@ max_value = 120.0
 step = 5.0
 suffix = " s"
 
+[sub_resource type="Resource" id="Param_door_open"]
+script = ExtResource("2_param")
+group = "Color doors"
+target = "doors"
+property = &"open_time"
+label = "Door open time"
+min_value = 0.05
+max_value = 2.0
+step = 0.05
+suffix = " s"
+
+[sub_resource type="Resource" id="Param_door_close"]
+script = ExtResource("2_param")
+group = "Color doors"
+target = "doors"
+property = &"close_delay"
+label = "Door close delay"
+min_value = 0.0
+max_value = 5.0
+step = 0.1
+suffix = " s"
+
 [resource]
 script = ExtResource("1_category")
 title = "Level"
 icon = ExtResource("3_icon")
-params = Array[ExtResource("2_param")]([SubResource("Param_enabled"), SubResource("Param_limit"), SubResource("Param_warning")])
+params = Array[ExtResource("2_param")]([SubResource("Param_enabled"), SubResource("Param_limit"), SubResource("Param_warning"), SubResource("Param_door_open"), SubResource("Param_door_close")])

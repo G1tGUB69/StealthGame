@@ -84,6 +84,8 @@ Oxygen changes apply the next time you get into a prop.
 | Timer | Level timer | `timer.timer_enabled` | on/off switch |
 | Timer | Time limit (restarts the countdown) | `timer.time_limit` | 30 to 900 s |
 | Timer | Red warning under | `timer.warning_time` | 0 to 120 s |
+| Color doors | Door open time | `doors.open_time` | 0.05 to 2 s |
+| Color doors | Door close delay | `doors.close_delay` | 0 to 5 s |
 
 ## Icons
 

@@ -40,6 +40,9 @@
 [ext_resource type="Script" path="res://src/gameplay/color/bush.gd" id="38_bush"]
 [ext_resource type="Script" path="res://src/ui/input_glyphs.gd" id="39_glyphs"]
 [ext_resource type="Script" path="res://src/ui/start_menu.gd" id="40_start"]
+[ext_resource type="Script" path="res://src/gameplay/color/color_door.gd" id="41_door"]
+[ext_resource type="Script" path="res://src/gameplay/color/color_floor.gd" id="42_floor"]
+[ext_resource type="Resource" path="res://assets/data/doors/color_door_tuning.tres" id="43_doortuning"]
 
 [sub_resource type="Environment" id="Environment_main"]
 background_mode = 1
@@ -68,6 +71,7 @@ chroma_guard_tuning = ExtResource("18_chromatuning")
 hiding_tuning = ExtResource("26_hidingtuning")
 pickup_tuning = ExtResource("30_pickuptuning")
 hud_tuning = ExtResource("33_hudtuning")
+door_tuning = ExtResource("43_doortuning")
 tuning_categories = Array[ExtResource("22_catscript")]([ExtResource("19_cat_detection"), ExtResource("20_cat_lighting"), ExtResource("23_cat_hearing"), ExtResource("27_cat_survival"), ExtResource("31_cat_movement"), ExtResource("32_cat_interface"), ExtResource("34_cat_level")])
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
@@ -81,8 +85,8 @@ shadow_enabled = true
 [node name="Geometry" type="Node3D" parent="."]
 
 [node name="Backdrop" type="CSGBox3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 6, -3)
-size = Vector3(110, 18, 1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 6, -3)
+size = Vector3(120, 18, 1)
 material = SubResource("Mat_backdrop")
 
 [node name="Ground_A" type="CSGBox3D" parent="Geometry"]
@@ -92,9 +96,33 @@ size = Vector3(36, 1, 4)
 material = SubResource("Mat_platform")
 
 [node name="Ground_B" type="CSGBox3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65, -0.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.5, -0.5, 0)
 use_collision = true
-size = Vector3(62, 1, 4)
+size = Vector3(15, 1, 4)
+material = SubResource("Mat_platform")
+
+[node name="Ground_C" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 82.5, -0.5, 0)
+use_collision = true
+size = Vector3(47, 1, 4)
+material = SubResource("Mat_platform")
+
+[node name="Pit_Floor" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54, -3.5, 0)
+use_collision = true
+size = Vector3(10, 1, 4)
+material = SubResource("Mat_backdrop")
+
+[node name="Pit_Wall_L" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.75, -2.5, 0)
+use_collision = true
+size = Vector3(0.5, 3, 4)
+material = SubResource("Mat_backdrop")
+
+[node name="Pit_Wall_R" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.25, -2.5, 0)
+use_collision = true
+size = Vector3(0.5, 3, 4)
 material = SubResource("Mat_platform")
 
 [node name="Wall_Left" type="CSGBox3D" parent="Geometry"]
@@ -104,7 +132,7 @@ size = Vector3(1, 12, 4)
 material = SubResource("Mat_platform")
 
 [node name="Wall_Right" type="CSGBox3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96.5, 5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 106.5, 5, 0)
 use_collision = true
 size = Vector3(1, 12, 4)
 material = SubResource("Mat_platform")
@@ -128,25 +156,25 @@ size = Vector3(1.2, 1.2, 2)
 material = SubResource("Mat_crate")
 
 [node name="Ledge_Step" type="CSGBox3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0.75, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0.75, 0)
 use_collision = true
 size = Vector3(2, 1.5, 4)
 material = SubResource("Mat_platform")
 
 [node name="Ledge" type="CSGBox3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 1.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 1.5, 0)
 use_collision = true
 size = Vector3(14, 3, 4)
 material = SubResource("Mat_platform")
 
 [node name="Overpass" type="CSGBox3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 79, 3.6, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 89, 3.6, 0)
 use_collision = true
 size = Vector3(7, 0.5, 4)
 material = SubResource("Mat_platform")
 
 [node name="Overpass_Step" type="CSGBox3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72.5, 1.8, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 82.5, 1.8, 0)
 use_collision = true
 size = Vector3(2, 0.5, 4)
 material = SubResource("Mat_platform")
@@ -170,19 +198,19 @@ size = Vector3(2.5, 0.4, 2)
 material = SubResource("Mat_beam")
 
 [node name="Beam_Ledge" type="CSGBox3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70.5, 7.4, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80.5, 7.4, 0)
 use_collision = true
 size = Vector3(2.5, 0.4, 2)
 material = SubResource("Mat_beam")
 
 [node name="Crawl_Vent" type="CSGBox3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 89.5, 2.425, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99.5, 2.425, 0)
 use_collision = true
 size = Vector3(1.5, 3.15, 4)
 material = SubResource("Mat_beam")
 
 [node name="Crawl_Sign" type="Label3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 87.3, 1.7, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 98.4, 1.7, -0.6)
 text = "Crawl (hold X)"
 font_size = 40
 pixel_size = 0.006
@@ -196,12 +224,12 @@ script = ExtResource("4_shadow")
 size = Vector3(3, 3, 2)
 
 [node name="Shadow_2" type="Area3D" parent="ShadowZones"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.5, 3, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.5, 3, 0)
 script = ExtResource("4_shadow")
 size = Vector3(2.5, 3, 2)
 
 [node name="Shadow_3" type="Area3D" parent="ShadowZones"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 0, 0)
 script = ExtResource("4_shadow")
 size = Vector3(2.5, 3, 2)
 
@@ -258,13 +286,13 @@ lighting = ExtResource("16_lighting")
 size = Vector3(16, 6, 2.2)
 
 [node name="Zone_Ledge" type="Area3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 3, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 3, 0)
 script = ExtResource("14_lightzone")
 lighting = ExtResource("16_lighting")
 size = Vector3(15, 5, 2.2)
 
 [node name="Zone_Guard3" type="Area3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 0, 0)
 script = ExtResource("14_lightzone")
 lighting = ExtResource("16_lighting")
 size = Vector3(14, 6.5, 2.2)
@@ -277,18 +305,18 @@ script = ExtResource("15_lightswitch")
 target_paths = Array[NodePath]([NodePath("../../Lights/Zone_Guard1")])
 
 [node name="Switch_Ledge" type="Area3D" parent="Switches"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 1.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 1.5, 0)
 script = ExtResource("15_lightswitch")
 target_paths = Array[NodePath]([NodePath("../../Lights/Zone_Ledge")])
 
 [node name="Switch_Ledge_Wall" type="Area3D" parent="Switches"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52, 0.9, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 0.9, 0)
 script = ExtResource("15_lightswitch")
 target_paths = Array[NodePath]([NodePath("../../Lights/Zone_Ledge")])
 plate_z = -0.68
 
 [node name="Switch_Guard3" type="Area3D" parent="Switches"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 78, 0, 0)
 script = ExtResource("15_lightswitch")
 target_paths = Array[NodePath]([NodePath("../../Lights/Zone_Guard3")])
 
@@ -301,13 +329,13 @@ kind = 0
 tuning = ExtResource("26_hidingtuning")
 
 [node name="Chest" type="Area3D" parent="HidingSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57, 3, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67, 3, 0)
 script = ExtResource("25_hidingspot")
 kind = 1
 tuning = ExtResource("26_hidingtuning")
 
 [node name="Wardrobe" type="Area3D" parent="HidingSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 87, 0, 0)
 script = ExtResource("25_hidingspot")
 kind = 2
 tuning = ExtResource("26_hidingtuning")
@@ -323,7 +351,7 @@ panel_size = Vector2(1.2, 3.25)
 top_exit_side = 1
 
 [node name="Wall_Perch_Orange" type="Area3D" parent="ClimbWalls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.0, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 0, 0)
 script = ExtResource("28_climbwall")
 palette = ExtResource("11_palette")
 color_index = 1
@@ -332,7 +360,7 @@ top_exit_side = 1
 quiet = true
 
 [node name="Wall_Ledge_Green" type="Area3D" parent="ClimbWalls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.0, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 0, 0)
 script = ExtResource("28_climbwall")
 palette = ExtResource("11_palette")
 color_index = 3
@@ -341,12 +369,20 @@ top_exit_side = 1
 quiet = true
 
 [node name="Wall_Overpass_Indigo" type="Area3D" parent="ClimbWalls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74.6, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 84.6, 0, 0)
 script = ExtResource("28_climbwall")
 palette = ExtResource("11_palette")
 color_index = 5
 panel_size = Vector2(1.0, 3.85)
 top_exit_side = 1
+
+[node name="Wall_Pit_Red" type="Area3D" parent="ClimbWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.2, -3, 0)
+script = ExtResource("28_climbwall")
+palette = ExtResource("11_palette")
+color_index = 0
+panel_size = Vector2(0.6, 3)
+top_exit_side = -1
 
 [node name="Flies" type="Node3D" parent="."]
 
@@ -356,7 +392,7 @@ script = ExtResource("29_fly")
 tuning = ExtResource("30_pickuptuning")
 
 [node name="Fly_2" type="Area3D" parent="Flies"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.0, 1.1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 1.1, 0)
 script = ExtResource("29_fly")
 tuning = ExtResource("30_pickuptuning")
 
@@ -366,17 +402,17 @@ script = ExtResource("29_fly")
 tuning = ExtResource("30_pickuptuning")
 
 [node name="Fly_4" type="Area3D" parent="Flies"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.5, 4.1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69.5, 4.1, 0)
 script = ExtResource("29_fly")
 tuning = ExtResource("30_pickuptuning")
 
 [node name="Fly_5" type="Area3D" parent="Flies"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 79.0, 4.9, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 89, 4.9, 0)
 script = ExtResource("29_fly")
 tuning = ExtResource("30_pickuptuning")
 
 [node name="Fly_6" type="Area3D" parent="Flies"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88.0, 1.2, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 98, 1.2, 0)
 script = ExtResource("29_fly")
 tuning = ExtResource("30_pickuptuning")
 
@@ -389,22 +425,135 @@ palette = ExtResource("11_palette")
 color_index = 3
 
 [node name="Bush_Orange_Chroma" type="Area3D" parent="Bushes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.0, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 0, 0)
 script = ExtResource("38_bush")
 palette = ExtResource("11_palette")
 color_index = 1
 
 [node name="Bush_Green_Ledge" type="Area3D" parent="Bushes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63.5, 3, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 73.5, 3, 0)
 script = ExtResource("38_bush")
 palette = ExtResource("11_palette")
 color_index = 3
 
 [node name="Bush_Orange_Guard3" type="Area3D" parent="Bushes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 83.5, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93.5, 0, 0)
 script = ExtResource("38_bush")
 palette = ExtResource("11_palette")
 color_index = 1
+
+[node name="ColorDoors" type="Node3D" parent="."]
+
+[node name="Door_Blue" type="Node3D" parent="ColorDoors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.6, 0, 0)
+script = ExtResource("41_door")
+palette = ExtResource("11_palette")
+color_index = 4
+tuning = ExtResource("43_doortuning")
+
+[node name="Door_Violet" type="Node3D" parent="ColorDoors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 76.2, 3, 0)
+script = ExtResource("41_door")
+palette = ExtResource("11_palette")
+color_index = 6
+tuning = ExtResource("43_doortuning")
+
+[node name="Door_Yellow" type="Node3D" parent="ColorDoors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96.3, 0, 0)
+script = ExtResource("41_door")
+palette = ExtResource("11_palette")
+color_index = 2
+tuning = ExtResource("43_doortuning")
+
+[node name="ColorFloors" type="Node3D" parent="."]
+
+[node name="Floor_Green" type="Node3D" parent="ColorFloors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.8, 0, 0)
+script = ExtResource("42_floor")
+palette = ExtResource("11_palette")
+color_index = 3
+floor_size = Vector2(4.2, 4)
+
+[node name="Floor_Yellow" type="Node3D" parent="ColorFloors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.7, 0, 0)
+script = ExtResource("42_floor")
+palette = ExtResource("11_palette")
+color_index = 2
+floor_size = Vector2(4.2, 4)
+
+[node name="Signs" type="Node3D" parent="."]
+
+[node name="Sign_1" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 6.0, -2.3)
+modulate = Color(1, 0.88, 0.55, 1)
+text = "1 · Move · jump · climb"
+font_size = 48
+pixel_size = 0.007
+outline_size = 10
+
+[node name="Sign_2" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.4, 6.0, -2.3)
+modulate = Color(1, 0.88, 0.55, 1)
+text = "2 · Change color → Blue door"
+font_size = 48
+pixel_size = 0.007
+outline_size = 10
+
+[node name="Sign_3" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.0, 6.0, -2.3)
+modulate = Color(1, 0.88, 0.55, 1)
+text = "3 · Lights · shadows · hiding · hearing"
+font_size = 48
+pixel_size = 0.007
+outline_size = 10
+
+[node name="Sign_4" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.2, 6.0, -2.3)
+modulate = Color(1, 0.88, 0.55, 1)
+text = "4 · Tongue swing over the gap"
+font_size = 48
+pixel_size = 0.007
+outline_size = 10
+
+[node name="Sign_5" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.0, 6.0, -2.3)
+modulate = Color(1, 0.88, 0.55, 1)
+text = "5 · Blend · bush · Chroma Guard · perch"
+font_size = 48
+pixel_size = 0.007
+outline_size = 10
+
+[node name="Sign_6" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.0, 6.0, -2.3)
+modulate = Color(1, 0.88, 0.55, 1)
+text = "6 · Color floors: wear their color"
+font_size = 48
+pixel_size = 0.007
+outline_size = 10
+
+[node name="Sign_7" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66.0, 6.0, -2.3)
+modulate = Color(1, 0.88, 0.55, 1)
+text = "7 · Ledge · quiet wall · Violet door"
+font_size = 48
+pixel_size = 0.007
+outline_size = 10
+
+[node name="Sign_8" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 85.0, 6.0, -2.3)
+modulate = Color(1, 0.88, 0.55, 1)
+text = "8 · Overpass · wardrobe · bush"
+font_size = 48
+pixel_size = 0.007
+outline_size = 10
+
+[node name="Sign_9" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 95.0, 6.0, -2.3)
+modulate = Color(1, 0.88, 0.55, 1)
+text = "9 · Yellow door · crawl · exit"
+font_size = 48
+pixel_size = 0.007
+outline_size = 10
 
 [node name="Guards" type="Node3D" parent="."]
 
@@ -418,12 +567,12 @@ patrol_half_width = 4.5
 start_facing = -1
 
 [node name="Guard_2" parent="Guards" instance=ExtResource("3_guard")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61, 3, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 71, 3, 0)
 patrol_half_width = 4.0
 start_facing = -1
 
 [node name="Guard_3" parent="Guards" instance=ExtResource("3_guard")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 0, 0)
 patrol_half_width = 4.0
 start_facing = -1
 
@@ -436,16 +585,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.5, 2.5, 0)
 
 [node name="Guard_Ledge" type="Marker3D" parent="CameraAnchors" groups=["camera_anchor"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 5, 0)
 
 [node name="Exit" type="Marker3D" parent="CameraAnchors" groups=["camera_anchor"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 85, 3, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 95, 3, 0)
 
 [node name="NoiseRings" type="Node3D" parent="."]
 script = ExtResource("24_noiserings")
 
 [node name="Goal" type="Area3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 92, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 102, 0, 0)
 script = ExtResource("5_goal")
 
 [node name="Player" parent="." instance=ExtResource("2_player")]

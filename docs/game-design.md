@@ -56,9 +56,9 @@ seen, the time needed to catch them depends on their camouflage:
 
 ### Lighting (`assets/data/lighting/lighting_tuning.tres`)
 
-- **Light zones**: areas lit by a hanging lamp. Level 01 has three, covering Guard 1 (x 14 to 30), the ledge (x 52.5 to 67.5) and Guard 3 (x 73 to 87).
+- **Light zones**: areas lit by a hanging lamp. Level 01 has three, covering Guard 1 (x 14 to 30), the ledge (x 62.5 to 77.5) and Guard 3 (x 83 to 97).
   The Chroma Guard's color wall stays lit by daylight, so you still need the right color there.
-- **Light switches**: wall panels placed before each zone (x 12.5, 50 and 68). In reach:
+- **Light switches**: wall panels placed before each zone (x 12.5, 60 and 78). In reach:
   - **E** turns the zone's lights **on/off**. Turning them back on restores the last dim step.
   - **F** cycles the dim step through `dim_levels` = 100% → 75% → 50% → 25% → 100%. It also turns the lights on if they were off.
   - The indicator is green with brightness matching the level, or red when off. The HUD shows a prompt.
@@ -114,7 +114,26 @@ The chameleon makes noises. Each enemy hears a noise only if it happens inside t
 - Normal guards see a crawling chameleon at `crawl_view_multiplier` × range (**0.4**; crouching is 0.6). The Chroma Guard's is 1.0.
 - It counts as crouching for shadow zones, so crawling in a shadow hides you.
 - Rising checks headroom: crawl → crouch if only a crouch fits, otherwise you stay down.
-- The `Crawl_Vent` before the exit (x 89.5, gap 0.85 m) can only be passed crawling. A sign says "Crawl (hold X)".
+- The `Crawl_Vent` before the exit (x 99.5, gap 0.85 m) can only be passed crawling. A sign says "Crawl (hold X)".
+
+### Color doors (`ColorDoor`, `assets/data/doors/color_door_tuning.tres`)
+
+- A solid door panel (world layer, so it blocks the player **and** guards' sight) under a housing, with its color on the panel, a trim and a sign ("Blue door").
+- It opens only for a chameleon wearing **exactly** its color (`ColorDoor.can_open`). A close color is not enough.
+  - In reach (`reach_width` 3 m) and matching, the panel slides up into the housing in `open_time` (0.35 s). Starting to open is a **small** noise.
+  - It stays open while you're in reach and closes `close_delay` (0.8 s) after you leave.
+  - It never closes while you're in reach, even if you change color in the doorway.
+- Wrong color: it stays shut and the HUD shows `Blue door · needs Blue · [Q] color wheel` (`[LB]` on a joypad).
+- Level 01: **Blue** (x 13.6, section 2), **Violet** (x 76.2 on the ledge, section 7), **Yellow** (x 96.3, section 9).
+
+### Color floors (`ColorFloor`)
+
+- Glowing floor slabs that are **solid only while the chameleon wears their color** (`ColorFloor.is_solid_for`).
+  - Matching: opaque and solid. Any other color: ghostly, and you fall through, even if you were standing on it when you changed color.
+- They live on their own physics layer (3, `color_floor`), which only the player collides with. Guards' sight and the tongue ignore them.
+- Level 01, section 6: a **Green** and a **Yellow** floor bridge a pit, with a 0.7 m gap between them.
+  Jump, switch to Yellow in the air (keys 1–7 are instant; the wheel slows time) and land on the Yellow floor.
+  If you fall, the Red wall climbs you back out onto the color-wall section.
 
 ### Bushes (`Bush`, values in `player_tuning.tres` → Bush)
 
@@ -136,8 +155,8 @@ The chameleon makes noises. Each enemy hears a noise only if it happens inside t
 - Level 01 has four:
   - Green at x 23.5 (Guard 1's room);
   - Orange at x 44 (the Chroma Guard's section, in front of the Blue wall);
-  - Green at x 63.5 (the ledge);
-  - Orange at x 83.5 (Guard 3's area).
+  - Green at x 73.5 (the ledge);
+  - Orange at x 93.5 (Guard 3's area).
 
 ### Climbable walls (`ClimbWall`, values in `player_tuning.tres` → Climbing)
 
@@ -159,9 +178,10 @@ The chameleon makes noises. Each enemy hears a noise only if it happens inside t
 | Wall | x | Height | Leads to |
 |---|---|---|---|
 | Blue | 7.2 | 3.25 m | Step 2 (fly on top) |
-| Orange | 34 | 5.5 m | **Perch** (x 34.5 to 38.5, y 5.5), above the color wall and the Chroma Guard (fly on top) |
-| Green | 52 | 3 m | the ledge (Guard 2), with the wall-mounted switch |
-| Indigo | 74.6 | 3.85 m | the overpass above Guard 3 (fly on top) |
+| Orange (quiet) | 34 | 5.5 m | **Perch** (x 34.5 to 38.5, y 5.5), above the color wall and the Chroma Guard (fly on top) |
+| Green (quiet) | 62 | 3 m | the ledge (Guard 2), with the wall-mounted switch |
+| Indigo | 84.6 | 3.85 m | the overpass above Guard 3 (fly on top) |
+| Red | 49.2 | 3 m (from the pit floor) | out of the color-floor pit, back onto the color-wall section |
 
 ### Tongue (`Tongue`, values in `player_tuning.tres` → Tongue)
 
@@ -187,7 +207,7 @@ The chameleon makes noises. Each enemy hears a noise only if it happens inside t
 - Grapple points in level 01:
   - `Beam_Gap` (x 32, y 6.4), over the gap;
   - `Beam_ColorWall` (x 45, y 7.2), above the color wall;
-  - `Beam_Ledge` (x 70.5, y 7.4), between the ledge and the overpass;
+  - `Beam_Ledge` (x 80.5, y 7.4), between the ledge and the overpass;
   - every platform underside (steps, the perch, the overpass).
 
 ### Flies (`assets/data/pickups/pickup_tuning.tres`)
@@ -201,8 +221,8 @@ The chameleon makes noises. Each enemy hears a noise only if it happens inside t
 | Prop | Where | Oxygen timer | Level 01 |
 |---|---|---|---|
 | **Trap** | a hatch below the ground | small, 4 s (`oxygen_trap`) | x 19, in Guard 1's patrol |
-| **Chest** | on the ground | medium, 8 s (`oxygen_chest`) | x 57, on the ledge in Guard 2's patrol |
-| **Wardrobe** | against the background wall | big, 15 s (`oxygen_wardrobe`) | x 77, in Guard 3's patrol |
+| **Chest** | on the ground | medium, 8 s (`oxygen_chest`) | x 67, on the ledge in Guard 2's patrol |
+| **Wardrobe** | against the background wall | big, 15 s (`oxygen_wardrobe`) | x 87, in Guard 3's patrol |
 
 - **E** in reach (`reach_width` 1.6 m) gets in. E again gets out.
   E prefers a hiding prop over a light switch when both are in reach.
@@ -276,17 +296,21 @@ The chameleon makes noises. Each enemy hears a noise only if it happens inside t
   - the player is not hidden. Hidden means crouching inside a shadow zone.
 - Normal guards detect in 0.6 s and **ignore color**. Blending does not fool them.
 
-### Level 01 layout
+### Level 01 layout (one route through every element)
 
-| Section | X range | Challenge |
-|---|---|---|
-| Start | 0 to 12 | Steps that teach jumping |
-| Guard 1 | 18 to 25 | Hide behind the crate or in Shadow 1 (x 27.5), or turn off the lights at the switch (x 12.5) |
-| Gap | 30 to 34 | Running jump |
-| **Color wall + Chroma Guard** | 35.5 to 47.5 | Pick the matching color and blend while the Chroma Guard (patrol 37.5 to 46.5) passes |
-| Guard 2 (ledge) | 53 to 67, y 3 | Wait in Shadow 2, or use the switch on the ledge step (x 50) |
-| Guard 3 | 76 to 84 | Hide in Shadow 3, take the overpass, or use the switch (x 68) |
-| Exit | 92 | Goal |
+Numbered signs on the back wall mark each section.
+
+| # | Section | X range | What you test |
+|---|---|---|---|
+| 1 | Start | 0 to 11 | Moving, jumping on Step 1 and Step 2, climbing the **Blue** normal wall, a fly on Step 2 |
+| 2 | Blue door | 11 to 14 | **Change color** (wheel or 1–7) to open the **Blue door** (x 13.6). Guard 1's light switch is at x 12.5 |
+| 3 | Guard 1's room | 14 to 30 | Lights (dim / off), the crate as cover, Shadow 1 (x 27.5), the **trap** (x 19), the **Green bush** (x 23.5), a fly, hearing (H) |
+| 4 | Gap | 30 to 34 | Running jump, or the **tongue** swing on Beam_Gap (x 32, y 6.4) |
+| 5 | Color wall | 34 to 49 | Blending on the 7 color walls, the **Orange bush** (x 44), the **Chroma Guard** (patrol 37.5 to 46.5), the **quiet** Orange wall up to the perch (x 34.5 to 38.5, y 5.5), Beam_ColorWall |
+| 6 | **Color floors** | 49 to 59 | A pit bridged by a **Green** floor (x 49.7 to 53.9) and a **Yellow** floor (x 54.6 to 58.8). Switch color in the air between them. Fall in and the **Red** normal wall (x 49.2) climbs you back out |
+| 7 | Ledge | 59 to 77, y 3 | The ledge step and switch (x 60), the **quiet Green wall** with its wall-mounted switch (x 62), Shadow 2, the **chest** (x 67), Guard 2, the **Green bush** (x 73.5), the **Violet door** (x 76.2) |
+| 8 | Overpass | 77 to 95 | Guard 3, Shadow 3, its switch (x 78), Beam_Ledge (x 80.5), the **Indigo** normal wall to the overpass, the **wardrobe** (x 87), the **Orange bush** (x 93.5) |
+| 9 | Exit | 95 to 106 | The **Yellow door** (x 96.3), then the **crawl vent** (x 99.5), then the goal (x 102) |
 
 ## The character
 

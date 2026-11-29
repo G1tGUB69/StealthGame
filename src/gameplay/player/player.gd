@@ -37,6 +37,8 @@ signal noise_made(position: Vector3, loudness: int)
 signal hiding_changed(spot: HidingSpot)
 ## A hiding prop came into or went out of reach (null = none in reach).
 signal hiding_in_reach_changed(spot: HidingSpot)
+## A color door came into or went out of reach (null = none in reach).
+signal door_in_reach_changed(door: ColorDoor)
 ## Oxygen timer while hidden: seconds left (negative = suffocating) out of [param capacity].
 signal oxygen_changed(oxygen: float, capacity: float)
 signal life_changed(life: float, max_life: float)
@@ -96,6 +98,7 @@ var _climb_step_timer: float = 0.0
 var _top_out_timer: float = 0.0
 
 var _hiding_spots: Array[HidingSpot] = []
+var _doors: Array[ColorDoor] = []
 
 var _shadow_zone_count: int = 0
 var _light_zones: Array[LightZone] = []
@@ -391,6 +394,24 @@ static func climb_vertical_speed(climb_input: float, speed: float) -> float:
 ## the top of a wall whose top is at [param top_y].
 static func should_top_out(feet_y: float, top_y: float, moving_up: bool, margin: float = 0.6) -> bool:
 	return moving_up and feet_y >= top_y - margin
+
+
+## The color door the player is standing at, or null.
+func get_door_in_reach() -> ColorDoor:
+	return null if _doors.is_empty() else _doors.back()
+
+
+## Called by [ColorDoor] on enter.
+func enter_door(door: ColorDoor) -> void:
+	if not _doors.has(door):
+		_doors.append(door)
+	door_in_reach_changed.emit(get_door_in_reach())
+
+
+## Called by [ColorDoor] on exit.
+func exit_door(door: ColorDoor) -> void:
+	_doors.erase(door)
+	door_in_reach_changed.emit(get_door_in_reach())
 
 
 ## True while inside a [HidingSpot].

@@ -75,7 +75,10 @@ func setup(player: Player, rig: CameraRig) -> void:
 	player.hidden_changed.connect(func(_h: bool) -> void: _refresh_status())
 	player.crouch_changed.connect(func(_c: bool) -> void: _refresh_status())
 	player.crawl_changed.connect(func(_c: bool) -> void: _refresh_status())
-	player.color_changed.connect(func(_i: int) -> void: _refresh_status())
+	player.color_changed.connect(func(_i: int) -> void:
+		_refresh_status()
+		_refresh_prompt())
+	player.door_in_reach_changed.connect(func(_d: ColorDoor) -> void: _refresh_prompt())
 	player.blend_changed.connect(func(_b: bool, _box: ColorBox) -> void: _refresh_status())
 	player.blend_failed.connect(func() -> void:
 		show_message("No colored wall to blend into", Color(1, 1, 1, 0.8), 1.2))
@@ -173,6 +176,10 @@ func _refresh_prompt() -> void:
 	elif _player.get_hiding_spot_in_reach() != null:
 		var spot := _player.get_hiding_spot_in_reach()
 		text = "%s  Hide in the %s  ·  %.0f s of air" % [_key("interact"), spot.get_kind_name(), spot.get_oxygen()]
+	elif _player.get_door_in_reach() != null and not ColorDoor.can_open(
+			_player.color_index, _player.get_door_in_reach().color_index):
+		var door := _player.get_door_in_reach()
+		text = "%s door  ·  needs %s  ·  %s  color wheel" % [door.get_color_name(), door.get_color_name(), _key("color_wheel")]
 	elif _player.get_switch_in_reach() != null:
 		var level := _player.get_switch_in_reach().get_light_level()
 		var state := "off" if level <= 0.0 else "%d%%" % roundi(level * 100.0)

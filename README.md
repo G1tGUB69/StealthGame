@@ -31,7 +31,12 @@ character or to fixed anchors.
 | Close (e.g. Red in Orange) | can't see you through the leaves | detects you slowly |
 | Wrong | see you | sees you |
 
+- **Color doors** (Blue, Violet, Yellow): a solid door that slides open only for a chameleon wearing **exactly** its color. Wrong color: the HUD says `Blue door · needs Blue · [Q] color wheel`.
+- **Color floors** (Green, Yellow): solid only while you wear their color; otherwise you fall through. They bridge a pit, so you switch color in mid-air.
+
 ![Wrong color: the Chroma Guard's cone turns red](docs/screenshots/chroma_wall.png)
+![The Blue door stays shut for a Red chameleon](docs/screenshots/door_blocked.png)
+![Color floors: the Green one carries a Green chameleon, the Yellow one is ghostly](docs/screenshots/color_floors.png)
 ![Walking blended in the Green bush: the guard hears the rustle but can't see you](docs/screenshots/bush_green_moving.png)
 ![Color wheel](docs/screenshots/color_wheel.png)
 
@@ -140,6 +145,25 @@ character or to fixed anchors.
 
 ![Close color on the Red wall: LOW](docs/screenshots/stealth_low_close.png)
 ![Perfect match: HIDDEN](docs/screenshots/stealth_hidden_match.png)
+
+</details>
+
+<details>
+<summary><b>🗺️ Level 01: a route through every element</b></summary>
+
+Numbered signs on the back wall mark nine sections:
+
+1. **Move · jump · climb** (Blue wall, steps, a fly)
+2. **Change color → Blue door**
+3. **Lights · shadows · hiding · hearing** (Guard 1, the crate, the trap, the Green bush)
+4. **Tongue swing over the gap**
+5. **Blend · bush · Chroma Guard · perch** (the color walls, the Orange bush, the quiet Orange wall)
+6. **Color floors** (Green and Yellow over a pit; the Red wall climbs you back out)
+7. **Ledge · quiet wall · Violet door** (the wall switch, the chest, Guard 2)
+8. **Overpass · wardrobe · bush** (Guard 3, the Indigo wall)
+9. **Yellow door · crawl · exit**
+
+Coordinates are in [docs/game-design.md](docs/game-design.md#level-01-layout-one-route-through-every-element).
 
 </details>
 
@@ -280,7 +304,7 @@ Launch options go after `--`, for example `godot --path . -- --spawn-x=37.5 --co
 | `--anchor-mode` | Start locked to the first anchor |
 | `--color-wheel` | Open the color wheel on start |
 | `--spawn-x=<x>` | Start the player at this X (the color wall is at 35.5–47.5) |
-| `--spawn-y=<y>` | Start the player at this Y (the chest is on the ledge at x 57, y 3.1) |
+| `--spawn-y=<y>` | Start the player at this Y (the chest is on the ledge at x 67, y 3.1) |
 | `--color=<i>` | Start wearing color i (0 = Red … 6 = Violet) |
 | `--blend` | Blend into the wall at the spawn point |
 | `--lights-off` | Start with every light zone off |
@@ -290,7 +314,7 @@ Launch options go after `--`, for example `godot --path . -- --spawn-x=37.5 --co
 | `--pause` | Open the pause screen on start |
 | `--hearing-zones` | Show the guards' hearing zones on start |
 | `--make-noise=<l>` | Make one noise after 0.6 s (0 tiny, 1 small, 2 fair, 3 big) |
-| `--hide` | Get into the hiding prop in reach of the spawn point (trap x 19, chest x 57, wardrobe x 77) |
+| `--hide` | Get into the hiding prop in reach of the spawn point (trap x 19, chest x 67, wardrobe x 87) |
 | `--climb` | Grab the climb wall at the spawn point |
 | `--tongue` | Shoot the tongue after 0.4 s (aim with `--hold=climb_up` or `--hold=climb_down`) |
 | `--hold=<action>` | Hold an input action from 0.3 s on (e.g. `climb_up`) |
@@ -377,6 +401,14 @@ godot --headless --path . -s res://tests/integration/ui/input_mode_test.gd
 godot --headless --path . -s res://tests/integration/level/pause_timer_test.gd
 ```
 
+```powershell
+godot --headless --path . -s res://tests/unit/color/door_floor_test.gd
+```
+
+```powershell
+godot --headless --path . -s res://tests/integration/level/door_floor_play_test.gd
+```
+
 They cover:
 - color distance on the wheel, including Violet wrapping round to Red;
 - Chroma Guard detection times for a match, a close color, a wrong color and no blend;
@@ -392,6 +424,7 @@ They cover:
 - the stealth indicator's visibility rule and tiers, and on/off toggles (also in the real level);
 - the level countdown and time format; the timer freezing while paused in the real level;
 - input-mode detection, prompt names, every action having a joypad event, and the real level's prompts switching between keyboard and joypad;
+- color doors and floors, plus a play test in the real level: the Blue door stops a Red chameleon and lets a Blue one through; a Yellow chameleon falls through the Green floor and a Green one stands on it;
 - tuning edits, dim-step add/remove, reset, and the CSV format (comma or semicolon) including a real file round-trip.
 
 </details>
@@ -406,7 +439,7 @@ assets/data/            Tuning resources (.tres): camera, player, guards, rainbo
 src/core/camera/        CameraRig + CameraSettings
 src/core/tuning/        TuningStore, TuningCategory, TuningParam
 src/gameplay/player/    Chameleon player controller, scene, Tongue
-src/gameplay/color/     ChromaPalette, ColorBox (blendable wall), Bush (blendable, walkable cover)
+src/gameplay/color/     ChromaPalette, ColorBox (blendable wall), Bush (walkable cover), ColorDoor, ColorFloor
 src/gameplay/climbing/  ClimbWall (climbable ColorBox)
 src/gameplay/pickups/   FlyPickup, PickupTuning
 src/gameplay/hiding/    HidingSpot (trap, chest, wardrobe), HidingTuning
