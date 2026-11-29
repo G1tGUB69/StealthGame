@@ -10,6 +10,9 @@ extends CharacterBody3D
 ## Pressing [code]interact[/code] (E) at a [HidingSpot] gets in or out: inside,
 ## the player is hidden and silent while an oxygen timer runs; below 0 the
 ## player loses life, and at 0 life [signal died] is emitted.
+## Holding [code]climb_up[/code] (W/↑) at a [ClimbWall] grabs it: climb with
+## W/S, shuffle with A/D, Space jumps off, and at the top the player hops
+## onto the ledge. Light switches stay usable on a wall (climbing or blended).
 
 signal crouch_changed(is_crouching: bool)
 signal hidden_changed(is_hidden: bool)
@@ -33,6 +36,10 @@ signal oxygen_changed(oxygen: float, capacity: float)
 signal life_changed(life: float, max_life: float)
 ## Life reached 0.
 signal died
+## Started ([param wall]) or stopped (null) climbing.
+signal climbing_changed(wall: ClimbWall)
+## Life gained from a pickup (e.g. a fly).
+signal healed(amount: float)
 signal respawned
 
 @export var tuning: PlayerTuning
@@ -57,6 +64,15 @@ var hiding_spot: HidingSpot
 ## Oxygen timer while hidden, s (negative = suffocating).
 var oxygen: float = 0.0
 var oxygen_capacity: float = 0.0
+## True while holding onto a [ClimbWall].
+var is_climbing: bool = false
+
+var _climb_walls: Array[ClimbWall] = []
+var _climb_wall: ClimbWall
+var _regrab_timer: float = 0.0
+var _climb_step_timer: float = 0.0
+## Keeps the top-out hop's sideways speed for a moment (no air braking).
+var _top_out_timer: float = 0.0
 
 var _hiding_spots: Array[HidingSpot] = []
 
@@ -97,15 +113,19 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	_apply_gravity(delta)
+	_regrab_timer = maxf(_regrab_timer - delta, 0.0)
+	_top_out_timer = maxf(_top_out_timer - delta, 0.0)
+	if not is_climbing:
+		_apply_gravity(delta)
 	_update_timers(delta)
 
 	var axis := Input.get_axis(&"move_left", &"move_right")
 	if hiding_spot != null:
 		_process_hidden(delta)
 		return
-	var spot := get_hiding_spot_in_reach()
+	# Light switches work in every state outside a prop: on foot, climbing or blended.
 	var light_switch := get_switch_in_reach()
+	var spot: HidingSpot = null if is_climbing else get_hiding_spot_in_reach()
 	if Input.is_action_just_pressed(&"interact"):
 		if spot != null:
 			enter_hiding(spot)
@@ -115,19 +135,30 @@ func _physics_process(delta: float) -> void:
 	elif light_switch != null and Input.is_action_just_pressed(&"dim_light"):
 		light_switch.cycle_dim()
 	_regenerate_life(delta)
+
+	var climb_input := Input.get_axis(&"climb_down", &"climb_up")
 	if Input.is_action_just_pressed(&"blend"):
 		toggle_blend()
-	elif is_blended and (not is_zero_approx(axis) or Input.is_action_just_pressed(&"jump")):
+	elif is_blended and (not is_zero_approx(axis) or Input.is_action_just_pressed(&"jump")
+			or (is_climbing and not is_zero_approx(climb_input))):
 		unblend()
+
+	if not is_climbing and not is_blended and _can_grab_wall():
+		start_climbing(get_climb_wall_in_reach())
 
 	if is_blended:
 		velocity.x = 0.0
+		if is_climbing:
+			velocity.y = 0.0
 		_jump_buffer_timer = 0.0
+	elif is_climbing:
+		_process_climbing(delta, axis, climb_input)
 	else:
 		_update_crouch(Input.is_action_pressed(&"crouch"))
 		var max_speed := tuning.crouch_speed if is_crouching else tuning.run_speed
 		var accel := tuning.ground_accel if is_on_floor() else tuning.air_accel
-		velocity.x = move_toward(velocity.x, axis * max_speed, accel * delta)
+		if _top_out_timer <= 0.0 or not is_zero_approx(axis):
+			velocity.x = move_toward(velocity.x, axis * max_speed, accel * delta)
 		if _jump_buffer_timer > 0.0 and _coyote_timer > 0.0 and not is_crouching:
 			velocity.y = tuning.jump_velocity
 			_jump_buffer_timer = 0.0
@@ -135,9 +166,7 @@ func _physics_process(delta: float) -> void:
 			make_noise(StealthNoise.Loudness.BIG) # jump
 		if Input.is_action_just_released(&"jump") and velocity.y > 0.0:
 			velocity.y *= tuning.jump_cut_multiplier
-		if not is_zero_approx(axis):
-			facing = 1 if axis > 0.0 else -1
-			_visual.rotation.y = 0.0 if facing > 0 else PI
+		_face(axis)
 	velocity.z = 0.0
 
 	var fall_speed := -velocity.y
@@ -151,6 +180,67 @@ func _physics_process(delta: float) -> void:
 		respawn()
 	_update_hidden()
 	_update_light_level()
+
+
+## The climbable wall the player can grab right now, or null.
+func get_climb_wall_in_reach() -> ClimbWall:
+	return null if _climb_walls.is_empty() else _climb_walls.back()
+
+
+## Called by [ClimbWall] on enter.
+func enter_climb_wall(wall: ClimbWall) -> void:
+	if not _climb_walls.has(wall):
+		_climb_walls.append(wall)
+
+
+## Called by [ClimbWall] on exit. Leaving the wall being climbed drops the player.
+func exit_climb_wall(wall: ClimbWall) -> void:
+	_climb_walls.erase(wall)
+	if wall == _climb_wall and is_climbing:
+		stop_climbing()
+
+
+## Grabs [param wall]: no gravity, W/S climb, A/D shuffle.
+func start_climbing(wall: ClimbWall) -> void:
+	if wall == null or is_climbing:
+		return
+	_update_crouch(false)
+	is_climbing = true
+	_climb_wall = wall
+	velocity = Vector3.ZERO
+	_jump_buffer_timer = 0.0
+	_coyote_timer = 0.0
+	_climb_step_timer = 0.0
+	climbing_changed.emit(wall)
+
+
+## Lets go of the wall. It can't be grabbed again for [member PlayerTuning.climb_regrab_delay].
+func stop_climbing() -> void:
+	if not is_climbing:
+		return
+	if is_blended:
+		unblend(true)
+	is_climbing = false
+	_climb_wall = null
+	_regrab_timer = tuning.climb_regrab_delay
+	climbing_changed.emit(null)
+
+
+## Adds [param amount] life (capped at max) and emits [signal healed].
+func heal(amount: float) -> void:
+	set_life(PickupTuning.heal(life, tuning.max_life, amount))
+	healed.emit(amount)
+
+
+## Vertical climbing speed for an input of -1 (down) to 1 (up).
+static func climb_vertical_speed(climb_input: float, speed: float) -> float:
+	return clampf(climb_input, -1.0, 1.0) * speed
+
+
+## True when a player climbing up with feet at [param feet_y] should hop off
+## the top of a wall whose top is at [param top_y].
+static func should_top_out(feet_y: float, top_y: float, moving_up: bool, margin: float = 0.6) -> bool:
+	return moving_up and feet_y >= top_y - margin
 
 
 ## True while inside a [HidingSpot].
@@ -363,6 +453,7 @@ func exit_color_box(box: ColorBox) -> void:
 ## Sends the player back to [member spawn_position].
 func respawn() -> void:
 	exit_hiding(true)
+	stop_climbing()
 	unblend(true)
 	global_position = spawn_position
 	velocity = Vector3.ZERO
@@ -378,6 +469,47 @@ func _blend_into(box: ColorBox) -> void:
 	_visual.scale.z = tuning.blend_flatten
 	blend_changed.emit(true, box)
 	make_noise(StealthNoise.Loudness.SMALL)
+
+
+func _can_grab_wall() -> bool:
+	var wall := get_climb_wall_in_reach()
+	return (wall != null and _regrab_timer <= 0.0 and Input.is_action_pressed(&"climb_up")
+		and global_position.y < wall.get_top_y() - 0.1)
+
+
+func _process_climbing(delta: float, axis: float, climb_input: float) -> void:
+	velocity.y = climb_vertical_speed(climb_input, tuning.climb_speed)
+	velocity.x = axis * tuning.climb_side_speed
+	_face(axis)
+	if Input.is_action_just_pressed(&"jump") and not Input.is_action_pressed(&"climb_up"):
+		stop_climbing() # Space jumps off the wall
+		velocity.y = tuning.jump_velocity
+		velocity.x = axis * tuning.run_speed
+		make_noise(StealthNoise.Loudness.BIG)
+		return
+	if should_top_out(global_position.y, _climb_wall.get_top_y(), climb_input > 0.0):
+		var side := _climb_wall.top_exit_side
+		stop_climbing() # hop onto the ledge
+		velocity.y = tuning.climb_top_hop
+		velocity.x = side * tuning.climb_top_push
+		_top_out_timer = tuning.climb_top_assist_time
+		return
+	if climb_input < 0.0 and is_on_floor():
+		stop_climbing() # stepped off at the bottom
+		return
+	if is_zero_approx(climb_input) and is_zero_approx(axis):
+		_climb_step_timer = 0.0
+		return
+	_climb_step_timer -= delta
+	if _climb_step_timer <= 0.0:
+		make_noise(StealthNoise.Loudness.SMALL) # climbing move
+		_climb_step_timer = tuning.climb_step_interval
+
+
+func _face(axis: float) -> void:
+	if not is_zero_approx(axis):
+		facing = 1 if axis > 0.0 else -1
+		_visual.rotation.y = 0.0 if facing > 0 else PI
 
 
 func _process_hidden(delta: float) -> void:
@@ -429,6 +561,8 @@ func _update_crouch(wants_crouch: bool) -> void:
 
 
 func _update_footsteps(delta: float) -> void:
+	if is_climbing:
+		return # climbing moves make their own noise
 	var loudness := footstep_loudness(is_on_floor(), is_crouching, is_blended,
 		velocity.x, tuning.step_min_speed)
 	if loudness < 0:

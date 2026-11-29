@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PickupTuning" format=3]
+
+[ext_resource type="Script" path="res://src/gameplay/pickups/pickup_tuning.gd" id="1_pickup"]
+
+[resource]
+script = ExtResource("1_pickup")
+fly_life = 15.0
+fly_respawn_time = 30.0
+fly_bob_height = 0.25
+fly_pickup_radius = 0.6

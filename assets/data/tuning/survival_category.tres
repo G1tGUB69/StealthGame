@@ -69,7 +69,29 @@ max_value = 100.0
 step = 1.0
 suffix = "/s"
 
+[sub_resource type="Resource" id="Param_fly_life"]
+script = ExtResource("2_param")
+group = "Flies"
+target = "pickups"
+property = &"fly_life"
+label = "Life per fly"
+min_value = 0.0
+max_value = 100.0
+step = 1.0
+suffix = ""
+
+[sub_resource type="Resource" id="Param_fly_respawn"]
+script = ExtResource("2_param")
+group = "Flies"
+target = "pickups"
+property = &"fly_respawn_time"
+label = "Fly comes back after (0 = never)"
+min_value = 0.0
+max_value = 120.0
+step = 1.0
+suffix = " s"
+
 [resource]
 script = ExtResource("1_category")
 title = "Survival"
-params = Array[ExtResource("2_param")]([SubResource("Param_00"), SubResource("Param_01"), SubResource("Param_02"), SubResource("Param_03"), SubResource("Param_04"), SubResource("Param_05")])
+params = Array[ExtResource("2_param")]([SubResource("Param_00"), SubResource("Param_01"), SubResource("Param_02"), SubResource("Param_03"), SubResource("Param_04"), SubResource("Param_05"), SubResource("Param_fly_life"), SubResource("Param_fly_respawn")])

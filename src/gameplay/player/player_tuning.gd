@@ -40,6 +40,22 @@ extends Resource
 @export var blend_depth: float = -0.55
 ## Body depth scale while blended (flattened against the wall).
 @export var blend_flatten: float = 0.35
+@export_group("Climbing")
+## Vertical climbing speed on a [ClimbWall], m/s.
+@export var climb_speed: float = 3.0
+## Sideways speed while on a wall, m/s.
+@export var climb_side_speed: float = 1.5
+## Upward speed of the hop onto the ledge at the top of a wall, m/s.
+@export var climb_top_hop: float = 7.0
+## Sideways speed of that hop (toward the wall's exit side), m/s.
+@export var climb_top_push: float = 3.0
+## How long the hop keeps its sideways speed without input (no air braking), s.
+@export var climb_top_assist_time: float = 0.4
+## Seconds between climbing moves (each one is a SMALL noise).
+@export var climb_step_interval: float = 0.4
+## After jumping off a wall, seconds before it can be grabbed again.
+@export var climb_regrab_delay: float = 0.3
+
 @export_group("Life")
 ## Maximum (and starting) life.
 @export var max_life: float = 100.0

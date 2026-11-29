@@ -9,6 +9,8 @@ extends Area3D
 ## Zones this switch controls.
 @export var target_paths: Array[NodePath] = []
 @export var reach_size: Vector3 = Vector3(1.6, 2.4, 1.5)
+## Z of the switch plate. -0.85 = on the back wall; -0.68 = mounted on the face of a [ClimbWall].
+@export var plate_z: float = -0.85
 
 var targets: Array[LightZone] = []
 
@@ -75,7 +77,7 @@ func _build() -> void:
 	var plate_mesh := BoxMesh.new()
 	plate_mesh.size = Vector3(0.45, 0.7, 0.08)
 	plate.mesh = plate_mesh
-	plate.position = Vector3(0.0, 1.2, -0.85)
+	plate.position = Vector3(0.0, 1.2, plate_z)
 	add_child(plate)
 
 	var indicator := MeshInstance3D.new()
@@ -85,7 +87,7 @@ func _build() -> void:
 	_indicator_material.emission_enabled = true
 	ind_mesh.material = _indicator_material
 	indicator.mesh = ind_mesh
-	indicator.position = Vector3(0.0, 1.2, -0.79)
+	indicator.position = Vector3(0.0, 1.2, plate_z + 0.06)
 	add_child(indicator)
 
 	var label := Label3D.new()
@@ -93,7 +95,7 @@ func _build() -> void:
 	label.font_size = 40
 	label.pixel_size = 0.006
 	label.outline_size = 8
-	label.position = Vector3(0.0, 1.75, -0.8)
+	label.position = Vector3(0.0, 1.75, plate_z + 0.05)
 	add_child(label)
 
 	body_entered.connect(_on_body_entered)

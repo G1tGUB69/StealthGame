@@ -13,6 +13,8 @@ character or to fixed anchors.
 ![A big noise: the guard hears it inside its hearing zone and turns](docs/screenshots/hearing_big_noise.png)
 ![Hiding in the floor trap with no air left: life drops](docs/screenshots/hide_trap_no_air.png)
 ![Getting into the wardrobe](docs/screenshots/hide_wardrobe_open.png)
+![Blended into the Green climb wall mid-climb, at the wall-mounted light switch](docs/screenshots/climb_blended_green.png)
+![Up the Orange wall onto the perch above the color wall](docs/screenshots/climb_perch.png)
 ![Camera settings menu](docs/screenshots/camera_settings_menu.png)
 ![Tuning menu, Detection tab](docs/screenshots/tuning_detection.png)
 ![Tuning menu, Lighting tab](docs/screenshots/tuning_lighting.png)
@@ -36,6 +38,12 @@ character or to fixed anchors.
   - **Small** noise: blending in or out, crouching down, and every crouch-walking step. Standing still or staying blended is silent.
   - A heard noise adds suspicion, turns the guard toward the sound and shows **?**. Hearing ignores light.
   - Zone sizes and suspicion per noise are set per enemy in the Tuning menu's **Hearing** tab. **H** shows every guard's zones.
+- **Climbable walls**: tall rainbow-colored panels on the background.
+  - **Hold W/↑** at one to grab it. W/S climb, A/D shuffle sideways, and at the top you hop onto the ledge. **Space** jumps off.
+  - Every climbing move is a *small* noise. They are colored walls, so **B blends you in mid-climb** and the Chroma Guard judges the color.
+  - Light switches still work while you're on a wall: one is mounted halfway up the ledge's Green wall.
+  - Level 01 has Blue (start), Orange (to a new perch above the color wall), Green (to the ledge) and Indigo (to the overpass).
+- **Flies**: buzzing bonus pickups (6 in level 01). Touch one for **+15 life**. It comes back after 30 s. Both values are in the Tuning menu (Survival tab → Flies).
 - **Hiding props**: press **E** in reach to get in, and E again to get out. Inside you are invisible to every guard and silent. Getting in or out is a *small* noise.
   - **Trap** below the ground: small oxygen (4 s). **Chest** on the ground: medium (8 s). **Wardrobe** against the back wall: big (15 s).
   - When the oxygen timer drops below 0, the chameleon **loses life** (20 per second). At 0 life it passes out and respawns with full life.
@@ -45,7 +53,7 @@ character or to fixed anchors.
 - **Tuning menu** (F2): live tweaking, organised in tabs.
   - **Detection**: the guard and Chroma Guard values, such as time to detect (X), close-color time, view distance and angle, suspicion decay, darkness strength and the full-dark threshold.
   - **Hearing**: zone size and suspicion per loudness for each enemy, plus the player's step timing and how hard a landing must be to count as loud.
-  - **Survival**: max life, life regen, the trap, chest and wardrobe oxygen timers, and life lost per second without air.
+  - **Survival**: max life, life regen, life per fly, fly respawn time, the trap, chest and wardrobe oxygen timers, and life lost per second without air.
   - **Lighting**: the dim steps. Edit any %, **add a new dim step** or remove one. Also the darkness when lights are off, and lamp brightness.
   - **Save** (loaded automatically next launch), **Export CSV…**, **Import CSV…**, **Reset tab to defaults**.
 - **Horizontal-scrolling camera** with look-ahead and a vertical dead zone.
@@ -61,6 +69,7 @@ character or to fixed anchors.
 | Color wheel | Hold Q, aim with the mouse, release (or click) |
 | Pick color directly | 1–7 (Red … Violet) |
 | Blend into wall / step out | B |
+| Grab a climb wall / climb up, down | Hold W or ↑ / W, S |
 | Get in / out of a trap, chest or wardrobe (in reach) | E |
 | Light switch on/off (at a switch) | E |
 | Dim light 100/75/50/25% (at a switch) | F |
@@ -98,6 +107,9 @@ Launch options go after `--`, for example `godot --path . -- --spawn-x=37.5 --co
 | `--make-noise=<l>` | Make one noise after 0.6 s (0 small, 1 fair, 2 big). For tests and screenshots |
 | `--spawn-y=<y>` | Start the player at this Y (the chest is on the ledge at x 57, y 3.1) |
 | `--hide` | Get into the hiding prop in reach of the spawn point (trap x 19, chest x 57, wardrobe x 77) |
+| `--climb` | Grab the climb wall at the spawn point |
+| `--hold=<action>` | Hold an input action from 0.3 s on (e.g. `climb_up`). For automated checks |
+| `--no-guards` | Disable every guard. For automated movement checks |
 | `--default-tuning` | Ignore tuning saved in `user://tuning.cfg` |
 | `--default-camera` | Use default camera options and don't save them (for screenshots) |
 
@@ -130,6 +142,10 @@ godot --headless --path . -s res://tests/unit/hiding/oxygen_test.gd
 ```
 
 ```powershell
+godot --headless --path . -s res://tests/unit/climbing/climb_and_fly_test.gd
+```
+
+```powershell
 godot --headless --path . -s res://tests/integration/tuning/tuning_csv_file_test.gd
 ```
 
@@ -142,6 +158,7 @@ They cover:
 - the guard vision cone test;
 - noise rules (running, crouch-walking, landing, blended) and hearing zones;
 - oxygen timers per prop and life lost without air;
+- climbing speed and top-out, and fly healing;
 - tuning edits, dim-step add/remove, reset, and the CSV format (comma or semicolon) including a real file round-trip.
 
 ## Project layout
@@ -153,6 +170,8 @@ src/core/camera/        CameraRig + CameraSettings
 src/core/tuning/        TuningStore, TuningCategory, TuningParam
 src/gameplay/player/    Chameleon player controller and scene
 src/gameplay/color/     ChromaPalette, ColorBox (blendable wall)
+src/gameplay/climbing/  ClimbWall (climbable ColorBox)
+src/gameplay/pickups/   FlyPickup, PickupTuning
 src/gameplay/hiding/    HidingSpot (trap, chest, wardrobe), HidingTuning
 src/gameplay/lighting/  LightZone, LightSwitch, LightingTuning
 src/gameplay/stealth/   Guard, ChromaGuard, ShadowZone, StealthNoise, NoiseRings

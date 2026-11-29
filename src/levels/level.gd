@@ -20,6 +20,9 @@ extends Node3D
 ##   --hearing-zones  show every guard's hearing zones on start (H toggles)
 ##   --make-noise=<l> make one noise of loudness l (0 small, 1 fair, 2 big) after 0.6 s
 ##   --hide           get into the hiding prop in reach of the spawn point after 0.2 s
+##   --climb          grab the climb wall in reach of the spawn point after 0.2 s
+##   --no-guards      disable every guard (automated movement checks)
+##   --hold=<action>  hold an input action from 0.3 s on (e.g. climb_up), for automated checks
 
 ## Level-wide lighting values (outdoor light level, dim steps).
 @export var lighting: LightingTuning
@@ -29,6 +32,8 @@ extends Node3D
 @export var chroma_guard_tuning: ChromaGuardTuning
 ## Oxygen timers and suffocation damage for hiding props.
 @export var hiding_tuning: HidingTuning
+## Fly (and future pickup) values.
+@export var pickup_tuning: PickupTuning
 ## Tabs of the Tuning menu (Detection, Lighting, Hearing, Survival).
 @export var tuning_categories: Array[TuningCategory] = []
 
@@ -59,6 +64,8 @@ func _ready() -> void:
 	player.noise_made.connect(_on_player_noise)
 	player.respawned.connect(camera_rig.snap_to_focus)
 	player.died.connect(_on_player_died)
+	for fly: Node in $Flies.get_children():
+		(fly as FlyPickup).eaten.connect(_on_fly_eaten)
 	hud.setup(player, camera_rig)
 	camera_menu.setup(camera_rig)
 	color_wheel.setup(player.palette, player.color_index)
@@ -70,6 +77,7 @@ func _ready() -> void:
 		"lighting": lighting,
 		"player": player.tuning,
 		"hiding": hiding_tuning,
+		"pickups": pickup_tuning,
 	}
 	tuning_store = TuningStore.new(targets, tuning_categories)
 	if not "--default-tuning" in OS.get_cmdline_user_args():
@@ -110,6 +118,18 @@ func _apply_launch_args(args: PackedStringArray) -> void:
 			var spot := player.get_hiding_spot_in_reach()
 			if spot != null:
 				player.enter_hiding(spot))
+	for arg: String in args:
+		if arg.begins_with("--hold="):
+			var action := StringName(arg.get_slice("=", 1))
+			if InputMap.has_action(action):
+				get_tree().create_timer(0.3).timeout.connect(func() -> void: Input.action_press(action))
+	if "--no-guards" in args:
+		for guard: Guard in _guards:
+			guard.process_mode = Node.PROCESS_MODE_DISABLED
+			guard.visible = false
+	if "--climb" in args:
+		get_tree().create_timer(0.2).timeout.connect(func() -> void:
+			player.start_climbing(player.get_climb_wall_in_reach()))
 	if "--blend" in args:
 		# Area overlaps are reported after the first physics frames.
 		await get_tree().create_timer(0.2).timeout
@@ -168,6 +188,10 @@ func _on_player_died() -> void:
 	hud.show_message("Out of air! You passed out.", Color(0.6, 0.85, 1.0))
 	player.respawn()
 	player.restore_life()
+
+
+func _on_fly_eaten(_fly: FlyPickup) -> void:
+	hud.show_message("Yum! +%d life" % roundi(pickup_tuning.fly_life), Color(0.55, 1.0, 0.6), 1.0)
 
 
 func _on_goal_reached() -> void:

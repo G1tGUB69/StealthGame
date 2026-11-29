@@ -49,6 +49,9 @@ Tip: press **H** in game to see each guard's three hearing zones while you tweak
 | Oxygen | Wardrobe oxygen (big) | `hiding.oxygen_wardrobe` | 0.5 to 60 s |
 | Oxygen | Life lost without air | `hiding.suffocation_damage_per_second` | 0 to 100 /s |
 
+| Flies | Life per fly | `pickups.fly_life` | 0 to 100 |
+| Flies | Fly comes back after (0 = never) | `pickups.fly_respawn_time` | 0 to 120 s |
+
 Oxygen changes apply the next time you get into a prop.
 
 ## Buttons

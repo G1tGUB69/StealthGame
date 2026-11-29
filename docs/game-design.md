@@ -106,6 +106,32 @@ The chameleon makes noises. Each enemy hears a noise only if it happens inside t
   - **H** draws each guard's three hearing zones.
 - All values are in `guard_tuning.tres`, `chroma_guard_tuning.tres` and `player_tuning.tres`, and editable live in the Tuning menu's **Hearing** tab.
 
+### Climbable walls (`ClimbWall`, values in `player_tuning.tres` → Climbing)
+
+- Tall rainbow-colored panels on the background, with grip slats. A ClimbWall is also a **ColorBox**, so you can blend into one (B) while climbing.
+- **Hold W/↑** in reach to grab it. Away from a wall, W/↑ still jump.
+- On the wall:
+  - W/S climb at `climb_speed` (3 m/s), A/D shuffle at `climb_side_speed` (1.5 m/s), and there is no gravity.
+  - Near the top while climbing up, you hop off at `climb_top_hop` (7 m/s) up and `climb_top_push` (3 m/s) toward `top_exit_side`. No air braking applies for `climb_top_assist_time` (0.4 s), so the hop lands on the ledge.
+  - **Space** jumps off (a big noise). S at the bottom steps off. Walking out of the wall's width drops you.
+  - The wall can't be re-grabbed for `climb_regrab_delay` (0.3 s), nor from its top.
+- Each climbing move is a **small noise** (every `climb_step_interval` 0.4 s). Hanging still is silent.
+- **Light switches work on a wall** (climbing or blended). `Switch_Ledge_Wall` is mounted halfway up the ledge's Green wall (`plate_z` −0.68).
+- Level 01:
+
+| Wall | x | Height | Leads to |
+|---|---|---|---|
+| Blue | 7.2 | 3.25 m | Step 2 (fly on top) |
+| Orange | 34 | 5.5 m | **Perch** (x 34.5 to 38.5, y 5.5), above the color wall and the Chroma Guard (fly on top) |
+| Green | 52 | 3 m | the ledge (Guard 2), with the wall-mounted switch |
+| Indigo | 74.6 | 3.85 m | the overpass above Guard 3 (fly on top) |
+
+### Flies (`assets/data/pickups/pickup_tuning.tres`)
+
+- Buzzing, glowing pickups. Touch one to eat it for `fly_life` (**+15 life**, capped at max life). It comes back after `fly_respawn_time` (**30 s**; 0 = never).
+- 6 in level 01: on Step 2, next to the trap, on the perch, on the ledge, above the overpass and before the exit.
+- Both values are tweakable in the Tuning menu → Survival → Flies.
+
 ### Hiding props & oxygen (`assets/data/hiding/hiding_tuning.tres`)
 
 | Prop | Where | Oxygen timer | Level 01 |
