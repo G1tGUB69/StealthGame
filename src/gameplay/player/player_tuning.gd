@@ -32,3 +32,13 @@ extends Resource
 @export var crouch_height: float = 1.0
 ## Falling below this Y respawns the player.
 @export var kill_height: float = -10.0
+
+@export_group("Color & Blend")
+## Palette index the player starts with (0 = Red).
+@export var start_color_index: int = 0
+## How far the body sinks toward the wall (−Z) while blended, m.
+@export var blend_depth: float = -0.55
+## Body depth scale while blended (flattened against the wall).
+@export var blend_flatten: float = 0.35
+## Skin glow strength. Keep close to [member ColorBox] panel glow so matches read clearly.
+@export var skin_emission_energy: float = 0.3

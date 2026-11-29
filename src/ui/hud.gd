@@ -1,12 +1,14 @@
 class_name Hud
 extends CanvasLayer
-## Minimal HUD: stealth status, camera mode, controls and transient messages.
-## Listens to signals only; owns no gameplay state.
+## Minimal HUD: stealth status, current color, blend quality, camera mode,
+## controls and transient messages. Listens to signals only; owns no gameplay state.
 
 @export var message_duration: float = 2.0
 
 var _status_label: Label
 var _camera_label: Label
+var _color_swatch: ColorRect
+var _color_label: Label
 var _message_label: Label
 var _message_timer: float = 0.0
 var _player: Player
@@ -17,11 +19,18 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_status_label = _add_label(Vector2(16, 12), 20)
 	_camera_label = _add_label(Vector2(16, 40), 16)
+
+	_color_swatch = ColorRect.new()
+	_color_swatch.position = Vector2(16, 68)
+	_color_swatch.size = Vector2(22, 22)
+	add_child(_color_swatch)
+	_color_label = _add_label(Vector2(46, 66), 18)
+
 	var controls := _add_label(Vector2(16, 0), 14)
 	controls.anchor_top = 1.0
 	controls.anchor_bottom = 1.0
 	controls.offset_top = -34.0
-	controls.text = "A/D move   Space jump   S crouch (crouch in shadow to hide)   Esc camera settings"
+	controls.text = "A/D move   Space jump   S crouch   Q (hold) color wheel   1-7 color   B blend into wall   Esc camera"
 	controls.modulate = Color(1, 1, 1, 0.7)
 	_message_label = _add_label(Vector2.ZERO, 40)
 	_message_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
@@ -43,6 +52,10 @@ func setup(player: Player, rig: CameraRig) -> void:
 	_rig = rig
 	player.hidden_changed.connect(func(_h: bool) -> void: _refresh_status())
 	player.crouch_changed.connect(func(_c: bool) -> void: _refresh_status())
+	player.color_changed.connect(func(_i: int) -> void: _refresh_status())
+	player.blend_changed.connect(func(_b: bool, _box: ColorBox) -> void: _refresh_status())
+	player.blend_failed.connect(func() -> void:
+		show_message("No colored wall to blend into", Color(1, 1, 1, 0.8), 1.2))
 	rig.settings_changed.connect(func(_s: CameraSettings) -> void: _refresh_camera())
 	_refresh_status()
 	_refresh_camera()
@@ -56,7 +69,24 @@ func show_message(text: String, color: Color = Color.WHITE, duration: float = -1
 
 
 func _refresh_status() -> void:
-	if _player.is_hidden():
+	var palette := _player.palette
+	_color_swatch.color = palette.get_color(_player.color_index)
+	_color_label.text = palette.get_color_name(_player.color_index)
+
+	if _player.is_blended:
+		var box := _player.get_blend_box()
+		var d := _player.get_blend_color_distance()
+		var wall := palette.get_color_name(box.color_index)
+		if d == 0:
+			_status_label.text = "BLENDED: perfect match (%s)" % wall
+			_status_label.modulate = Color(0.5, 1.0, 0.8)
+		elif d == 1:
+			_status_label.text = "BLENDED: close color (%s wall), detected slowly" % wall
+			_status_label.modulate = Color(1.0, 0.9, 0.5)
+		else:
+			_status_label.text = "BLENDED: wrong color (%s wall)" % wall
+			_status_label.modulate = Color(1.0, 0.6, 0.5)
+	elif _player.is_hidden():
 		_status_label.text = "HIDDEN"
 		_status_label.modulate = Color(0.5, 1.0, 0.8)
 	elif _player.is_crouching:

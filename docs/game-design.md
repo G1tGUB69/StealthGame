@@ -1,24 +1,58 @@
-# Game Design: Stealth Platformer
+# Game Design: Chroma Chameleon
 
 ## Overview
 
-A side-scrolling stealth platformer. The player crosses a level from left to
-right, avoiding patrolling guards by timing their movement, using cover and
-hiding in shadows. Being spotted sends the player back to the start of the level.
+A side-scrolling stealth platformer starring a chameleon. The player crosses
+the level from left to right, avoiding guards by timing their movement, using
+cover, hiding in shadows and, above all, **changing color to blend into colored
+walls**. Being spotted sends the player back to the start of the level.
 
 ## Player fantasy
 
-Being a nimble infiltrator who reads patrol patterns and slips past them unseen.
-The tension comes from waiting in the dark while a guard's cone sweeps by.
+A nimble chameleon infiltrator who reads patrols and becomes part of the wall.
+The tension comes from pressing into a wall and hoping the color is right while a guard's cone sweeps over you.
 
 ## Core loop
 
-1. Observe: watch a guard's patrol and vision cone.
-2. Plan: pick cover (a shadow zone, a crate or a higher route).
-3. Execute: move, crouch, jump at the right moment.
-4. If spotted, respawn at the start and try again.
+1. Observe: watch a guard's patrol and vision cone. Note the colors of the walls nearby.
+2. Plan: pick cover, such as a matching colored wall, a shadow zone, a crate or a higher route.
+3. Prepare: choose the right color on the wheel (Q, or keys 1–7).
+4. Execute: move, blend (B), crouch, jump at the right moment.
+5. If spotted, respawn at the start and try again.
 
 ## Mechanics
+
+### Color & blending
+
+- **Palette** (`assets/data/color/rainbow_palette.tres`): Red, Orange, Yellow, Green, Blue, Indigo, Violet (indices 0–6).
+- **Color distance** = the number of steps between two colors on the palette.
+  With `wraps = true` the palette is a **wheel**, so Violet is next to Red.
+  - Example: Red vs Orange = 1 (close). Red vs Green = 3. Violet vs Red = 1 (or 6 if `wraps = false`).
+- **Color wheel**: hold Q to show a radial picker. Time runs at `slow_motion_scale` (0.25) while it is open.
+  Release Q or click to pick the segment under the mouse. Keys 1–7 pick directly.
+- **ColorBox**: a colored wall panel with a trigger volume over the play lane.
+  Level 01 has one box per color along the ground at x = 35.5 to 47.5, in rainbow order.
+- **Blend (B)**: only works while touching a ColorBox. The chameleon presses flat into the wall and cannot move.
+  Pressing B again, moving or jumping steps out.
+  Pressing B with no box in reach shows "No colored wall to blend into".
+
+### Chroma Guard (`assets/data/stealth/chroma_guard_tuning.tres`)
+
+It uses the normal guard vision (cone, range, line of sight). When the player is
+seen, the time needed to catch them depends on their camouflage:
+
+| Player state | Detection time | Tuning value |
+|---|---|---|
+| Blended, **same color** as the wall (distance 0) | never | n/a |
+| Blended, **close color** (distance ≤ `close_max_distance` = 1) | 5.0 s | `close_detection_time` |
+| Blended, other color, or **not blended** | **X = 1.5 s** | `detection_time` |
+
+- Suspicion fills by `delta / detection_time` while the player is seen.
+  It drains by `suspicion_decay_rate` (0.5 per second) when they are not.
+- A suspicious Chroma Guard stops and stares. Its cone shifts from violet (calm) to red (alert).
+- The Chroma Guard ignores crouching (`crouch_view_multiplier = 1.0`), so the only good way to beat it is to blend.
+- Formula: `time_to_detect(d) = INF if d == 0; close_detection_time if 0 < d ≤ close_max_distance; detection_time otherwise`,
+  where `d` is the color distance and `d = −1` means not blended.
 
 ### Movement (`assets/data/player/player_tuning.tres`)
 
@@ -31,39 +65,49 @@ The tension comes from waiting in the dark while a guard's cone sweeps by.
 | `jump_cut_multiplier` | 0.5 | Releasing jump early cuts the rise |
 | `coyote_time` / `jump_buffer_time` | 0.10 s / 0.12 s | Forgiving input timing |
 | `stand_height` / `crouch_height` | 1.8 m / 1.0 m | Standing up is blocked under a ceiling |
+| `start_color_index` | 0 (Red) | |
+| `blend_depth` / `blend_flatten` | −0.55 m / 0.35 | How far the body presses into the wall |
+| `skin_emission_energy` | 0.3 | Matches the wall panels' glow so matches read clearly |
 
-### Stealth rules (`assets/data/stealth/guard_tuning.tres`)
+### Normal guards (`assets/data/stealth/guard_tuning.tres`)
 
 - A guard sees the player when **all** of these are true:
-  - the distance is ≤ `view_distance` (9 m), or × `crouch_view_multiplier` (0.6) if the player is crouching;
-  - the angle from the guard's facing is ≤ `view_half_angle_deg` (30°);
-  - the line from the guard's eye to the player's centre is not blocked by world geometry;
-  - the player is **not hidden**. Hidden means crouching inside a shadow zone.
-- While seeing the player, `suspicion` rises by `1 / detection_time` per second (0.6 s to fill).
-  Out of sight it falls by `suspicion_decay_rate` per second.
-- A suspicious guard stops patrolling and stares. When suspicion is full the player is **spotted** and respawns.
-- The vision cone fades from yellow (calm) to red (alert) as suspicion rises.
+  - the distance is ≤ `view_distance` (9 m), or × 0.6 if the player is crouching;
+  - the player is within the 30° half-angle cone;
+  - the line of sight is clear;
+  - the player is not hidden. Hidden means crouching inside a shadow zone.
+- Normal guards detect in 0.6 s and **ignore color**. Blending does not fool them.
 
 ### Level 01 layout
 
 | Section | X range | Challenge |
 |---|---|---|
 | Start | 0 to 12 | Steps that teach jumping |
-| Guard 1 | 18 to 25 | Hide behind the crate (blocks sight) or in Shadow 1 (x 27.5) |
+| Guard 1 | 18 to 25 | Hide behind the crate or in Shadow 1 (x 27.5) |
 | Gap | 30 to 34 | Running jump |
+| **Color wall + Chroma Guard** | 35.5 to 47.5 | Pick the matching color and blend while the Chroma Guard (patrol 37.5 to 46.5) passes |
 | Guard 2 (ledge) | 53 to 67, y 3 | Wait in Shadow 2 at the ledge edge |
-| Guard 3 | 76 to 84 | Hide in Shadow 3, or take the overpass above the guard |
+| Guard 3 | 76 to 84 | Hide in Shadow 3, or take the overpass |
 | Exit | 92 | Goal |
+
+## The character
+
+An upright cartoon chameleon built from primitive shapes. It has a body, a big
+head with a crest on top, turret eyes, a snout, arms and legs, and a curled tail.
+Every part under `Visual/Skin` shares one material that takes the current color. The eyes stay fixed.
 
 ## Edge cases
 
-- Falling below `kill_height` (−10) respawns the player.
-- Overlapping shadow zones are counted, so leaving one while still inside another keeps the player in shadow.
-- A guard with `patrol_half_width = 0` is a stationary sentry.
+- Falling below `kill_height` (−10) respawns the player and steps them out of any blend.
+- Leaving a box's trigger while blended ends the blend.
+- Overlapping boxes: the player blends into the one touched most recently.
+- Changing color while blended takes effect immediately for the Chroma Guard.
+- The color wheel closes if another menu pauses the game, and time scale is restored.
 
 ## Open questions and next steps
 
+- A real 3D chameleon model (Blender) with animations: walk, tongue, a color-shift effect.
+- Color-shift animation and sound when changing color.
+- Walls with patterns or two colors.
+- Normal guards could get a partial bonus from blending.
 - Checkpoints instead of a full restart.
-- Guard alert states (investigate the last-seen position).
-- Light sources that create and remove shadows dynamically.
-- Noise from running and landing.

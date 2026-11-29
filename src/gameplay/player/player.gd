@@ -1,58 +1,90 @@
 class_name Player
 extends CharacterBody3D
-## Side-scrolling stealth character: run, jump, crouch, hide in shadow.
+## Side-scrolling stealth character: run, jump, crouch, hide in shadow,
+## change color and blend into colored walls.
 ##
-## Movement is locked to the X/Y plane. The player is hidden from guards when
-## crouching inside at least one [ShadowZone].
+## Movement is locked to the X/Y plane. The player is hidden from all guards
+## when crouching inside a [ShadowZone]. Pressing [code]blend[/code] while
+## touching a [ColorBox] presses the body into the wall; [ChromaGuard]s then
+## judge the player by how well [member color_index] matches the box.
 
 signal crouch_changed(is_crouching: bool)
 signal hidden_changed(is_hidden: bool)
+signal color_changed(index: int)
+## [param box] is null when unblending.
+signal blend_changed(is_blended: bool, box: ColorBox)
+## Blend was pressed with no colored wall in reach.
+signal blend_failed
 signal respawned
 
 @export var tuning: PlayerTuning
+@export var palette: ChromaPalette
 
 var is_crouching: bool = false
+var is_blended: bool = false
+## Index into [member palette].
+var color_index: int = 0
 ## +1 facing right, -1 facing left.
 var facing: int = 1
 var spawn_position: Vector3
 
 var _shadow_zone_count: int = 0
+var _color_boxes: Array[ColorBox] = []
+var _blend_box: ColorBox
 var _coyote_timer: float = 0.0
 var _jump_buffer_timer: float = 0.0
 var _was_hidden: bool = false
 var _capsule: CapsuleShape3D
+var _body_material: StandardMaterial3D
 
 @onready var _shape_node: CollisionShape3D = $CollisionShape3D
 @onready var _visual: Node3D = $Visual
+## Every mesh under this node is chameleon skin and takes the current color.
+@onready var _skin: Node3D = $Visual/Skin
 
 
 func _ready() -> void:
 	spawn_position = global_position
 	_capsule = _shape_node.shape as CapsuleShape3D
+	_body_material = StandardMaterial3D.new()
+	_body_material.roughness = 0.55
+	_body_material.emission_enabled = true
+	_body_material.emission_energy_multiplier = tuning.skin_emission_energy
+	for part: Node in _skin.get_children():
+		if part is MeshInstance3D:
+			(part as MeshInstance3D).material_override = _body_material
 	_set_body_height(tuning.stand_height)
+	set_color_index(tuning.start_color_index)
 
 
 func _physics_process(delta: float) -> void:
 	_apply_gravity(delta)
 	_update_timers(delta)
-	_update_crouch(Input.is_action_pressed(&"crouch"))
 
 	var axis := Input.get_axis(&"move_left", &"move_right")
-	var max_speed := tuning.crouch_speed if is_crouching else tuning.run_speed
-	var accel := tuning.ground_accel if is_on_floor() else tuning.air_accel
-	velocity.x = move_toward(velocity.x, axis * max_speed, accel * delta)
-	velocity.z = 0.0
+	if Input.is_action_just_pressed(&"blend"):
+		toggle_blend()
+	elif is_blended and (not is_zero_approx(axis) or Input.is_action_just_pressed(&"jump")):
+		unblend()
 
-	if _jump_buffer_timer > 0.0 and _coyote_timer > 0.0 and not is_crouching:
-		velocity.y = tuning.jump_velocity
+	if is_blended:
+		velocity.x = 0.0
 		_jump_buffer_timer = 0.0
-		_coyote_timer = 0.0
-	if Input.is_action_just_released(&"jump") and velocity.y > 0.0:
-		velocity.y *= tuning.jump_cut_multiplier
-
-	if not is_zero_approx(axis):
-		facing = 1 if axis > 0.0 else -1
-		_visual.rotation.y = 0.0 if facing > 0 else PI
+	else:
+		_update_crouch(Input.is_action_pressed(&"crouch"))
+		var max_speed := tuning.crouch_speed if is_crouching else tuning.run_speed
+		var accel := tuning.ground_accel if is_on_floor() else tuning.air_accel
+		velocity.x = move_toward(velocity.x, axis * max_speed, accel * delta)
+		if _jump_buffer_timer > 0.0 and _coyote_timer > 0.0 and not is_crouching:
+			velocity.y = tuning.jump_velocity
+			_jump_buffer_timer = 0.0
+			_coyote_timer = 0.0
+		if Input.is_action_just_released(&"jump") and velocity.y > 0.0:
+			velocity.y *= tuning.jump_cut_multiplier
+		if not is_zero_approx(axis):
+			facing = 1 if axis > 0.0 else -1
+			_visual.rotation.y = 0.0 if facing > 0 else PI
+	velocity.z = 0.0
 
 	move_and_slide()
 
@@ -61,7 +93,7 @@ func _physics_process(delta: float) -> void:
 	_update_hidden()
 
 
-## True while the guards cannot see the player at all.
+## True while every guard is unable to see the player (crouched in shadow).
 func is_hidden() -> bool:
 	return is_crouching and _shadow_zone_count > 0
 
@@ -76,6 +108,48 @@ func get_center() -> Vector3:
 	return global_position + Vector3.UP * (_capsule.height * 0.5)
 
 
+## Sets the body color to [param index] of [member palette].
+func set_color_index(index: int) -> void:
+	color_index = wrapi(index, 0, palette.count())
+	_body_material.albedo_color = palette.get_color(color_index)
+	_body_material.emission = palette.get_color(color_index)
+	color_changed.emit(color_index)
+
+
+## The wall the player is blended into, or null.
+func get_blend_box() -> ColorBox:
+	return _blend_box if is_blended else null
+
+
+## Palette steps between the player's color and the wall they are blended
+## into. -1 when not blended (no camouflage at all).
+func get_blend_color_distance() -> int:
+	if not is_blended or _blend_box == null:
+		return -1
+	return palette.distance(color_index, _blend_box.color_index)
+
+
+## Blends into the nearest touched [ColorBox], or unblends if already blended.
+func toggle_blend() -> void:
+	if is_blended:
+		unblend()
+	elif _color_boxes.is_empty():
+		blend_failed.emit()
+	else:
+		_blend_into(_color_boxes.back())
+
+
+## Steps out of the wall.
+func unblend() -> void:
+	if not is_blended:
+		return
+	is_blended = false
+	_blend_box = null
+	_visual.position.z = 0.0
+	_visual.scale.z = 1.0
+	blend_changed.emit(false, null)
+
+
 ## Called by [ShadowZone] on enter.
 func enter_shadow() -> void:
 	_shadow_zone_count += 1
@@ -86,11 +160,35 @@ func exit_shadow() -> void:
 	_shadow_zone_count = maxi(_shadow_zone_count - 1, 0)
 
 
+## Called by [ColorBox] when the player comes within reach of it.
+func enter_color_box(box: ColorBox) -> void:
+	if not _color_boxes.has(box):
+		_color_boxes.append(box)
+
+
+## Called by [ColorBox] when the player leaves it.
+func exit_color_box(box: ColorBox) -> void:
+	_color_boxes.erase(box)
+	if box == _blend_box:
+		unblend()
+
+
 ## Sends the player back to [member spawn_position].
 func respawn() -> void:
+	unblend()
 	global_position = spawn_position
 	velocity = Vector3.ZERO
 	respawned.emit()
+
+
+func _blend_into(box: ColorBox) -> void:
+	_update_crouch(false)
+	is_blended = true
+	_blend_box = box
+	velocity.x = 0.0
+	_visual.position.z = tuning.blend_depth
+	_visual.scale.z = tuning.blend_flatten
+	blend_changed.emit(true, box)
 
 
 func _apply_gravity(delta: float) -> void:

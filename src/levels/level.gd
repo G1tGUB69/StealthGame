@@ -1,15 +1,22 @@
 extends Node3D
 ## Wires one level together: injects the player into guards, routes
-## detection and goal events to the HUD, and binds the camera menu.
+## detection and goal events to the HUD, and binds the camera menu and the
+## color wheel.
 ##
-## Command-line user args (after "--"):
-##   --camera-menu   open the camera settings menu on start
-##   --anchor-mode   start with the camera locked to the first anchor
+## Command-line user args (after "--"), mainly for testing and screenshots:
+##   --camera-menu    open the camera settings menu on start
+##   --anchor-mode    start with the camera locked to the first anchor
+##   --color-wheel    open the color wheel on start
+##   --spawn-x=<x>    start the player at this X
+##   --color=<i>      start wearing palette color i (0 = Red)
+##   --blend          blend into the wall at the spawn point on start
+##   --default-camera use default camera options; don't load or save user ones
 
 @onready var player: Player = $Player
 @onready var camera_rig: CameraRig = $CameraRig
 @onready var hud: Hud = $Hud
 @onready var camera_menu: CameraSettingsMenu = $CameraSettingsMenu
+@onready var color_wheel: ColorWheel = $ColorWheel
 @onready var goal: Goal = $Goal
 
 
@@ -22,11 +29,32 @@ func _ready() -> void:
 	player.respawned.connect(camera_rig.snap_to_focus)
 	hud.setup(player, camera_rig)
 	camera_menu.setup(camera_rig)
+	color_wheel.setup(player.palette, player.color_index)
+	color_wheel.color_chosen.connect(player.set_color_index)
+	_apply_launch_args(OS.get_cmdline_user_args())
 
-	var args := OS.get_cmdline_user_args()
+
+func _apply_launch_args(args: PackedStringArray) -> void:
+	if "--default-camera" in args:
+		camera_rig.persist_settings = false # ignore and never overwrite the player's saved options
+		camera_rig.reset_to_defaults()
+		camera_rig.snap_to_focus()
+	for arg: String in args:
+		if arg.begins_with("--spawn-x="):
+			player.global_position.x = arg.get_slice("=", 1).to_float()
+			player.spawn_position = player.global_position
+			camera_rig.snap_to_focus()
+		elif arg.begins_with("--color="):
+			color_wheel.choose(arg.get_slice("=", 1).to_int())
 	if "--anchor-mode" in args:
 		camera_rig.set_lock_mode(CameraSettings.LockMode.ANCHOR)
 		camera_rig.snap_to_focus()
+	if "--blend" in args:
+		# Area overlaps are reported after the first physics frames.
+		await get_tree().create_timer(0.2).timeout
+		player.toggle_blend()
+	if "--color-wheel" in args:
+		color_wheel.open()
 	if "--camera-menu" in args:
 		camera_menu.open()
 

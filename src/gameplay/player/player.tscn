@@ -2,28 +2,65 @@
 
 [ext_resource type="Script" path="res://src/gameplay/player/player.gd" id="1_script"]
 [ext_resource type="Resource" path="res://assets/data/player/player_tuning.tres" id="2_tuning"]
+[ext_resource type="Resource" path="res://assets/data/color/rainbow_palette.tres" id="3_palette"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 resource_local_to_scene = true
 radius = 0.35
 height = 1.8
 
-[sub_resource type="StandardMaterial3D" id="Mat_body"]
-albedo_color = Color(0.22, 0.5, 0.95, 1)
+[sub_resource type="CapsuleMesh" id="Mesh_torso"]
+radius = 0.33
+height = 1.0
 
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
-material = SubResource("Mat_body")
-radius = 0.35
-height = 1.8
+[sub_resource type="SphereMesh" id="Mesh_head"]
+radius = 0.32
+height = 0.6
 
-[sub_resource type="StandardMaterial3D" id="Mat_visor"]
-albedo_color = Color(0.6, 1, 0.9, 1)
-emission_enabled = true
-emission = Color(0.4, 1, 0.85, 1)
+[sub_resource type="SphereMesh" id="Mesh_snout"]
+radius = 0.18
+height = 0.36
 
-[sub_resource type="BoxMesh" id="BoxMesh_visor"]
-material = SubResource("Mat_visor")
-size = Vector3(0.3, 0.14, 0.4)
+[sub_resource type="CylinderMesh" id="Mesh_casque"]
+top_radius = 0.0
+bottom_radius = 0.22
+height = 0.45
+
+[sub_resource type="SphereMesh" id="Mesh_eye_turret"]
+radius = 0.13
+height = 0.26
+
+[sub_resource type="CapsuleMesh" id="Mesh_limb"]
+radius = 0.08
+height = 0.5
+
+[sub_resource type="SphereMesh" id="Mesh_foot"]
+radius = 0.1
+height = 0.2
+
+[sub_resource type="CapsuleMesh" id="Mesh_tail_base"]
+radius = 0.1
+height = 0.6
+
+[sub_resource type="TorusMesh" id="Mesh_tail_curl"]
+inner_radius = 0.1
+outer_radius = 0.24
+
+[sub_resource type="StandardMaterial3D" id="Mat_eyeball"]
+albedo_color = Color(1, 0.95, 0.7, 1)
+
+[sub_resource type="SphereMesh" id="Mesh_eyeball"]
+material = SubResource("Mat_eyeball")
+radius = 0.1
+height = 0.2
+
+[sub_resource type="StandardMaterial3D" id="Mat_pupil"]
+albedo_color = Color(0.03, 0.03, 0.05, 1)
+
+[sub_resource type="SphereMesh" id="Mesh_pupil"]
+material = SubResource("Mat_pupil")
+radius = 0.05
+height = 0.1
 
 [node name="Player" type="CharacterBody3D" groups=["player"]]
 collision_layer = 2
@@ -31,6 +68,7 @@ collision_mask = 1
 axis_lock_linear_z = true
 script = ExtResource("1_script")
 tuning = ExtResource("2_tuning")
+palette = ExtResource("3_palette")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
@@ -38,10 +76,78 @@ shape = SubResource("CapsuleShape3D_body")
 
 [node name="Visual" type="Node3D" parent="."]
 
-[node name="Body" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
-mesh = SubResource("CapsuleMesh_body")
+[node name="Skin" type="Node3D" parent="Visual"]
 
-[node name="Visor" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 1.45, 0)
-mesh = SubResource("BoxMesh_visor")
+[node name="Torso" type="MeshInstance3D" parent="Visual/Skin"]
+transform = Transform3D(1.1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+mesh = SubResource("Mesh_torso")
+
+[node name="Head" type="MeshInstance3D" parent="Visual/Skin"]
+transform = Transform3D(1.25, 0, 0, 0, 1, 0, 0, 0, 0.95, 0.12, 1.42, 0)
+mesh = SubResource("Mesh_head")
+
+[node name="Snout" type="MeshInstance3D" parent="Visual/Skin"]
+transform = Transform3D(1.2, 0, 0, 0, 0.8, 0, 0, 0, 0.9, 0.45, 1.36, 0)
+mesh = SubResource("Mesh_snout")
+
+[node name="Casque" type="MeshInstance3D" parent="Visual/Skin"]
+transform = Transform3D(0.766, 0.643, 0, -0.643, 0.766, 0, 0, 0, 1, -0.12, 1.72, 0)
+mesh = SubResource("Mesh_casque")
+
+[node name="EyeTurret_Near" type="MeshInstance3D" parent="Visual/Skin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 1.5, 0.24)
+mesh = SubResource("Mesh_eye_turret")
+
+[node name="EyeTurret_Far" type="MeshInstance3D" parent="Visual/Skin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 1.5, -0.24)
+mesh = SubResource("Mesh_eye_turret")
+
+[node name="Arm_Near" type="MeshInstance3D" parent="Visual/Skin"]
+transform = Transform3D(0.839, 0.545, 0, -0.545, 0.839, 0, 0, 0, 1, 0.25, 0.95, 0.3)
+mesh = SubResource("Mesh_limb")
+
+[node name="Arm_Far" type="MeshInstance3D" parent="Visual/Skin"]
+transform = Transform3D(0.839, 0.545, 0, -0.545, 0.839, 0, 0, 0, 1, 0.25, 0.95, -0.3)
+mesh = SubResource("Mesh_limb")
+
+[node name="Leg_Near" type="MeshInstance3D" parent="Visual/Skin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 0.27, 0.18)
+mesh = SubResource("Mesh_limb")
+
+[node name="Leg_Far" type="MeshInstance3D" parent="Visual/Skin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 0.27, -0.18)
+mesh = SubResource("Mesh_limb")
+
+[node name="Foot_Near" type="MeshInstance3D" parent="Visual/Skin"]
+transform = Transform3D(1.6, 0, 0, 0, 0.6, 0, 0, 0, 1, 0.16, 0.05, 0.18)
+mesh = SubResource("Mesh_foot")
+
+[node name="Foot_Far" type="MeshInstance3D" parent="Visual/Skin"]
+transform = Transform3D(1.6, 0, 0, 0, 0.6, 0, 0, 0, 1, 0.16, 0.05, -0.18)
+mesh = SubResource("Mesh_foot")
+
+[node name="TailBase" type="MeshInstance3D" parent="Visual/Skin"]
+transform = Transform3D(0.643, -0.766, 0, 0.766, 0.643, 0, 0, 0, 1, -0.4, 0.5, 0)
+mesh = SubResource("Mesh_tail_base")
+
+[node name="TailCurl" type="MeshInstance3D" parent="Visual/Skin"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.68, 0.36, 0)
+mesh = SubResource("Mesh_tail_curl")
+
+[node name="Eyes" type="Node3D" parent="Visual"]
+
+[node name="Eyeball_Near" type="MeshInstance3D" parent="Visual/Eyes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.27, 1.51, 0.3)
+mesh = SubResource("Mesh_eyeball")
+
+[node name="Pupil_Near" type="MeshInstance3D" parent="Visual/Eyes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, 1.52, 0.36)
+mesh = SubResource("Mesh_pupil")
+
+[node name="Eyeball_Far" type="MeshInstance3D" parent="Visual/Eyes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.27, 1.51, -0.3)
+mesh = SubResource("Mesh_eyeball")
+
+[node name="Pupil_Far" type="MeshInstance3D" parent="Visual/Eyes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, 1.52, -0.36)
+mesh = SubResource("Mesh_pupil")

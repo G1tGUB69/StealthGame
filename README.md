@@ -1,23 +1,30 @@
-# Stealth Platformer
+# Chroma Chameleon
 
 A 2.5D side-scrolling stealth platformer prototype built with **Godot 4.7.2** (GDScript).
-The world is 3D, gameplay is locked to the X/Y plane, and a configurable
-horizontal-scrolling camera can be zoomed, rotated on all three axes, and locked
-either to the character or to fixed anchors.
+You play a chameleon who changes color with a rainbow wheel and blends into colored walls
+to slip past guards. The world is 3D, gameplay is locked to the X/Y plane, and a configurable
+horizontal-scrolling camera can be zoomed, rotated on all three axes, and locked either to the
+character or to fixed anchors.
 
-![Follow camera](docs/screenshots/follow_camera.png)
+![Blended into the orange wall: the Chroma Guard can't see you](docs/screenshots/blended_match.png)
+![Wrong color: the Chroma Guard's cone turns red](docs/screenshots/chroma_wall.png)
+![Color wheel](docs/screenshots/color_wheel.png)
 ![Camera settings menu](docs/screenshots/camera_settings_menu.png)
 
 ## Features
 
-- **Platforming**: run, variable-height jump, coyote time, jump buffering, crouch (blocked under low ceilings).
-- **Stealth**: patrolling guards with vision cones. Their sight is blocked by walls and crates. Crouching shortens their view range, and crouching inside a shadow zone hides you completely. A guard that sees you long enough sends you back to the start.
+- **Chameleon camouflage**
+  - **Color wheel** (hold Q): choose one of the 7 rainbow colors. Time slows while the wheel is open. Keys 1–7 pick a color directly.
+  - **Color wall**: 7 colored boxes along the ground, one per rainbow color.
+  - **Blend (B)**: press B while touching a box to blend into the wall. Press B again, move or jump to step out.
+- **Chroma Guard**: a new enemy that judges your camouflage.
+  - **Same color** as the wall: it never detects you.
+  - **Close color** (a neighbour on the wheel, e.g. Orange on a Red wall): it detects you slowly, in 5 s.
+  - **Any other color**, or not blended: it detects you in **X = 1.5 s**.
+- **Stealth**: normal guards with vision cones, sight blocked by walls and crates, crouching inside shadow zones to hide.
+- **Platforming**: run, variable-height jump, coyote time, jump buffering, crouch.
 - **Horizontal-scrolling camera** with look-ahead and a vertical dead zone.
-- **Camera settings menu** (Esc):
-  - Zoom (distance to the character)
-  - X angle (pitch), Y angle (yaw), Z angle (roll)
-  - Lock to character / lock to an anchor (with anchor picker)
-  - Reset to defaults. Your options are saved to `user://camera_settings.cfg`.
+- **Camera settings menu** (Esc): zoom, X/Y/Z angles, lock to the character or to an anchor, reset. Your options are saved.
 
 ## Controls
 
@@ -26,6 +33,9 @@ either to the character or to fixed anchors.
 | Move | A / D or ← / → |
 | Jump | Space, W or ↑ (hold for higher) |
 | Crouch | S, ↓ or Ctrl |
+| Color wheel | Hold Q, aim with the mouse, release (or click) |
+| Pick color directly | 1–7 (Red … Violet) |
+| Blend into wall / step out | B |
 | Camera settings menu | Esc |
 | Zoom | Mouse wheel |
 | Toggle lock character/anchor | C |
@@ -40,14 +50,17 @@ either to the character or to fixed anchors.
 godot --path . --windowed --resolution 1280x720
 ```
 
-Launch options (after `--`):
+Launch options go after `--`, for example `godot --path . -- --spawn-x=37.5 --color=1 --blend`:
 
-```powershell
-godot --path . -- --camera-menu --anchor-mode
-```
-
-- `--camera-menu` opens the camera settings on start
-- `--anchor-mode` starts locked to the first anchor
+| Option | Effect |
+|---|---|
+| `--camera-menu` | Open the camera settings on start |
+| `--anchor-mode` | Start locked to the first anchor |
+| `--color-wheel` | Open the color wheel on start |
+| `--spawn-x=<x>` | Start the player at this X (the color wall is at 35.5–47.5) |
+| `--color=<i>` | Start wearing color i (0 = Red … 6 = Violet) |
+| `--blend` | Blend into the wall at the spawn point |
+| `--default-camera` | Use default camera options and don't save them (for screenshots) |
 
 ## Tests
 
@@ -57,26 +70,36 @@ The tests have no dependencies and run headless:
 godot --headless --path . -s res://tests/unit/camera/camera_rig_test.gd
 ```
 
-They cover the camera follow and dead-zone math, settings clamping and wrapping, and the guard vision cone test.
+```powershell
+godot --headless --path . -s res://tests/unit/color/chroma_detection_test.gd
+```
+
+They cover:
+- color distance on the wheel, including Violet wrapping round to Red;
+- Chroma Guard detection times for a match, a close color, a wrong color and no blend;
+- color wheel segment picking;
+- camera follow math and settings clamping;
+- the guard vision cone test.
 
 ## Project layout
 
 ```
 project.godot
-assets/data/            Tuning resources (.tres): camera, player, guards
+assets/data/            Tuning resources (.tres): camera, player, guards, rainbow palette
 src/core/camera/        CameraRig + CameraSettings
-src/gameplay/player/    Player controller and scene
-src/gameplay/stealth/   Guard, ShadowZone
+src/gameplay/player/    Chameleon player controller and scene
+src/gameplay/color/     ChromaPalette, ColorBox (blendable wall)
+src/gameplay/stealth/   Guard, ChromaGuard, ShadowZone
 src/gameplay/level/     Goal
 src/levels/             Level scenes + level wiring script
-src/ui/                 HUD, camera settings menu
+src/ui/                 HUD, color wheel, camera settings menu
 tests/unit/             Headless unit tests
 docs/                   Design and technical documentation
 ```
 
 ## Documentation
 
-- [Game design](docs/game-design.md): the concept, core loop, mechanics and level layout
+- [Game design](docs/game-design.md): the concept, mechanics, color and detection rules, and level layout
 - [Camera system](docs/camera-system.md): how the rig works, its settings, anchors and tuning
 - [Architecture](docs/architecture.md): scenes, scripts, signals and data flow
 

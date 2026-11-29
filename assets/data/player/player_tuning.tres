@@ -18,3 +18,7 @@ jump_buffer_time = 0.12
 stand_height = 1.8
 crouch_height = 1.0
 kill_height = -10.0
+start_color_index = 0
+blend_depth = -0.55
+blend_flatten = 0.35
+skin_emission_energy = 0.3

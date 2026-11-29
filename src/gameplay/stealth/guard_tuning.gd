@@ -25,5 +25,5 @@ extends Resource
 @export var detection_time: float = 0.6
 ## Suspicion lost per second out of sight (1.0 = full meter).
 @export var suspicion_decay_rate: float = 0.8
-@export var cone_color_calm: Color = Color(1.0, 0.9, 0.3, 0.18)
-@export var cone_color_alert: Color = Color(1.0, 0.15, 0.1, 0.45)
+@export var cone_color_calm: Color = Color(1.0, 0.9, 0.3, 0.07)
+@export var cone_color_alert: Color = Color(1.0, 0.15, 0.1, 0.28)

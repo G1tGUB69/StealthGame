@@ -41,8 +41,9 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if suspicion <= 0.0:
 		_patrol(delta) # guards freeze and stare while suspicious
-	if can_see_player():
-		suspicion = minf(suspicion + delta / maxf(tuning.detection_time, 0.01), 1.0)
+	var time_to_detect := current_detection_time() if can_see_player() else INF
+	if is_finite(time_to_detect):
+		suspicion = minf(suspicion + delta / maxf(time_to_detect, 0.01), 1.0)
 	else:
 		suspicion = maxf(suspicion - delta * tuning.suspicion_decay_rate, 0.0)
 	_cone_material.albedo_color = tuning.cone_color_calm.lerp(tuning.cone_color_alert, suspicion)
@@ -67,6 +68,13 @@ func can_see_player() -> bool:
 		return false
 	var query := PhysicsRayQueryParameters3D.create(eye, target, tuning.sight_blocking_mask)
 	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+
+## Seconds of continuous sight needed to catch the visible player right now.
+## [constant @GDScript.INF] means the player cannot be detected. Override in
+## subclasses (see [ChromaGuard]).
+func current_detection_time() -> float:
+	return tuning.detection_time
 
 
 ## Pure cone test, unit-testable. [param forward] and [param to_target] need not be normalised.
