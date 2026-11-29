@@ -143,7 +143,7 @@ character or to fixed anchors.
   - At 0 you get "Time's up!" and go back to the start, with full life and a fresh countdown.
   - Reaching the exit stops it and shows your time.
   - It stops while any menu is open.
-- **Pause (P)**: Resume, Restart level, Camera settings, Tuning, Quit game. P or Esc resumes.
+- **Pause (P)**: Resume, Restart level, Camera settings, Tuning, Quit game, plus the full controls list. P or Esc resumes.
 - The timer's on/off switch, time limit and red warning threshold are in the Tuning menu's **Level** tab.
 
 ![Pause screen](docs/screenshots/pause_menu.png)
@@ -174,6 +174,22 @@ Buttons: **Save** (loaded automatically next launch), **Export CSV…**, **Impor
 </details>
 
 <details>
+<summary><b>🖥️ Interface</b></summary>
+
+- **HUD**: grouped on translucent panels.
+  - **Top left**: what you're doing ("Visible", "Blended: perfect match on Orange", "Hiding in the trap"…), your color, the light, and short notices for noises or camera changes.
+  - **Top centre**: the timer. **Top right**: life, oxygen while hidden, and the stealth indicator.
+  - **Bottom**: a prompt when something is in reach (light switch, hiding prop), and the hint *P Pause & controls · F2 Tuning*.
+- **Menus** share one theme (`UiTheme`): dark panels with a chameleon-green accent, the same buttons, tabs and sliders.
+  The camera and tuning menus open top left; the pause screen is centred, with the full **controls list**.
+- Built from the [UX review](docs/ux-review.md) backlog.
+
+![HUD](docs/screenshots/ui_hud_light.png)
+![Hiding in the trap: oxygen and HIDDEN](docs/screenshots/ui_hud_hidden_trap.png)
+
+</details>
+
+<details>
 <summary><b>🎥 Camera</b></summary>
 
 - **Horizontal-scrolling camera** with look-ahead and a vertical dead zone.
@@ -187,6 +203,8 @@ Buttons: **Save** (loaded automatically next launch), **Export CSV…**, **Impor
 
 <details>
 <summary><b>🎮 Controls</b></summary>
+
+In game, press **P** to see this list on the pause screen.
 
 | Action | Keys |
 |---|---|
@@ -349,7 +367,7 @@ src/gameplay/lighting/  LightZone, LightSwitch, LightingTuning
 src/gameplay/stealth/   Guard, ChromaGuard, ShadowZone, StealthNoise, NoiseRings
 src/gameplay/level/     Goal, LevelTimer
 src/levels/             Level scenes + level wiring script
-src/ui/                 HUD, pause menu, stealth indicator, color wheel, camera settings menu, tuning menu
+src/ui/                 UiTheme (shared style), HUD, pause menu, stealth indicator, color wheel, camera settings menu, tuning menu
 tests/unit/             Headless unit tests
 tests/integration/      Headless integration tests (file I/O)
 docs/                   Design and technical documentation

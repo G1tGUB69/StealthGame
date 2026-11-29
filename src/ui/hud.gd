@@ -1,18 +1,26 @@
 class_name Hud
 extends CanvasLayer
-## Minimal HUD: stealth status, current color, blend quality, camera mode,
-## life and oxygen bars, prompts, controls and transient messages. Listens to signals only; owns no gameplay state.
+## In-game HUD, grouped into translucent panels (see docs/ux-review.md):
+## - top left: one status panel (state line; color · light; last noise or camera notice);
+## - top centre: level timer;
+## - top right: life, oxygen (while hidden) and the stealth indicator;
+## - bottom centre: the context prompt (switch / hiding prop), only when relevant;
+## - bottom left: a short hint, "P Pause & controls · F2 Tuning".
+## Listens to signals only; owns no gameplay state.
 
 @export var message_duration: float = 2.0
+## How long the noise / camera notice line stays, s.
+@export var notice_duration: float = 1.2
+
+const NOISE_COLORS: Array[Color] = [Color(0.5, 0.85, 1.0), Color(1.0, 0.85, 0.3), Color(1.0, 0.45, 0.25)]
 
 var _status_label: Label
-var _camera_label: Label
 var _color_swatch: ColorRect
-var _color_label: Label
-var _light_label: Label
-var _noise_label: Label
-var _noise_timer: float = 0.0
-var _switch_prompt: Label
+var _detail_label: Label
+var _notice_label: Label
+var _notice_timer: float = 0.0
+var _prompt_panel: PanelContainer
+var _prompt_label: Label
 var _message_label: Label
 var _message_timer: float = 0.0
 var _life_bar: ProgressBar
@@ -20,52 +28,38 @@ var _life_label: Label
 var _oxygen_box: VBoxContainer
 var _oxygen_bar: ProgressBar
 var _oxygen_label: Label
-var _oxygen_fill: StyleBoxFlat
 var _bars_box: VBoxContainer
 var _stealth_meter: StealthMeter
+var _timer_panel: PanelContainer
 var _timer_label: Label
 var _timer: LevelTimer
 var _player: Player
 var _rig: CameraRig
+var _last_lock_text: String = ""
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_status_label = _add_label(Vector2(16, 12), 20)
-	_camera_label = _add_label(Vector2(16, 40), 16)
-
-	_color_swatch = ColorRect.new()
-	_color_swatch.position = Vector2(16, 68)
-	_color_swatch.size = Vector2(22, 22)
-	add_child(_color_swatch)
-	_color_label = _add_label(Vector2(46, 66), 18)
-	_light_label = _add_label(Vector2(16, 96), 18)
-	_noise_label = _add_label(Vector2(16, 124), 18)
-
-	_switch_prompt = _add_label(Vector2.ZERO, 20)
-	_make_full_width(_switch_prompt, 1.0, -84.0)
-	_switch_prompt.modulate = Color(1.0, 0.95, 0.7)
-
-	var controls := _add_label(Vector2(16, 0), 14)
-	controls.anchor_top = 1.0
-	controls.anchor_bottom = 1.0
-	controls.offset_top = -34.0
-	controls.text = "A/D move   Space jump   S crouch   W climb   R tongue   Q color wheel   1-7 color   B blend   E hide / light   F dim   H hearing   Esc camera   F2 tuning   P pause"
-	controls.modulate = Color(1, 1, 1, 0.7)
-	_message_label = _add_label(Vector2.ZERO, 40)
-	_make_full_width(_message_label, 0.0, 90.0)
+	_build_status_panel()
 	_build_bars()
+	_build_prompt()
+	_build_hint()
+	_message_label = _make_label(40)
+	_message_label.add_theme_constant_override(&"outline_size", 8)
+	_message_label.add_theme_color_override(&"font_outline_color", Color(0, 0, 0, 0.75))
+	_place_full_width(_message_label, 0.0, 96.0)
+	add_child(_message_label)
 
 
 func _process(delta: float) -> void:
 	if _stealth_meter != null:
 		_stealth_meter.refresh()
 	if _player != null and _player.get_switch_in_reach() != null:
-		_refresh_switch_prompt() # the switch's zone may not cover the player
-	if _noise_timer > 0.0:
-		_noise_timer -= delta
-		if _noise_timer <= 0.0:
-			_noise_label.text = ""
+		_refresh_prompt() # the switch's zone may not cover the player
+	if _notice_timer > 0.0:
+		_notice_timer -= delta
+		if _notice_timer <= 0.0:
+			_notice_label.visible = false
 	if _message_timer > 0.0:
 		_message_timer -= delta
 		if _message_timer <= 0.0:
@@ -82,23 +76,24 @@ func setup(player: Player, rig: CameraRig) -> void:
 	player.blend_changed.connect(func(_b: bool, _box: ColorBox) -> void: _refresh_status())
 	player.blend_failed.connect(func() -> void:
 		show_message("No colored wall to blend into", Color(1, 1, 1, 0.8), 1.2))
-	rig.settings_changed.connect(func(_s: CameraSettings) -> void: _refresh_camera())
-	player.light_level_changed.connect(func(_l: float) -> void: _refresh_light())
-	player.switch_in_reach_changed.connect(func(_s: LightSwitch) -> void: _refresh_switch_prompt())
-	player.hiding_in_reach_changed.connect(func(_s: HidingSpot) -> void: _refresh_switch_prompt())
+	rig.settings_changed.connect(func(_s: CameraSettings) -> void: _on_camera_changed())
+	player.light_level_changed.connect(func(_l: float) -> void:
+		_refresh_status()
+		_refresh_prompt())
+	player.switch_in_reach_changed.connect(func(_s: LightSwitch) -> void: _refresh_prompt())
+	player.hiding_in_reach_changed.connect(func(_s: HidingSpot) -> void: _refresh_prompt())
 	player.hiding_changed.connect(func(spot: HidingSpot) -> void:
 		_oxygen_box.visible = spot != null
 		_refresh_status()
-		_refresh_switch_prompt())
+		_refresh_prompt())
 	player.oxygen_changed.connect(_on_oxygen_changed)
 	player.climbing_changed.connect(func(_w: ClimbWall) -> void: _refresh_status())
 	player.swinging_changed.connect(func(_s: bool) -> void: _refresh_status())
 	player.life_changed.connect(_on_life_changed)
 	_on_life_changed(player.life, player.tuning.max_life)
+	_last_lock_text = _camera_lock_text()
 	_refresh_status()
-	_refresh_camera()
-	_refresh_light()
-	_refresh_switch_prompt()
+	_refresh_prompt()
 
 
 ## Adds the stealth indicator under the life/oxygen bars (toggle: [member HudTuning.show_stealth_meter]).
@@ -117,55 +112,23 @@ func setup_stealth_meter(guard_tuning: GuardTuning, chroma_tuning: ChromaGuardTu
 ## Shows the level countdown at the top centre (hidden when the timer is off).
 func setup_timer(timer: LevelTimer) -> void:
 	_timer = timer
-	_timer_label = _add_label(Vector2.ZERO, 30)
-	_make_full_width(_timer_label, 0.0, 8.0)
+	_timer_label = _make_label(26)
+	_timer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_timer_label.custom_minimum_size.x = 150.0
+	_timer_panel = UiTheme.hud_panel(_timer_label)
+	_timer_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_timer_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_timer_panel.offset_top = 12.0
+	add_child(_timer_panel)
 	timer.ticked.connect(func(_t: float) -> void: _refresh_timer())
 	timer.tuning.changed.connect(_refresh_timer)
 	_refresh_timer()
 
 
-func _refresh_timer() -> void:
-	var tuning := _timer.tuning
-	_timer_label.visible = tuning.timer_enabled
-	_timer_label.text = "Time  %s" % LevelTimer.format_time(_timer.time_left)
-	_timer_label.modulate = Color(1.0, 0.4, 0.35) if _timer.time_left <= tuning.warning_time else Color(1, 1, 1, 0.9)
-
-
-## Shows the player's last noise; [param heard] adds "→ heard!" when a guard heard it.
+## Shows the player's last noise in the status panel; [param heard] adds "→ heard!".
 func show_noise(loudness: int, heard: bool) -> void:
-	const COLORS: Array[Color] = [Color(0.5, 0.85, 1.0), Color(1.0, 0.85, 0.3), Color(1.0, 0.45, 0.25)]
-	_noise_label.text = "Noise: %s%s" % [StealthNoise.name_of(loudness).to_upper(), "  → heard!" if heard else ""]
-	_noise_label.modulate = COLORS[loudness]
-	_noise_timer = 0.6
-
-
-func _refresh_light() -> void:
-	var level := _player.get_light_level()
-	if level <= 0.0:
-		_light_label.text = "Light: DARK (undetectable)"
-		_light_label.modulate = Color(0.55, 0.65, 1.0)
-	else:
-		_light_label.text = "Light: %d%%" % roundi(level * 100.0)
-		_light_label.modulate = Color(1.0, 0.95, 0.6).lerp(Color(0.6, 0.65, 0.8), 1.0 - level)
-	_refresh_status()
-	_refresh_switch_prompt()
-
-
-func _refresh_switch_prompt() -> void:
-	if _player.is_in_hiding():
-		_switch_prompt.text = "[E] Get out of the %s" % _player.hiding_spot.get_kind_name()
-		return
-	var spot := _player.get_hiding_spot_in_reach()
-	if spot != null:
-		_switch_prompt.text = "[E] Hide in the %s  (%.0f s of air)" % [spot.get_kind_name(), spot.get_oxygen()]
-		return
-	var light_switch := _player.get_switch_in_reach()
-	if light_switch == null:
-		_switch_prompt.text = ""
-		return
-	var level := light_switch.get_light_level()
-	var state := "OFF" if level <= 0.0 else "%d%%" % roundi(level * 100.0)
-	_switch_prompt.text = "Lights %s    [E] on/off    [F] dim" % state
+	_show_notice("Noise: %s%s" % [StealthNoise.name_of(loudness).to_upper(), "  → heard!" if heard else ""],
+		NOISE_COLORS[loudness], 0.6)
 
 
 ## Shows [param text] in the centre for [member message_duration] seconds (0 = until replaced).
@@ -175,53 +138,86 @@ func show_message(text: String, color: Color = Color.WHITE, duration: float = -1
 	_message_timer = message_duration if duration < 0.0 else duration
 
 
+func _refresh_timer() -> void:
+	var tuning := _timer.tuning
+	_timer_panel.visible = tuning.timer_enabled
+	_timer_label.text = LevelTimer.format_time(_timer.time_left)
+	_timer_label.modulate = Color(1.0, 0.4, 0.35) if _timer.time_left <= tuning.warning_time else Color.WHITE
+
+
+func _refresh_prompt() -> void:
+	var text := ""
+	if _player.is_in_hiding():
+		text = "[E]  Get out of the %s" % _player.hiding_spot.get_kind_name()
+	elif _player.get_hiding_spot_in_reach() != null:
+		var spot := _player.get_hiding_spot_in_reach()
+		text = "[E]  Hide in the %s  ·  %.0f s of air" % [spot.get_kind_name(), spot.get_oxygen()]
+	elif _player.get_switch_in_reach() != null:
+		var level := _player.get_switch_in_reach().get_light_level()
+		var state := "off" if level <= 0.0 else "%d%%" % roundi(level * 100.0)
+		text = "Lights %s   ·   [E]  on / off   ·   [F]  dim" % state
+	_prompt_label.text = text
+	_prompt_panel.visible = not text.is_empty()
+
+
 func _refresh_status() -> void:
 	var palette := _player.palette
+	var light := _player.get_light_level()
 	_color_swatch.color = palette.get_color(_player.color_index)
-	_color_label.text = palette.get_color_name(_player.color_index)
+	_detail_label.text = "%s   ·   Light %s" % [palette.get_color_name(_player.color_index),
+		"dark" if light <= 0.0 else "%d%%" % roundi(light * 100.0)]
+	var state := _status_text()
+	_status_label.text = state[0]
+	_status_label.modulate = state[1]
 
+
+## [text, color] for the top status line.
+func _status_text() -> Array:
+	var palette := _player.palette
 	if _player.is_in_hiding():
-		_status_label.text = "HIDING IN THE %s" % _player.hiding_spot.get_kind_name().to_upper()
-		_status_label.modulate = Color(0.5, 1.0, 0.8)
-	elif _player.is_swinging:
-		_status_label.text = "SWINGING  (A/D swing, W/S reel, Space let go)"
-		_status_label.modulate = Color(1.0, 0.65, 0.8)
-	elif _player.is_climbing and not _player.is_blended:
+		return ["Hiding in the %s" % _player.hiding_spot.get_kind_name(), Color(0.5, 1.0, 0.8)]
+	if _player.is_swinging:
+		return ["Swinging   (A/D swing · W/S reel · Space let go)", Color(1.0, 0.65, 0.8)]
+	if _player.is_climbing and not _player.is_blended:
 		var wall := _player.get_climb_wall_in_reach()
-		_status_label.text = "CLIMBING%s" % ("" if wall == null else " (%s wall)" % palette.get_color_name(wall.color_index))
-		_status_label.modulate = Color(0.85, 0.95, 1.0)
-	elif _player.is_blended:
-		var box := _player.get_blend_box()
-		var d := _player.get_blend_color_distance()
-		var wall := palette.get_color_name(box.color_index)
-		if d == 0:
-			_status_label.text = "BLENDED: perfect match (%s)" % wall
-			_status_label.modulate = Color(0.5, 1.0, 0.8)
-		elif d == 1:
-			_status_label.text = "BLENDED: close color (%s wall), detected slowly" % wall
-			_status_label.modulate = Color(1.0, 0.9, 0.5)
-		else:
-			_status_label.text = "BLENDED: wrong color (%s wall)" % wall
-			_status_label.modulate = Color(1.0, 0.6, 0.5)
-	elif _player.get_light_level() <= 0.0:
-		_status_label.text = "IN THE DARK"
-		_status_label.modulate = Color(0.55, 0.65, 1.0)
-	elif _player.is_hidden():
-		_status_label.text = "HIDDEN"
-		_status_label.modulate = Color(0.5, 1.0, 0.8)
-	elif _player.is_crouching:
-		_status_label.text = "Crouching"
-		_status_label.modulate = Color(1.0, 0.9, 0.5)
-	else:
-		_status_label.text = "Visible"
-		_status_label.modulate = Color(1.0, 0.6, 0.5)
+		return ["Climbing%s" % ("" if wall == null else " the %s wall" % palette.get_color_name(wall.color_index)),
+			Color(0.85, 0.95, 1.0)]
+	if _player.is_blended:
+		var wall := palette.get_color_name(_player.get_blend_box().color_index)
+		match _player.get_blend_color_distance():
+			0:
+				return ["Blended: perfect match on %s" % wall, Color(0.5, 1.0, 0.8)]
+			1:
+				return ["Blended: close color on %s" % wall, Color(1.0, 0.9, 0.5)]
+			_:
+				return ["Blended: wrong color on %s" % wall, Color(1.0, 0.6, 0.5)]
+	if _player.get_light_level() <= 0.0:
+		return ["In the dark", Color(0.6, 0.7, 1.0)]
+	if _player.is_hidden():
+		return ["Hidden in shadow", Color(0.5, 1.0, 0.8)]
+	if _player.is_crouching:
+		return ["Crouching", Color(1.0, 0.9, 0.5)]
+	return ["Visible", Color(1.0, 0.6, 0.5)]
 
 
-func _refresh_camera() -> void:
-	var text := "Camera: follow character"
+func _on_camera_changed() -> void:
+	var text := _camera_lock_text()
+	if text != _last_lock_text: # only lock / anchor changes, not every slider move
+		_last_lock_text = text
+		_show_notice(text, UiTheme.TEXT_DIM, notice_duration)
+
+
+func _camera_lock_text() -> String:
 	if _rig.settings.lock_mode == CameraSettings.LockMode.ANCHOR and _rig.get_current_anchor():
-		text = "Camera: anchor '%s'" % _rig.get_current_anchor().name
-	_camera_label.text = text
+		return "Camera: anchor '%s'" % _rig.get_current_anchor().name
+	return "Camera: follows you"
+
+
+func _show_notice(text: String, color: Color, duration: float) -> void:
+	_notice_label.text = text
+	_notice_label.modulate = color
+	_notice_label.visible = true
+	_notice_timer = duration
 
 
 func _on_life_changed(life: float, max_life: float) -> void:
@@ -241,38 +237,81 @@ func _on_oxygen_changed(oxygen: float, capacity: float) -> void:
 		_oxygen_label.modulate = Color(1.0, 0.4, 0.35)
 
 
+func _build_status_panel() -> void:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override(&"separation", 4)
+	_status_label = _make_label(19)
+	box.add_child(_status_label)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 8)
+	_color_swatch = ColorRect.new()
+	_color_swatch.custom_minimum_size = Vector2(16, 16)
+	_color_swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(_color_swatch)
+	_detail_label = _make_label(15)
+	_detail_label.modulate = UiTheme.TEXT
+	row.add_child(_detail_label)
+	box.add_child(row)
+	_notice_label = _make_label(14)
+	_notice_label.visible = false
+	box.add_child(_notice_label)
+	var panel := UiTheme.hud_panel(box)
+	panel.position = Vector2(14, 12)
+	add_child(panel)
+
+
 func _build_bars() -> void:
 	var box := VBoxContainer.new()
-	box.anchor_left = 1.0
-	box.anchor_right = 1.0
-	box.offset_left = -296.0
-	box.offset_right = -16.0
-	box.offset_top = 12.0
 	box.add_theme_constant_override(&"separation", 2)
-	add_child(box)
 	_bars_box = box
-	_life_label = _add_box_label(box)
+	_life_label = _make_label(15)
+	box.add_child(_life_label)
 	_life_bar = _make_bar(box, Color(0.35, 0.85, 0.4))
 	_oxygen_box = VBoxContainer.new()
 	_oxygen_box.add_theme_constant_override(&"separation", 2)
 	_oxygen_box.visible = false
 	box.add_child(_oxygen_box)
-	_oxygen_label = _add_box_label(_oxygen_box)
+	_oxygen_label = _make_label(15)
+	_oxygen_box.add_child(_oxygen_label)
 	_oxygen_bar = _make_bar(_oxygen_box, Color(0.4, 0.75, 1.0))
+	var panel := UiTheme.hud_panel(box)
+	panel.anchor_left = 1.0
+	panel.anchor_right = 1.0
+	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	panel.offset_right = -14.0
+	panel.offset_top = 12.0
+	add_child(panel)
 
 
-func _add_box_label(parent: Container) -> Label:
-	var label := Label.new()
-	label.add_theme_font_size_override(&"font_size", 16)
-	label.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0.8))
-	parent.add_child(label)
-	return label
+func _build_prompt() -> void:
+	_prompt_label = _make_label(18)
+	_prompt_label.modulate = Color(1.0, 0.95, 0.75)
+	_prompt_panel = UiTheme.hud_panel(_prompt_label)
+	_prompt_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_prompt_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_prompt_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_prompt_panel.offset_bottom = -64.0
+	_prompt_panel.visible = false
+	add_child(_prompt_panel)
+
+
+func _build_hint() -> void:
+	var hint := _make_label(14)
+	hint.text = "P  Pause & controls    ·    F2  Tuning"
+	hint.modulate = UiTheme.TEXT_DIM
+	var panel := UiTheme.hud_panel(hint)
+	panel.anchor_top = 1.0
+	panel.anchor_bottom = 1.0
+	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	panel.offset_left = 14.0
+	panel.offset_bottom = -12.0
+	add_child(panel)
 
 
 func _make_bar(parent: Container, fill_color: Color) -> ProgressBar:
 	var bar := ProgressBar.new()
 	bar.show_percentage = false
-	bar.custom_minimum_size = Vector2(280, 14)
+	bar.custom_minimum_size = Vector2(StealthMeter.BAR_WIDTH, 14)
 	var bg := StyleBoxFlat.new()
 	bg.bg_color = Color(0.0, 0.0, 0.0, 0.55)
 	bg.set_corner_radius_all(3)
@@ -287,22 +326,19 @@ func _make_bar(parent: Container, fill_color: Color) -> ProgressBar:
 
 ## Stretches [param label] across the screen, centred, at [param offset_y]
 ## from the top ([param anchor_y] = 0) or the bottom ([param anchor_y] = 1).
-func _make_full_width(label: Label, anchor_y: float, offset_y: float) -> void:
+func _place_full_width(label: Label, anchor_y: float, offset_y: float) -> void:
 	label.anchor_left = 0.0
 	label.anchor_right = 1.0
 	label.anchor_top = anchor_y
 	label.anchor_bottom = anchor_y
-	label.offset_left = 0.0
-	label.offset_right = 0.0
 	label.offset_top = offset_y
-	label.offset_bottom = offset_y + 48.0
+	label.offset_bottom = offset_y + 56.0
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
-func _add_label(pos: Vector2, font_size: int) -> Label:
+func _make_label(font_size: int) -> Label:
 	var label := Label.new()
-	label.position = pos
 	label.add_theme_font_size_override(&"font_size", font_size)
 	label.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0.8))
-	add_child(label)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return label

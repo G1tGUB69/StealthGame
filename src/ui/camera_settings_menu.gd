@@ -66,19 +66,12 @@ func toggle() -> void:
 
 
 func _build_ui() -> void:
+	# Shared theme and placement: side menus open top-left, like the Tuning menu.
 	var panel := PanelContainer.new()
-	panel.anchor_left = 1.0
-	panel.anchor_right = 1.0
-	panel.offset_left = -PANEL_WIDTH - 16.0
-	panel.offset_right = -16.0
-	panel.offset_top = 16.0
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.07, 0.08, 0.12, 0.92)
-	style.border_color = Color(0.4, 0.9, 0.8, 0.6)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(6)
-	style.set_content_margin_all(16)
-	panel.add_theme_stylebox_override(&"panel", style)
+	panel.theme = UiTheme.get_theme()
+	panel.offset_left = UiTheme.MENU_MARGIN
+	panel.offset_right = UiTheme.MENU_MARGIN + PANEL_WIDTH
+	panel.offset_top = UiTheme.MENU_MARGIN
 	add_child(panel)
 
 	var box := VBoxContainer.new()
@@ -128,7 +121,7 @@ func _build_ui() -> void:
 	box.add_child(buttons)
 
 	var hint := _make_label("Wheel: zoom   C: lock toggle   V: next anchor")
-	hint.modulate = Color(1, 1, 1, 0.6)
+	hint.modulate = UiTheme.TEXT_DIM
 	box.add_child(hint)
 
 

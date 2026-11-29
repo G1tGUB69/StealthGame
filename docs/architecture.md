@@ -79,7 +79,8 @@ Level01 (level.gd)
 | `HudTuning` | `src/ui/hud_tuning.gd` | Interface options: stealth indicator on/off and thresholds |
 | `LevelTimer` / `LevelTimerTuning` | `src/gameplay/level/` | Countdown, `expired` signal. Pure `step_countdown`, `format_time` |
 | `PauseMenu` | `src/ui/pause_menu.gd` | P pause screen. Emits one signal per button; the level acts on them |
-| `Hud` | `src/ui/hud.gd` | Status, color swatch, blend quality, camera mode, messages |
+| `UiTheme` | `src/ui/ui_theme.gd` | Shared menu theme (panels, buttons, tabs, sliders, focus), `hud_panel()` backing panels, `header()` |
+| `Hud` | `src/ui/hud.gd` | HUD panels: status (state, color, light, notices), timer, life/oxygen/visibility, context prompt, hint, centre messages |
 
 ## Signals
 

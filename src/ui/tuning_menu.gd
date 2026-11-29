@@ -91,17 +91,11 @@ func _build_ui() -> void:
 	var panel := PanelContainer.new()
 	panel.anchor_top = 0.0
 	panel.anchor_bottom = 1.0
-	panel.offset_left = 16.0
-	panel.offset_right = 16.0 + PANEL_WIDTH
-	panel.offset_top = 16.0
-	panel.offset_bottom = -16.0
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.07, 0.08, 0.12, 1.0)
-	style.border_color = Color(1.0, 0.8, 0.4, 0.6)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(6)
-	style.set_content_margin_all(14)
-	panel.add_theme_stylebox_override(&"panel", style)
+	panel.offset_left = UiTheme.MENU_MARGIN
+	panel.offset_right = UiTheme.MENU_MARGIN + PANEL_WIDTH
+	panel.offset_top = UiTheme.MENU_MARGIN
+	panel.offset_bottom = -UiTheme.MENU_MARGIN
+	panel.theme = UiTheme.get_theme()
 	add_child(panel)
 
 	var box := VBoxContainer.new()
@@ -167,11 +161,7 @@ func _populate(category: TuningCategory, content: VBoxContainer) -> void:
 	for p: TuningParam in category.params:
 		if p.group != group:
 			group = p.group
-			var header := Label.new()
-			header.text = group
-			header.add_theme_font_size_override(&"font_size", 17)
-			header.modulate = Color(1.0, 0.85, 0.5)
-			content.add_child(header)
+			content.add_child(UiTheme.header(group))
 		if p.is_list:
 			_add_list_editor(content, p)
 		elif p.is_toggle:

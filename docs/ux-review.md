@@ -14,7 +14,7 @@ There is no UX spec to review against:
 | `design/accessibility-requirements.md` | Accessibility has no committed tier | `/ux-design accessibility` |
 
 The findings below are an informal read of the screenshots in `docs/screenshots/`, not checklist results.
-They are the backlog for the UI redo.
+They were the backlog for the UI redo. See Status below.
 
 ## Findings (UI backlog)
 
@@ -26,7 +26,18 @@ They are the backlog for the UI redo.
 | 4 | Menus | The camera menu sits on the right, the tuning menu on the left and the pause screen in the centre, each with a different border color | One shared theme: same panel style, accent color, spacing and button style |
 | 5 | Kept | The Visibility and Life bars pair color with a text readout; the tuning menu has icons | Keep these patterns in the redo |
 
-## Status
+## Status: all items done (2026-11-29)
 
-- Done so far: Tuning menu icons for its tabs and buttons.
-- Not started: HUD consolidation (1–3) and a shared menu theme (4).
+| # | Done |
+|---|---|
+| 1 | One **status panel** top left: the state line (e.g. "Hiding in the trap"), then `color · Light %`, then a short notice line for the last noise or a camera-lock change. The camera-mode line is gone; a notice appears only when the lock or anchor changes |
+| 2 | The bottom strip is now a short hint: **"P Pause & controls · F2 Tuning"**. The full controls list is on the **pause screen**, next to its buttons. Prompts (switch, hiding prop) appear in their own panel only when relevant |
+| 3 | Every HUD group sits on a translucent **backing panel**: status, timer, life/oxygen/visibility, prompt and hint. Centre messages ("SPOTTED!") get a text outline |
+| 4 | One shared theme, **`UiTheme`** (`src/ui/ui_theme.gd`): opaque dark panels with a chameleon-green border, matching buttons, focus rings, tabs and sliders, and amber section headers. It is used by the pause screen, camera menu and tuning menu. Both side menus open **top-left** at the same margin |
+| 5 | Kept: the colored bars with text readouts, and the tuning icons |
+
+Still open, and needs the studio inputs listed above before a full review can pass:
+
+- write the HUD/menu UX specs (`/ux-design hud`, one per menu);
+- commit an accessibility tier (`/ux-design accessibility`);
+- add gamepad navigation (not specified yet).
