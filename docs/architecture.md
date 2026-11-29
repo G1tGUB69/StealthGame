@@ -15,6 +15,7 @@
   - `Guard.detection_time_in_light`
   - `LightZone.combined_level`
   - `Player.footstep_loudness`, `Player.is_loud_landing`
+  - `HidingTuning.step_oxygen`, `HidingTuning.oxygen_for`
   - `Guard.can_hear`, `GuardTuning.hearing_radius_for` / `hearing_suspicion_for`
 
 ## Scene tree (level_01.tscn)
@@ -27,6 +28,7 @@ Level01 (level.gd)
 ├── ColorWall          7 ColorBox areas (one per rainbow color)
 ├── Lights             LightZone ×3 (lamp, OmniLight3D, darkness overlay)
 ├── Switches           LightSwitch ×3 (target_paths → zones)
+├── HidingSpots        HidingSpot ×3 (Trap, Chest, Wardrobe)
 ├── Guards             guard.tscn ×3 + chroma_guard.tscn (group "guard")
 ├── CameraAnchors      Marker3D nodes (group "camera_anchor")
 ├── NoiseRings         expanding rings for player noises
@@ -53,6 +55,8 @@ Level01 (level.gd)
 | `LightZone` | `src/gameplay/lighting/light_zone.gd` | Lit area: on/off, dim steps, lamp, darkness overlay |
 | `LightSwitch` | `src/gameplay/lighting/light_switch.gd` | Controls zones (E toggles, F dims). Indicator light |
 | `LightingTuning` | `src/gameplay/lighting/lighting_tuning.gd` | Dim steps, outdoor light level, overlay and lamp values |
+| `HidingSpot` | `src/gameplay/hiding/hiding_spot.gd` | Trap, chest or wardrobe: builds its prop, reach trigger and open/close animation |
+| `HidingTuning` | `src/gameplay/hiding/hiding_tuning.gd` | Oxygen per prop, suffocation damage, pure `step_oxygen()` |
 | `StealthNoise` | `src/gameplay/stealth/stealth_noise.gd` | `Loudness` enum: SMALL / FAIR / BIG (named so it doesn't clash with Godot's built-in `Noise`) |
 | `NoiseRings` | `src/gameplay/stealth/noise_rings.gd` | Noise ring visuals |
 | `ShadowZone` | `src/gameplay/stealth/shadow_zone.gd` | Dark area. Crouching inside it hides the player |
@@ -61,7 +65,7 @@ Level01 (level.gd)
 | `ColorWheel` | `src/ui/color_wheel.gd` | Radial picker, slow motion, keys 1–7 |
 | `CameraSettingsMenu` | `src/ui/camera_settings_menu.gd` | Camera options UI and pausing |
 | `TuningStore` | `src/core/tuning/tuning_store.gd` | Live edits of the registered tuning resources. Save/load, CSV export/import, reset |
-| `TuningCategory` / `TuningParam` | `src/core/tuning/` | Tab and slider definitions (data in `assets/data/tuning/*.tres`) |
+| `TuningCategory` / `TuningParam` | `src/core/tuning/` | Tab and slider definitions: Detection, Lighting, Hearing, Survival (data in `assets/data/tuning/*.tres`) |
 | `TuningMenu` | `src/ui/tuning_menu.gd` | Tabbed tweaking UI, list editor for dim steps, file dialogs |
 | `Hud` | `src/ui/hud.gd` | Status, color swatch, blend quality, camera mode, messages |
 
@@ -76,6 +80,8 @@ Level01 (level.gd)
 | `LightZone` | `light_changed(level)` | LightSwitch indicator |
 | `Player` | `noise_made(position, loudness)` | level → each `Guard.hear_noise()`, `NoiseRings.spawn()`, `Hud.show_noise()` |
 | `Guard` | `heard_noise(guard, loudness)` | (available for audio/VFX hooks) |
+| `Player` | `hiding_changed`, `hiding_in_reach_changed`, `oxygen_changed`, `life_changed` | HUD status, prompt, oxygen and life bars |
+| `Player` | `died` | level → "Out of air!", `respawn()`, `restore_life()` |
 | `Player` | `respawned` | `CameraRig.snap_to_focus()` |
 | `Guard` / `ChromaGuard` | `player_spotted` | level → HUD "SPOTTED!", `Player.respawn()` |
 | `CameraRig` | `settings_changed` | menu sync, HUD camera label |

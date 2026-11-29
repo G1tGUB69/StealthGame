@@ -40,6 +40,12 @@ extends Resource
 @export var blend_depth: float = -0.55
 ## Body depth scale while blended (flattened against the wall).
 @export var blend_flatten: float = 0.35
+@export_group("Life")
+## Maximum (and starting) life.
+@export var max_life: float = 100.0
+## Life regained per second while not suffocating (0 = no regeneration).
+@export var life_regen_per_second: float = 0.0
+
 @export_group("Noise")
 ## Seconds between running footsteps (each one is a FAIR noise).
 @export var run_step_interval: float = 0.33

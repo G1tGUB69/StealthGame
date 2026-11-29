@@ -39,6 +39,18 @@ Vision cones are rebuilt as you drag.
 
 Tip: press **H** in game to see each guard's three hearing zones while you tweak them. They resize live.
 
+### Survival
+| Group | Setting | Property | Range |
+|---|---|---|---|
+| Life | Max life | `player.max_life` | 10 to 300 |
+| Life | Life regen | `player.life_regen_per_second` | 0 to 20 /s |
+| Oxygen | Trap oxygen (small) | `hiding.oxygen_trap` | 0.5 to 30 s |
+| Oxygen | Chest oxygen (medium) | `hiding.oxygen_chest` | 0.5 to 45 s |
+| Oxygen | Wardrobe oxygen (big) | `hiding.oxygen_wardrobe` | 0.5 to 60 s |
+| Oxygen | Life lost without air | `hiding.suffocation_damage_per_second` | 0 to 100 /s |
+
+Oxygen changes apply the next time you get into a prop.
+
 ## Buttons
 
 - **Save**: writes every value to `user://tuning.cfg`, which loads automatically at the next launch.

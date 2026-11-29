@@ -8,16 +8,18 @@ extends Node3D
 ##   --anchor-mode    start with the camera locked to the first anchor
 ##   --color-wheel    open the color wheel on start
 ##   --spawn-x=<x>    start the player at this X
+##   --spawn-y=<y>    start the player at this Y
 ##   --color=<i>      start wearing palette color i (0 = Red)
 ##   --blend          blend into the wall at the spawn point on start
 ##   --default-camera use default camera options; don't load or save user ones
 ##   --lights-off     start with every light zone switched off
 ##   --lights-dim=<i> start every light zone at dim step i (0 = 100%, 3 = 25%)
 ##   --tuning-menu    open the Tuning menu on start
-##   --tuning-tab=<i> select Tuning menu tab i (0 = Detection, 1 = Lighting, 2 = Hearing)
+##   --tuning-tab=<i> select Tuning menu tab i (0 = Detection, 1 = Lighting, 2 = Hearing, 3 = Survival)
 ##   --default-tuning ignore tuning saved in user://tuning.cfg
 ##   --hearing-zones  show every guard's hearing zones on start (H toggles)
 ##   --make-noise=<l> make one noise of loudness l (0 small, 1 fair, 2 big) after 0.6 s
+##   --hide           get into the hiding prop in reach of the spawn point after 0.2 s
 
 ## Level-wide lighting values (outdoor light level, dim steps).
 @export var lighting: LightingTuning
@@ -25,7 +27,9 @@ extends Node3D
 ## cached instances the guards load, so edits affect every guard at once.
 @export var guard_tuning: GuardTuning
 @export var chroma_guard_tuning: ChromaGuardTuning
-## Tabs of the Tuning menu (Detection, Lighting, Hearing).
+## Oxygen timers and suffocation damage for hiding props.
+@export var hiding_tuning: HidingTuning
+## Tabs of the Tuning menu (Detection, Lighting, Hearing, Survival).
 @export var tuning_categories: Array[TuningCategory] = []
 
 var tuning_store: TuningStore
@@ -54,6 +58,7 @@ func _ready() -> void:
 	noise_rings.setup(player.tuning)
 	player.noise_made.connect(_on_player_noise)
 	player.respawned.connect(camera_rig.snap_to_focus)
+	player.died.connect(_on_player_died)
 	hud.setup(player, camera_rig)
 	camera_menu.setup(camera_rig)
 	color_wheel.setup(player.palette, player.color_index)
@@ -64,6 +69,7 @@ func _ready() -> void:
 		"chroma_guard": chroma_guard_tuning,
 		"lighting": lighting,
 		"player": player.tuning,
+		"hiding": hiding_tuning,
 	}
 	tuning_store = TuningStore.new(targets, tuning_categories)
 	if not "--default-tuning" in OS.get_cmdline_user_args():
@@ -82,6 +88,10 @@ func _apply_launch_args(args: PackedStringArray) -> void:
 			player.global_position.x = arg.get_slice("=", 1).to_float()
 			player.spawn_position = player.global_position
 			camera_rig.snap_to_focus()
+		elif arg.begins_with("--spawn-y="):
+			player.global_position.y = arg.get_slice("=", 1).to_float()
+			player.spawn_position = player.global_position
+			camera_rig.snap_to_focus()
 		elif arg.begins_with("--color="):
 			color_wheel.choose(arg.get_slice("=", 1).to_int())
 		elif arg.begins_with("--lights-dim="):
@@ -95,6 +105,11 @@ func _apply_launch_args(args: PackedStringArray) -> void:
 	if "--anchor-mode" in args:
 		camera_rig.set_lock_mode(CameraSettings.LockMode.ANCHOR)
 		camera_rig.snap_to_focus()
+	if "--hide" in args:
+		get_tree().create_timer(0.2).timeout.connect(func() -> void:
+			var spot := player.get_hiding_spot_in_reach()
+			if spot != null:
+				player.enter_hiding(spot))
 	if "--blend" in args:
 		# Area overlaps are reported after the first physics frames.
 		await get_tree().create_timer(0.2).timeout
@@ -147,6 +162,12 @@ func _light_zones() -> Array[LightZone]:
 func _on_player_spotted(_guard: Guard) -> void:
 	hud.show_message("SPOTTED!", Color(1.0, 0.3, 0.25))
 	player.respawn()
+
+
+func _on_player_died() -> void:
+	hud.show_message("Out of air! You passed out.", Color(0.6, 0.85, 1.0))
+	player.respawn()
+	player.restore_life()
 
 
 func _on_goal_reached() -> void:

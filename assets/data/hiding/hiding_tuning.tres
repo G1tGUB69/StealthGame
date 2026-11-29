@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="HidingTuning" format=3]
+
+[ext_resource type="Script" path="res://src/gameplay/hiding/hiding_tuning.gd" id="1_hiding"]
+
+[resource]
+script = ExtResource("1_hiding")
+oxygen_trap = 4.0
+oxygen_chest = 8.0
+oxygen_wardrobe = 15.0
+suffocation_damage_per_second = 20.0
+reach_width = 1.6

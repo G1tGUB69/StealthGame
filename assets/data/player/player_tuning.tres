@@ -29,3 +29,5 @@ landing_noise_min_speed = 6.0
 noise_ring_radius_small = 1.5
 noise_ring_radius_fair = 3.0
 noise_ring_radius_big = 5.0
+max_life = 100.0
+life_regen_per_second = 0.0

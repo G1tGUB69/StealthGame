@@ -106,6 +106,33 @@ The chameleon makes noises. Each enemy hears a noise only if it happens inside t
   - **H** draws each guard's three hearing zones.
 - All values are in `guard_tuning.tres`, `chroma_guard_tuning.tres` and `player_tuning.tres`, and editable live in the Tuning menu's **Hearing** tab.
 
+### Hiding props & oxygen (`assets/data/hiding/hiding_tuning.tres`)
+
+| Prop | Where | Oxygen timer | Level 01 |
+|---|---|---|---|
+| **Trap** | a hatch below the ground | small, 4 s (`oxygen_trap`) | x 19, in Guard 1's patrol |
+| **Chest** | on the ground | medium, 8 s (`oxygen_chest`) | x 57, on the ledge in Guard 2's patrol |
+| **Wardrobe** | against the background wall | big, 15 s (`oxygen_wardrobe`) | x 77, in Guard 3's patrol |
+
+- **E** in reach (`reach_width` 1.6 m) gets in. E again gets out.
+  E prefers a hiding prop over a light switch when both are in reach.
+- Getting in or out plays the lid or door animation and is a **small noise**, so guards with a small hearing zone nearby can hear it.
+- Inside, the player is **hidden** (no guard can see you, in any light) and **silent**. Movement, jumping and blending are locked.
+- **Oxygen timer**: it starts at the prop's value when you get in and counts down. It refills each time you get back in, so stepping out briefly resets it, at the cost of being exposed and making noise.
+- **Suffocation**: once the timer is below 0, life drops by `suffocation_damage_per_second` (20/s).
+  `HidingTuning.step_oxygen()` charges only the part of a frame spent without air.
+- **Life** (`player_tuning.tres`):
+  - `max_life` is 100, and `life_regen_per_second` is 0 by default, so lost life stays lost until death.
+  - At 0 life the player passes out ("Out of air!"), respawns at the start and gets full life back.
+  - Being spotted does not cost life.
+- HUD (top right): the life bar, plus while hidden an oxygen bar and countdown that turns red ("NO AIR!") below 0.
+
+| Prop | Time until 0 life (100 life, 20/s) |
+|---|---|
+| Trap | 4 s of air + 5 s = 9 s |
+| Chest | 8 s + 5 s = 13 s |
+| Wardrobe | 15 s + 5 s = 20 s |
+
 ### Movement (`assets/data/player/player_tuning.tres`)
 
 | Value | Default | Notes |
@@ -162,6 +189,7 @@ Every part under `Visual/Skin` shares one material that takes the current color.
 - Color-shift animation and sound when changing color.
 - Walls with patterns or two colors.
 - Normal guards could get a partial bonus from blending.
+- Guards that search hiding props they heard you enter.
 - Walls or doors muffling sound, and surfaces with different loudness (metal or carpet).
 - Guards that notice lights going off and come to investigate, or switch them back on.
 - Flashlight guards that carry their own light.

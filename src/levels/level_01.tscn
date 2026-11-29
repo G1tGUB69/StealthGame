@@ -24,6 +24,9 @@
 [ext_resource type="Script" path="res://src/core/tuning/tuning_category.gd" id="22_catscript"]
 [ext_resource type="Resource" path="res://assets/data/tuning/hearing_category.tres" id="23_cat_hearing"]
 [ext_resource type="Script" path="res://src/gameplay/stealth/noise_rings.gd" id="24_noiserings"]
+[ext_resource type="Script" path="res://src/gameplay/hiding/hiding_spot.gd" id="25_hidingspot"]
+[ext_resource type="Resource" path="res://assets/data/hiding/hiding_tuning.tres" id="26_hidingtuning"]
+[ext_resource type="Resource" path="res://assets/data/tuning/survival_category.tres" id="27_cat_survival"]
 
 [sub_resource type="Environment" id="Environment_main"]
 background_mode = 1
@@ -46,7 +49,8 @@ script = ExtResource("1_level")
 lighting = ExtResource("16_lighting")
 guard_tuning = ExtResource("17_guardtuning")
 chroma_guard_tuning = ExtResource("18_chromatuning")
-tuning_categories = Array[ExtResource("22_catscript")]([ExtResource("19_cat_detection"), ExtResource("20_cat_lighting"), ExtResource("23_cat_hearing")])
+hiding_tuning = ExtResource("26_hidingtuning")
+tuning_categories = Array[ExtResource("22_catscript")]([ExtResource("19_cat_detection"), ExtResource("20_cat_lighting"), ExtResource("23_cat_hearing"), ExtResource("27_cat_survival")])
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_main")
@@ -226,6 +230,26 @@ target_paths = Array[NodePath]([NodePath("../../Lights/Zone_Ledge")])
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68, 0, 0)
 script = ExtResource("15_lightswitch")
 target_paths = Array[NodePath]([NodePath("../../Lights/Zone_Guard3")])
+
+[node name="HidingSpots" type="Node3D" parent="."]
+
+[node name="Trap" type="Area3D" parent="HidingSpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, 0)
+script = ExtResource("25_hidingspot")
+kind = 0
+tuning = ExtResource("26_hidingtuning")
+
+[node name="Chest" type="Area3D" parent="HidingSpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57, 3, 0)
+script = ExtResource("25_hidingspot")
+kind = 1
+tuning = ExtResource("26_hidingtuning")
+
+[node name="Wardrobe" type="Area3D" parent="HidingSpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77, 0, 0)
+script = ExtResource("25_hidingspot")
+kind = 2
+tuning = ExtResource("26_hidingtuning")
 
 [node name="Guards" type="Node3D" parent="."]
 

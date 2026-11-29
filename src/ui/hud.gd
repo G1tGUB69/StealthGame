@@ -1,7 +1,7 @@
 class_name Hud
 extends CanvasLayer
 ## Minimal HUD: stealth status, current color, blend quality, camera mode,
-## controls and transient messages. Listens to signals only; owns no gameplay state.
+## life and oxygen bars, prompts, controls and transient messages. Listens to signals only; owns no gameplay state.
 
 @export var message_duration: float = 2.0
 
@@ -15,6 +15,12 @@ var _noise_timer: float = 0.0
 var _switch_prompt: Label
 var _message_label: Label
 var _message_timer: float = 0.0
+var _life_bar: ProgressBar
+var _life_label: Label
+var _oxygen_box: VBoxContainer
+var _oxygen_bar: ProgressBar
+var _oxygen_label: Label
+var _oxygen_fill: StyleBoxFlat
 var _player: Player
 var _rig: CameraRig
 
@@ -40,10 +46,11 @@ func _ready() -> void:
 	controls.anchor_top = 1.0
 	controls.anchor_bottom = 1.0
 	controls.offset_top = -34.0
-	controls.text = "A/D move   Space jump   S crouch   Q color wheel   1-7 color   B blend   E light   F dim   H hearing   Esc camera   F2 tuning"
+	controls.text = "A/D move   Space jump   S crouch   Q color wheel   1-7 color   B blend   E hide / light   F dim   H hearing   Esc camera   F2 tuning"
 	controls.modulate = Color(1, 1, 1, 0.7)
 	_message_label = _add_label(Vector2.ZERO, 40)
 	_make_full_width(_message_label, 0.0, 90.0)
+	_build_bars()
 
 
 func _process(delta: float) -> void:
@@ -72,6 +79,14 @@ func setup(player: Player, rig: CameraRig) -> void:
 	rig.settings_changed.connect(func(_s: CameraSettings) -> void: _refresh_camera())
 	player.light_level_changed.connect(func(_l: float) -> void: _refresh_light())
 	player.switch_in_reach_changed.connect(func(_s: LightSwitch) -> void: _refresh_switch_prompt())
+	player.hiding_in_reach_changed.connect(func(_s: HidingSpot) -> void: _refresh_switch_prompt())
+	player.hiding_changed.connect(func(spot: HidingSpot) -> void:
+		_oxygen_box.visible = spot != null
+		_refresh_status()
+		_refresh_switch_prompt())
+	player.oxygen_changed.connect(_on_oxygen_changed)
+	player.life_changed.connect(_on_life_changed)
+	_on_life_changed(player.life, player.tuning.max_life)
 	_refresh_status()
 	_refresh_camera()
 	_refresh_light()
@@ -99,6 +114,13 @@ func _refresh_light() -> void:
 
 
 func _refresh_switch_prompt() -> void:
+	if _player.is_in_hiding():
+		_switch_prompt.text = "[E] Get out of the %s" % _player.hiding_spot.get_kind_name()
+		return
+	var spot := _player.get_hiding_spot_in_reach()
+	if spot != null:
+		_switch_prompt.text = "[E] Hide in the %s  (%.0f s of air)" % [spot.get_kind_name(), spot.get_oxygen()]
+		return
 	var light_switch := _player.get_switch_in_reach()
 	if light_switch == null:
 		_switch_prompt.text = ""
@@ -120,7 +142,10 @@ func _refresh_status() -> void:
 	_color_swatch.color = palette.get_color(_player.color_index)
 	_color_label.text = palette.get_color_name(_player.color_index)
 
-	if _player.is_blended:
+	if _player.is_in_hiding():
+		_status_label.text = "HIDING IN THE %s" % _player.hiding_spot.get_kind_name().to_upper()
+		_status_label.modulate = Color(0.5, 1.0, 0.8)
+	elif _player.is_blended:
 		var box := _player.get_blend_box()
 		var d := _player.get_blend_color_distance()
 		var wall := palette.get_color_name(box.color_index)
@@ -152,6 +177,66 @@ func _refresh_camera() -> void:
 	if _rig.settings.lock_mode == CameraSettings.LockMode.ANCHOR and _rig.get_current_anchor():
 		text = "Camera: anchor '%s'" % _rig.get_current_anchor().name
 	_camera_label.text = text
+
+
+func _on_life_changed(life: float, max_life: float) -> void:
+	_life_bar.max_value = max_life
+	_life_bar.value = life
+	_life_label.text = "Life  %d / %d" % [ceili(life), roundi(max_life)]
+
+
+func _on_oxygen_changed(oxygen: float, capacity: float) -> void:
+	_oxygen_bar.max_value = maxf(capacity, 0.01)
+	_oxygen_bar.value = maxf(oxygen, 0.0)
+	if oxygen >= 0.0:
+		_oxygen_label.text = "Oxygen  %.1f s" % oxygen
+		_oxygen_label.modulate = Color(0.6, 0.9, 1.0)
+	else:
+		_oxygen_label.text = "NO AIR!  losing life (%.1f s)" % oxygen
+		_oxygen_label.modulate = Color(1.0, 0.4, 0.35)
+
+
+func _build_bars() -> void:
+	var box := VBoxContainer.new()
+	box.anchor_left = 1.0
+	box.anchor_right = 1.0
+	box.offset_left = -296.0
+	box.offset_right = -16.0
+	box.offset_top = 12.0
+	box.add_theme_constant_override(&"separation", 2)
+	add_child(box)
+	_life_label = _add_box_label(box)
+	_life_bar = _make_bar(box, Color(0.35, 0.85, 0.4))
+	_oxygen_box = VBoxContainer.new()
+	_oxygen_box.add_theme_constant_override(&"separation", 2)
+	_oxygen_box.visible = false
+	box.add_child(_oxygen_box)
+	_oxygen_label = _add_box_label(_oxygen_box)
+	_oxygen_bar = _make_bar(_oxygen_box, Color(0.4, 0.75, 1.0))
+
+
+func _add_box_label(parent: Container) -> Label:
+	var label := Label.new()
+	label.add_theme_font_size_override(&"font_size", 16)
+	label.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0.8))
+	parent.add_child(label)
+	return label
+
+
+func _make_bar(parent: Container, fill_color: Color) -> ProgressBar:
+	var bar := ProgressBar.new()
+	bar.show_percentage = false
+	bar.custom_minimum_size = Vector2(280, 14)
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0.0, 0.0, 0.0, 0.55)
+	bg.set_corner_radius_all(3)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = fill_color
+	fill.set_corner_radius_all(3)
+	bar.add_theme_stylebox_override(&"background", bg)
+	bar.add_theme_stylebox_override(&"fill", fill)
+	parent.add_child(bar)
+	return bar
 
 
 ## Stretches [param label] across the screen, centred, at [param offset_y]

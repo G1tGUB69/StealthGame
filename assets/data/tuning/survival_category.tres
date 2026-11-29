@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="TuningCategory" format=3]
+
+[ext_resource type="Script" path="res://src/core/tuning/tuning_category.gd" id="1_category"]
+[ext_resource type="Script" path="res://src/core/tuning/tuning_param.gd" id="2_param"]
+
+[sub_resource type="Resource" id="Param_00"]
+script = ExtResource("2_param")
+group = "Life"
+target = "player"
+property = &"max_life"
+label = "Max life"
+min_value = 10.0
+max_value = 300.0
+step = 5.0
+suffix = ""
+
+[sub_resource type="Resource" id="Param_01"]
+script = ExtResource("2_param")
+group = "Life"
+target = "player"
+property = &"life_regen_per_second"
+label = "Life regen"
+min_value = 0.0
+max_value = 20.0
+step = 0.5
+suffix = "/s"
+
+[sub_resource type="Resource" id="Param_02"]
+script = ExtResource("2_param")
+group = "Oxygen"
+target = "hiding"
+property = &"oxygen_trap"
+label = "Trap oxygen (small)"
+min_value = 0.5
+max_value = 30.0
+step = 0.5
+suffix = " s"
+
+[sub_resource type="Resource" id="Param_03"]
+script = ExtResource("2_param")
+group = "Oxygen"
+target = "hiding"
+property = &"oxygen_chest"
+label = "Chest oxygen (medium)"
+min_value = 0.5
+max_value = 45.0
+step = 0.5
+suffix = " s"
+
+[sub_resource type="Resource" id="Param_04"]
+script = ExtResource("2_param")
+group = "Oxygen"
+target = "hiding"
+property = &"oxygen_wardrobe"
+label = "Wardrobe oxygen (big)"
+min_value = 0.5
+max_value = 60.0
+step = 0.5
+suffix = " s"
+
+[sub_resource type="Resource" id="Param_05"]
+script = ExtResource("2_param")
+group = "Oxygen"
+target = "hiding"
+property = &"suffocation_damage_per_second"
+label = "Life lost without air"
+min_value = 0.0
+max_value = 100.0
+step = 1.0
+suffix = "/s"
+
+[resource]
+script = ExtResource("1_category")
+title = "Survival"
+params = Array[ExtResource("2_param")]([SubResource("Param_00"), SubResource("Param_01"), SubResource("Param_02"), SubResource("Param_03"), SubResource("Param_04"), SubResource("Param_05")])

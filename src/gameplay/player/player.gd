@@ -7,6 +7,9 @@ extends CharacterBody3D
 ## when crouching inside a [ShadowZone]. Pressing [code]blend[/code] while
 ## touching a [ColorBox] presses the body into the wall; [ChromaGuard]s then
 ## judge the player by how well [member color_index] matches the box.
+## Pressing [code]interact[/code] (E) at a [HidingSpot] gets in or out: inside,
+## the player is hidden and silent while an oxygen timer runs; below 0 the
+## player loses life, and at 0 life [signal died] is emitted.
 
 signal crouch_changed(is_crouching: bool)
 signal hidden_changed(is_hidden: bool)
@@ -21,10 +24,20 @@ signal light_level_changed(level: float)
 signal switch_in_reach_changed(light_switch: LightSwitch)
 ## The player made a sound at [param position] ([enum StealthNoise.Loudness]).
 signal noise_made(position: Vector3, loudness: int)
+## Got into a hiding prop ([param spot]) or out of one (null).
+signal hiding_changed(spot: HidingSpot)
+## A hiding prop came into or went out of reach (null = none in reach).
+signal hiding_in_reach_changed(spot: HidingSpot)
+## Oxygen timer while hidden: seconds left (negative = suffocating) out of [param capacity].
+signal oxygen_changed(oxygen: float, capacity: float)
+signal life_changed(life: float, max_life: float)
+## Life reached 0.
+signal died
 signal respawned
 
 @export var tuning: PlayerTuning
 @export var palette: ChromaPalette
+@export var hiding_tuning: HidingTuning
 
 var is_crouching: bool = false
 var is_blended: bool = false
@@ -37,6 +50,15 @@ var spawn_position: Vector3
 var ambient_light_level: float = 1.0
 ## Current light level at the player (see [method get_light_level]).
 var light_level: float = 1.0
+## Current life (0..[member PlayerTuning.max_life]).
+var life: float = 100.0
+## Prop the player is hiding in, or null.
+var hiding_spot: HidingSpot
+## Oxygen timer while hidden, s (negative = suffocating).
+var oxygen: float = 0.0
+var oxygen_capacity: float = 0.0
+
+var _hiding_spots: Array[HidingSpot] = []
 
 var _shadow_zone_count: int = 0
 var _light_zones: Array[LightZone] = []
@@ -70,6 +92,8 @@ func _ready() -> void:
 			(part as MeshInstance3D).material_override = _body_material
 	_set_body_height(tuning.stand_height)
 	set_color_index(tuning.start_color_index)
+	life = tuning.max_life
+	tuning.changed.connect(func() -> void: set_life(life)) # re-clamp if max life is tweaked
 
 
 func _physics_process(delta: float) -> void:
@@ -77,12 +101,20 @@ func _physics_process(delta: float) -> void:
 	_update_timers(delta)
 
 	var axis := Input.get_axis(&"move_left", &"move_right")
+	if hiding_spot != null:
+		_process_hidden(delta)
+		return
+	var spot := get_hiding_spot_in_reach()
 	var light_switch := get_switch_in_reach()
-	if light_switch != null:
-		if Input.is_action_just_pressed(&"interact"):
+	if Input.is_action_just_pressed(&"interact"):
+		if spot != null:
+			enter_hiding(spot)
+			return
+		if light_switch != null:
 			light_switch.toggle()
-		elif Input.is_action_just_pressed(&"dim_light"):
-			light_switch.cycle_dim()
+	elif light_switch != null and Input.is_action_just_pressed(&"dim_light"):
+		light_switch.cycle_dim()
+	_regenerate_life(delta)
 	if Input.is_action_just_pressed(&"blend"):
 		toggle_blend()
 	elif is_blended and (not is_zero_approx(axis) or Input.is_action_just_pressed(&"jump")):
@@ -119,6 +151,75 @@ func _physics_process(delta: float) -> void:
 		respawn()
 	_update_hidden()
 	_update_light_level()
+
+
+## True while inside a [HidingSpot].
+func is_in_hiding() -> bool:
+	return hiding_spot != null
+
+
+## The hiding prop the player can get into right now, or null.
+func get_hiding_spot_in_reach() -> HidingSpot:
+	return null if _hiding_spots.is_empty() else _hiding_spots.back()
+
+
+## Called by [HidingSpot] on enter.
+func enter_hiding_reach(spot: HidingSpot) -> void:
+	if not _hiding_spots.has(spot):
+		_hiding_spots.append(spot)
+	hiding_in_reach_changed.emit(get_hiding_spot_in_reach())
+
+
+## Called by [HidingSpot] on exit.
+func exit_hiding_reach(spot: HidingSpot) -> void:
+	_hiding_spots.erase(spot)
+	hiding_in_reach_changed.emit(get_hiding_spot_in_reach())
+
+
+## Gets into [param spot]: hidden, silent, still; starts its oxygen timer.
+## Makes a SMALL noise.
+func enter_hiding(spot: HidingSpot) -> void:
+	if hiding_spot != null:
+		return
+	unblend(true)
+	_update_crouch(false)
+	hiding_spot = spot
+	oxygen_capacity = spot.get_oxygen()
+	oxygen = oxygen_capacity
+	velocity = Vector3.ZERO
+	global_position.x = spot.global_position.x
+	_visual.visible = false
+	spot.animate_use()
+	hiding_changed.emit(spot)
+	oxygen_changed.emit(oxygen, oxygen_capacity)
+	make_noise(StealthNoise.Loudness.SMALL)
+
+
+## Gets out of the current hiding prop (a SMALL noise unless [param silent]).
+func exit_hiding(silent: bool = false) -> void:
+	if hiding_spot == null:
+		return
+	var spot := hiding_spot
+	hiding_spot = null
+	_visual.visible = true
+	spot.animate_use()
+	hiding_changed.emit(null)
+	if not silent:
+		make_noise(StealthNoise.Loudness.SMALL)
+
+
+## Sets life (clamped to 0..max) and emits [signal life_changed] on change.
+func set_life(value: float) -> void:
+	var clamped := clampf(value, 0.0, tuning.max_life)
+	if not is_equal_approx(clamped, life):
+		life = clamped
+		life_changed.emit(life, tuning.max_life)
+
+
+## Refills life to the maximum (after death).
+func restore_life() -> void:
+	life = -1.0 # force the change signal
+	set_life(tuning.max_life)
 
 
 ## Light level at the player: the brightest [LightZone] covering them, or
@@ -160,7 +261,7 @@ func exit_switch(light_switch: LightSwitch) -> void:
 
 ## True while every guard is unable to see the player (crouched in shadow).
 func is_hidden() -> bool:
-	return is_crouching and _shadow_zone_count > 0
+	return hiding_spot != null or (is_crouching and _shadow_zone_count > 0)
 
 
 ## True while overlapping at least one [ShadowZone].
@@ -261,6 +362,7 @@ func exit_color_box(box: ColorBox) -> void:
 
 ## Sends the player back to [member spawn_position].
 func respawn() -> void:
+	exit_hiding(true)
 	unblend(true)
 	global_position = spawn_position
 	velocity = Vector3.ZERO
@@ -276,6 +378,25 @@ func _blend_into(box: ColorBox) -> void:
 	_visual.scale.z = tuning.blend_flatten
 	blend_changed.emit(true, box)
 	make_noise(StealthNoise.Loudness.SMALL)
+
+
+func _process_hidden(delta: float) -> void:
+	velocity = Vector3.ZERO
+	_update_hidden()
+	if Input.is_action_just_pressed(&"interact"):
+		exit_hiding()
+		return
+	var step := HidingTuning.step_oxygen(oxygen, life, delta, hiding_tuning.suffocation_damage_per_second)
+	oxygen = step.x
+	oxygen_changed.emit(oxygen, oxygen_capacity)
+	set_life(step.y)
+	if life <= 0.0:
+		died.emit()
+
+
+func _regenerate_life(delta: float) -> void:
+	if tuning.life_regen_per_second > 0.0 and life < tuning.max_life:
+		set_life(life + tuning.life_regen_per_second * delta)
 
 
 func _apply_gravity(delta: float) -> void:
