@@ -14,6 +14,8 @@
   - `ColorWheel.index_for_offset`
   - `Guard.detection_time_in_light`
   - `LightZone.combined_level`
+  - `Player.footstep_loudness`, `Player.is_loud_landing`
+  - `Guard.can_hear`, `GuardTuning.hearing_radius_for` / `hearing_suspicion_for`
 
 ## Scene tree (level_01.tscn)
 
@@ -27,6 +29,7 @@ Level01 (level.gd)
 ├── Switches           LightSwitch ×3 (target_paths → zones)
 ├── Guards             guard.tscn ×3 + chroma_guard.tscn (group "guard")
 ├── CameraAnchors      Marker3D nodes (group "camera_anchor")
+├── NoiseRings         expanding rings for player noises
 ├── Goal               Goal area
 ├── Player             player.tscn (CharacterBody3D, layer 2, Z axis locked, chameleon visual)
 ├── CameraRig          CameraRig → Camera3D (target = Player)
@@ -50,6 +53,8 @@ Level01 (level.gd)
 | `LightZone` | `src/gameplay/lighting/light_zone.gd` | Lit area: on/off, dim steps, lamp, darkness overlay |
 | `LightSwitch` | `src/gameplay/lighting/light_switch.gd` | Controls zones (E toggles, F dims). Indicator light |
 | `LightingTuning` | `src/gameplay/lighting/lighting_tuning.gd` | Dim steps, outdoor light level, overlay and lamp values |
+| `StealthNoise` | `src/gameplay/stealth/stealth_noise.gd` | `Loudness` enum: SMALL / FAIR / BIG (named so it doesn't clash with Godot's built-in `Noise`) |
+| `NoiseRings` | `src/gameplay/stealth/noise_rings.gd` | Noise ring visuals |
 | `ShadowZone` | `src/gameplay/stealth/shadow_zone.gd` | Dark area. Crouching inside it hides the player |
 | `Goal` | `src/gameplay/level/goal.gd` | Level exit trigger |
 | `CameraRig` / `CameraSettings` | `src/core/camera/` | Camera focus, view and persistence |
@@ -69,6 +74,8 @@ Level01 (level.gd)
 | `Player` | `hidden_changed`, `crouch_changed` | HUD status |
 | `Player` | `light_level_changed`, `switch_in_reach_changed` | HUD light readout, switch prompt |
 | `LightZone` | `light_changed(level)` | LightSwitch indicator |
+| `Player` | `noise_made(position, loudness)` | level → each `Guard.hear_noise()`, `NoiseRings.spawn()`, `Hud.show_noise()` |
+| `Guard` | `heard_noise(guard, loudness)` | (available for audio/VFX hooks) |
 | `Player` | `respawned` | `CameraRig.snap_to_focus()` |
 | `Guard` / `ChromaGuard` | `player_spotted` | level → HUD "SPOTTED!", `Player.respawn()` |
 | `CameraRig` | `settings_changed` | menu sync, HUD camera label |

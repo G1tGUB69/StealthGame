@@ -6,10 +6,18 @@ extends Node3D
 ## Seeing the player fills [member suspicion]; when it reaches 1 the guard
 ## emits [signal player_spotted]. A crate or wall between eye and player
 ## blocks sight. Set [member patrol_half_width] to 0 for a stationary sentry.
+##
+## Guards also [b]hear[/b] the player: a noise inside the hearing zone for its
+## loudness ([method GuardTuning.hearing_radius_for]) adds suspicion, turns
+## the guard toward the sound and shows a "?" mark (see [method hear_noise]).
+## Hearing ignores light: guards hear you in the dark.
 
 signal player_spotted(guard: Guard)
+signal heard_noise(guard: Guard, loudness: int)
 
 const CONE_SEGMENTS := 16
+const RING_SEGMENTS := 48
+const RING_COLORS: Array[Color] = [Color(0.5, 0.85, 1.0, 0.8), Color(1.0, 0.85, 0.3, 0.8), Color(1.0, 0.45, 0.25, 0.8)]
 
 @export var tuning: GuardTuning
 ## Metres walked either side of the start position. 0 = sentry.
@@ -26,6 +34,9 @@ var _dir: int = 1
 var _origin_x: float = 0.0
 var _wait_timer: float = 0.0
 var _cone_material: StandardMaterial3D
+var _heard_timer: float = 0.0
+var _question_mark: Label3D
+var _hearing_rings: MeshInstance3D
 
 @onready var _visual: Node3D = $Visual
 @onready var _cone: MeshInstance3D = $VisionCone
@@ -35,8 +46,10 @@ func _ready() -> void:
 	_origin_x = global_position.x
 	_dir = -1 if start_facing < 0 else 1
 	_build_cone()
+	_build_question_mark()
+	_build_hearing_rings()
 	_apply_facing()
-	tuning.changed.connect(_build_cone) # live edits from the Tuning menu
+	tuning.changed.connect(_on_tuning_changed) # live edits from the Tuning menu
 
 
 func _physics_process(delta: float) -> void:
@@ -51,9 +64,41 @@ func _physics_process(delta: float) -> void:
 	else:
 		suspicion = maxf(suspicion - delta * tuning.suspicion_decay_rate, 0.0)
 	_cone_material.albedo_color = tuning.cone_color_calm.lerp(tuning.cone_color_alert, suspicion)
+	if _heard_timer > 0.0:
+		_heard_timer -= delta
+		_question_mark.visible = _heard_timer > 0.0
 	if suspicion >= 1.0:
 		suspicion = 0.0
 		player_spotted.emit(self)
+
+
+## Reacts to a noise at [param noise_position] of [param loudness]
+## ([enum StealthNoise.Loudness]). If it is inside this guard's hearing zone for that
+## loudness: adds suspicion, turns toward the sound and shows "?".
+## Returns true when heard.
+func hear_noise(noise_position: Vector3, loudness: int) -> bool:
+	var ear := global_position + Vector3.UP * tuning.eye_height
+	if not can_hear(ear, noise_position, tuning.hearing_radius_for(loudness)):
+		return false
+	suspicion = minf(suspicion + tuning.hearing_suspicion_for(loudness), 1.0)
+	var dx := noise_position.x - global_position.x
+	if absf(dx) > 0.1 and int(signf(dx)) != _dir:
+		_dir = int(signf(dx))
+		_apply_facing()
+	_heard_timer = tuning.heard_mark_time
+	_question_mark.visible = true
+	heard_noise.emit(self, loudness)
+	return true
+
+
+## Pure hearing test: is [param noise] within [param radius] of [param ear]?
+static func can_hear(ear: Vector3, noise: Vector3, radius: float) -> bool:
+	return ear.distance_to(noise) <= radius
+
+
+## Shows or hides this guard's three hearing zones (small/fair/big).
+func set_hearing_zones_visible(zones_visible: bool) -> void:
+	_hearing_rings.visible = zones_visible
 
 
 ## True when the player is in range, inside the cone, not hidden and in line of sight.
@@ -118,6 +163,50 @@ func _apply_facing() -> void:
 	var yaw := 0.0 if _dir > 0 else PI
 	_visual.rotation.y = yaw
 	_cone.rotation.y = yaw
+
+
+func _on_tuning_changed() -> void:
+	_build_cone()
+	_build_hearing_rings()
+
+
+func _build_question_mark() -> void:
+	_question_mark = Label3D.new()
+	_question_mark.text = "?"
+	_question_mark.font_size = 96
+	_question_mark.pixel_size = 0.008
+	_question_mark.outline_size = 16
+	_question_mark.modulate = Color(1.0, 0.9, 0.3)
+	_question_mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_question_mark.position = Vector3.UP * (tuning.eye_height + 0.9)
+	_question_mark.visible = false
+	add_child(_question_mark)
+
+
+func _build_hearing_rings() -> void:
+	if _hearing_rings == null:
+		_hearing_rings = MeshInstance3D.new()
+		_hearing_rings.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_hearing_rings.visible = false
+		add_child(_hearing_rings)
+	var mesh := ArrayMesh.new()
+	for loudness: int in [StealthNoise.Loudness.SMALL, StealthNoise.Loudness.FAIR, StealthNoise.Loudness.BIG]:
+		var r := tuning.hearing_radius_for(loudness)
+		var points := PackedVector3Array()
+		for i: int in RING_SEGMENTS + 1:
+			var a := TAU * i / RING_SEGMENTS
+			points.append(Vector3(cos(a) * r, sin(a) * r, 0.0))
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = points
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_LINE_STRIP, arrays)
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.albedo_color = RING_COLORS[loudness]
+		mesh.surface_set_material(mesh.get_surface_count() - 1, mat)
+	_hearing_rings.mesh = mesh
+	_hearing_rings.position = Vector3.UP * tuning.eye_height
 
 
 func _build_cone() -> void:

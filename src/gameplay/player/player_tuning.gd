@@ -40,5 +40,19 @@ extends Resource
 @export var blend_depth: float = -0.55
 ## Body depth scale while blended (flattened against the wall).
 @export var blend_flatten: float = 0.35
+@export_group("Noise")
+## Seconds between running footsteps (each one is a FAIR noise).
+@export var run_step_interval: float = 0.33
+## Seconds between crouch-walking steps (each one is a SMALL noise).
+@export var crouch_step_interval: float = 0.5
+## Minimum horizontal speed (m/s) that counts as a step.
+@export var step_min_speed: float = 0.5
+## Falling faster than this (m/s) when touching down makes a BIG landing noise.
+@export var landing_noise_min_speed: float = 6.0
+## Visual radius of the noise ring per loudness (display only), m.
+@export var noise_ring_radius_small: float = 1.5
+@export var noise_ring_radius_fair: float = 3.0
+@export var noise_ring_radius_big: float = 5.0
+
 ## Skin glow strength. Keep close to [member ColorBox] panel glow so matches read clearly.
 @export var skin_emission_energy: float = 0.3

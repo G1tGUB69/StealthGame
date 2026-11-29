@@ -10,6 +10,7 @@ character or to fixed anchors.
 ![Wrong color: the Chroma Guard's cone turns red](docs/screenshots/chroma_wall.png)
 ![Color wheel](docs/screenshots/color_wheel.png)
 ![Lights switched off: the guard can't detect you](docs/screenshots/lights_off.png)
+![A big noise: the guard hears it inside its hearing zone and turns](docs/screenshots/hearing_big_noise.png)
 ![Camera settings menu](docs/screenshots/camera_settings_menu.png)
 ![Tuning menu, Detection tab](docs/screenshots/tuning_detection.png)
 ![Tuning menu, Lighting tab](docs/screenshots/tuning_lighting.png)
@@ -28,10 +29,16 @@ character or to fixed anchors.
   - **E** at a switch turns the lights on/off. **F** dims them: 100% → 75% → 50% → 25%.
   - Dimmer light makes every guard **slower to detect you**: detection time ÷ light level, so 50% = ×2 and 25% = ×4.
   - In **full dark** (lights off) no guard can detect you.
+- **Audio detection**: every enemy hears you inside a hearing zone that depends on how loud you are.
+  - **Big** noise: jumping, or landing after a fall. **Fair** noise: every running step.
+  - **Small** noise: blending in or out, crouching down, and every crouch-walking step. Standing still or staying blended is silent.
+  - A heard noise adds suspicion, turns the guard toward the sound and shows **?**. Hearing ignores light.
+  - Zone sizes and suspicion per noise are set per enemy in the Tuning menu's **Hearing** tab. **H** shows every guard's zones.
 - **Stealth**: normal guards with vision cones, sight blocked by walls and crates, crouching inside shadow zones to hide.
 - **Platforming**: run, variable-height jump, coyote time, jump buffering, crouch.
 - **Tuning menu** (F2): live tweaking, organised in tabs.
   - **Detection**: the guard and Chroma Guard values, such as time to detect (X), close-color time, view distance and angle, suspicion decay, darkness strength and the full-dark threshold.
+  - **Hearing**: zone size and suspicion per loudness for each enemy, plus the player's step timing and how hard a landing must be to count as loud.
   - **Lighting**: the dim steps. Edit any %, **add a new dim step** or remove one. Also the darkness when lights are off, and lamp brightness.
   - **Save** (loaded automatically next launch), **Export CSV…**, **Import CSV…**, **Reset tab to defaults**.
 - **Horizontal-scrolling camera** with look-ahead and a vertical dead zone.
@@ -51,6 +58,7 @@ character or to fixed anchors.
 | Dim light 100/75/50/25% (at a switch) | F |
 | Camera settings menu | Esc |
 | Tuning menu | F2 |
+| Show/hide guards' hearing zones | H |
 | Zoom | Mouse wheel |
 | Toggle lock character/anchor | C |
 | Next anchor | V |
@@ -77,7 +85,9 @@ Launch options go after `--`, for example `godot --path . -- --spawn-x=37.5 --co
 | `--lights-off` | Start with every light zone off |
 | `--lights-dim=<i>` | Start every light zone at dim step i (1 = 75%, 2 = 50%, 3 = 25%) |
 | `--tuning-menu` | Open the Tuning menu on start |
-| `--tuning-tab=<i>` | Tuning tab i (0 = Detection, 1 = Lighting) |
+| `--tuning-tab=<i>` | Tuning tab i (0 = Detection, 1 = Lighting, 2 = Hearing) |
+| `--hearing-zones` | Show the guards' hearing zones on start |
+| `--make-noise=<l>` | Make one noise after 0.6 s (0 small, 1 fair, 2 big). For tests and screenshots |
 | `--default-tuning` | Ignore tuning saved in `user://tuning.cfg` |
 | `--default-camera` | Use default camera options and don't save them (for screenshots) |
 
@@ -102,6 +112,10 @@ godot --headless --path . -s res://tests/unit/tuning/tuning_store_test.gd
 ```
 
 ```powershell
+godot --headless --path . -s res://tests/unit/stealth/hearing_test.gd
+```
+
+```powershell
 godot --headless --path . -s res://tests/integration/tuning/tuning_csv_file_test.gd
 ```
 
@@ -112,6 +126,7 @@ They cover:
 - light-scaled detection time (100/75/50/25% and full dark) and overlapping light zones;
 - camera follow math and settings clamping;
 - the guard vision cone test;
+- noise rules (running, crouch-walking, landing, blended) and hearing zones;
 - tuning edits, dim-step add/remove, reset, and the CSV format (comma or semicolon) including a real file round-trip.
 
 ## Project layout
@@ -124,7 +139,7 @@ src/core/tuning/        TuningStore, TuningCategory, TuningParam
 src/gameplay/player/    Chameleon player controller and scene
 src/gameplay/color/     ChromaPalette, ColorBox (blendable wall)
 src/gameplay/lighting/  LightZone, LightSwitch, LightingTuning
-src/gameplay/stealth/   Guard, ChromaGuard, ShadowZone
+src/gameplay/stealth/   Guard, ChromaGuard, ShadowZone, StealthNoise, NoiseRings
 src/gameplay/level/     Goal
 src/levels/             Level scenes + level wiring script
 src/ui/                 HUD, color wheel, camera settings menu, tuning menu

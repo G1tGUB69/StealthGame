@@ -14,8 +14,10 @@ extends Node3D
 ##   --lights-off     start with every light zone switched off
 ##   --lights-dim=<i> start every light zone at dim step i (0 = 100%, 3 = 25%)
 ##   --tuning-menu    open the Tuning menu on start
-##   --tuning-tab=<i> select Tuning menu tab i (0 = Detection, 1 = Lighting)
+##   --tuning-tab=<i> select Tuning menu tab i (0 = Detection, 1 = Lighting, 2 = Hearing)
 ##   --default-tuning ignore tuning saved in user://tuning.cfg
+##   --hearing-zones  show every guard's hearing zones on start (H toggles)
+##   --make-noise=<l> make one noise of loudness l (0 small, 1 fair, 2 big) after 0.6 s
 
 ## Level-wide lighting values (outdoor light level, dim steps).
 @export var lighting: LightingTuning
@@ -23,10 +25,13 @@ extends Node3D
 ## cached instances the guards load, so edits affect every guard at once.
 @export var guard_tuning: GuardTuning
 @export var chroma_guard_tuning: ChromaGuardTuning
-## Tabs of the Tuning menu (Detection, Lighting).
+## Tabs of the Tuning menu (Detection, Lighting, Hearing).
 @export var tuning_categories: Array[TuningCategory] = []
 
 var tuning_store: TuningStore
+
+var _guards: Array[Guard] = []
+var _hearing_zones_visible: bool = false
 
 @onready var player: Player = $Player
 @onready var camera_rig: CameraRig = $CameraRig
@@ -35,15 +40,19 @@ var tuning_store: TuningStore
 @onready var color_wheel: ColorWheel = $ColorWheel
 @onready var goal: Goal = $Goal
 @onready var tuning_menu: TuningMenu = $TuningMenu
+@onready var noise_rings: NoiseRings = $NoiseRings
 
 
 func _ready() -> void:
 	for node: Node in get_tree().get_nodes_in_group(&"guard"):
 		var guard := node as Guard
+		_guards.append(guard)
 		guard.player = player
 		guard.player_spotted.connect(_on_player_spotted)
 	goal.reached.connect(_on_goal_reached)
 	player.ambient_light_level = lighting.outdoor_light_level
+	noise_rings.setup(player.tuning)
+	player.noise_made.connect(_on_player_noise)
 	player.respawned.connect(camera_rig.snap_to_focus)
 	hud.setup(player, camera_rig)
 	camera_menu.setup(camera_rig)
@@ -54,6 +63,7 @@ func _ready() -> void:
 		"guard": guard_tuning,
 		"chroma_guard": chroma_guard_tuning,
 		"lighting": lighting,
+		"player": player.tuning,
 	}
 	tuning_store = TuningStore.new(targets, tuning_categories)
 	if not "--default-tuning" in OS.get_cmdline_user_args():
@@ -93,11 +103,37 @@ func _apply_launch_args(args: PackedStringArray) -> void:
 		color_wheel.open()
 	if "--camera-menu" in args:
 		camera_menu.open()
+	if "--hearing-zones" in args:
+		_set_hearing_zones_visible(true)
+	for arg: String in args:
+		if arg.begins_with("--make-noise="):
+			var loudness := clampi(arg.get_slice("=", 1).to_int(), 0, 2)
+			get_tree().create_timer(0.6).timeout.connect(func() -> void: player.make_noise(loudness))
 	if "--tuning-menu" in args:
 		tuning_menu.open()
 	for arg: String in args:
 		if arg.begins_with("--tuning-tab="):
 			tuning_menu.show_tab(arg.get_slice("=", 1).to_int())
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"toggle_hearing_zones"):
+		_set_hearing_zones_visible(not _hearing_zones_visible)
+
+
+func _set_hearing_zones_visible(zones_visible: bool) -> void:
+	_hearing_zones_visible = zones_visible
+	for guard: Guard in _guards:
+		guard.set_hearing_zones_visible(zones_visible)
+
+
+func _on_player_noise(pos: Vector3, loudness: int) -> void:
+	noise_rings.spawn(pos, loudness)
+	var heard := false
+	for guard: Guard in _guards:
+		if guard.hear_noise(pos, loudness):
+			heard = true
+	hud.show_noise(loudness, heard)
 
 
 func _light_zones() -> Array[LightZone]:

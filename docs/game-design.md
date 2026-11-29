@@ -80,6 +80,32 @@ seen, the time needed to catch them depends on their camouflage:
 > Design note: "dimming reduces the detection" is read as dimmer light = **slower** detection, which leads naturally to "no detection in full dark".
 > To flip it, change the formula in `Guard.detection_time_in_light`.
 
+### Hearing (audio detection)
+
+The chameleon makes noises. Each enemy hears a noise only if it happens inside that enemy's **hearing zone for that loudness**.
+
+| Loudness | Made by | Guard zone | Chroma Guard zone | Suspicion added |
+|---|---|---|---|---|
+| **Big** | jumping, or landing at a fall speed of `landing_noise_min_speed` (6 m/s) or more | 11 m | 9 m | 0.6 |
+| **Fair** | each running step (every `run_step_interval` = 0.33 s) | 6 m | 5 m | 0.3 |
+| **Small** | blending in, stepping out, crouching down, and each crouch-walking step (every 0.5 s) | 2.5 m | 2 m | 0.15 |
+
+- Silent: standing still, airborne steps, staying blended, and moving slower than `step_min_speed` (0.5 m/s).
+- Heard when `distance(guard head, player centre) ≤ hearing_radius_for(loudness)`. Walls don't muffle sound.
+- On hearing a noise, the guard:
+  - adds `hearing_suspicion_for(loudness)` to its suspicion meter (0..1), which is shared with sight;
+  - **turns toward the sound**, so it may now see you;
+  - shows **?** for `heard_mark_time` (1 s).
+
+  Suspicion stops its patrol, and it decays normally when nothing else happens.
+  Repeated noises can fill the meter and get you caught without being seen. For example, 4 running steps (~1.3 s) inside a guard's 6 m zone.
+- **Hearing ignores light**: switching the lights off stops a guard *seeing* you, not *hearing* you. Crouch-walk quietly in the dark.
+- Feedback:
+  - an expanding ring at the noise (blue small, yellow fair, orange big; display size only);
+  - the HUD shows "Noise: BIG → heard!";
+  - **H** draws each guard's three hearing zones.
+- All values are in `guard_tuning.tres`, `chroma_guard_tuning.tres` and `player_tuning.tres`, and editable live in the Tuning menu's **Hearing** tab.
+
 ### Movement (`assets/data/player/player_tuning.tres`)
 
 | Value | Default | Notes |
@@ -136,6 +162,7 @@ Every part under `Visual/Skin` shares one material that takes the current color.
 - Color-shift animation and sound when changing color.
 - Walls with patterns or two colors.
 - Normal guards could get a partial bonus from blending.
+- Walls or doors muffling sound, and surfaces with different loudness (metal or carpet).
 - Guards that notice lights going off and come to investigate, or switch them back on.
 - Flashlight guards that carry their own light.
 - Checkpoints instead of a full restart.

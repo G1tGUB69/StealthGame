@@ -1,0 +1,174 @@
+[gd_resource type="Resource" script_class="TuningCategory" format=3]
+
+[ext_resource type="Script" path="res://src/core/tuning/tuning_category.gd" id="1_category"]
+[ext_resource type="Script" path="res://src/core/tuning/tuning_param.gd" id="2_param"]
+
+[sub_resource type="Resource" id="Param_00"]
+script = ExtResource("2_param")
+group = "Guard"
+target = "guard"
+property = &"hearing_radius_small"
+label = "Zone size, small noise"
+min_value = 0.0
+max_value = 20.0
+step = 0.5
+suffix = " m"
+
+[sub_resource type="Resource" id="Param_01"]
+script = ExtResource("2_param")
+group = "Guard"
+target = "guard"
+property = &"hearing_radius_fair"
+label = "Zone size, fair noise"
+min_value = 0.0
+max_value = 25.0
+step = 0.5
+suffix = " m"
+
+[sub_resource type="Resource" id="Param_02"]
+script = ExtResource("2_param")
+group = "Guard"
+target = "guard"
+property = &"hearing_radius_big"
+label = "Zone size, big noise"
+min_value = 0.0
+max_value = 30.0
+step = 0.5
+suffix = " m"
+
+[sub_resource type="Resource" id="Param_03"]
+script = ExtResource("2_param")
+group = "Guard"
+target = "guard"
+property = &"hearing_suspicion_small"
+label = "Suspicion per small noise"
+min_value = 0.0
+max_value = 1.0
+step = 0.05
+suffix = ""
+
+[sub_resource type="Resource" id="Param_04"]
+script = ExtResource("2_param")
+group = "Guard"
+target = "guard"
+property = &"hearing_suspicion_fair"
+label = "Suspicion per fair noise"
+min_value = 0.0
+max_value = 1.0
+step = 0.05
+suffix = ""
+
+[sub_resource type="Resource" id="Param_05"]
+script = ExtResource("2_param")
+group = "Guard"
+target = "guard"
+property = &"hearing_suspicion_big"
+label = "Suspicion per big noise"
+min_value = 0.0
+max_value = 1.0
+step = 0.05
+suffix = ""
+
+[sub_resource type="Resource" id="Param_06"]
+script = ExtResource("2_param")
+group = "Chroma Guard"
+target = "chroma_guard"
+property = &"hearing_radius_small"
+label = "Zone size, small noise"
+min_value = 0.0
+max_value = 20.0
+step = 0.5
+suffix = " m"
+
+[sub_resource type="Resource" id="Param_07"]
+script = ExtResource("2_param")
+group = "Chroma Guard"
+target = "chroma_guard"
+property = &"hearing_radius_fair"
+label = "Zone size, fair noise"
+min_value = 0.0
+max_value = 25.0
+step = 0.5
+suffix = " m"
+
+[sub_resource type="Resource" id="Param_08"]
+script = ExtResource("2_param")
+group = "Chroma Guard"
+target = "chroma_guard"
+property = &"hearing_radius_big"
+label = "Zone size, big noise"
+min_value = 0.0
+max_value = 30.0
+step = 0.5
+suffix = " m"
+
+[sub_resource type="Resource" id="Param_09"]
+script = ExtResource("2_param")
+group = "Chroma Guard"
+target = "chroma_guard"
+property = &"hearing_suspicion_small"
+label = "Suspicion per small noise"
+min_value = 0.0
+max_value = 1.0
+step = 0.05
+suffix = ""
+
+[sub_resource type="Resource" id="Param_10"]
+script = ExtResource("2_param")
+group = "Chroma Guard"
+target = "chroma_guard"
+property = &"hearing_suspicion_fair"
+label = "Suspicion per fair noise"
+min_value = 0.0
+max_value = 1.0
+step = 0.05
+suffix = ""
+
+[sub_resource type="Resource" id="Param_11"]
+script = ExtResource("2_param")
+group = "Chroma Guard"
+target = "chroma_guard"
+property = &"hearing_suspicion_big"
+label = "Suspicion per big noise"
+min_value = 0.0
+max_value = 1.0
+step = 0.05
+suffix = ""
+
+[sub_resource type="Resource" id="Param_12"]
+script = ExtResource("2_param")
+group = "Player noise"
+target = "player"
+property = &"run_step_interval"
+label = "Time between running steps"
+min_value = 0.1
+max_value = 1.0
+step = 0.01
+suffix = " s"
+
+[sub_resource type="Resource" id="Param_13"]
+script = ExtResource("2_param")
+group = "Player noise"
+target = "player"
+property = &"crouch_step_interval"
+label = "Time between crouch steps"
+min_value = 0.1
+max_value = 2.0
+step = 0.05
+suffix = " s"
+
+[sub_resource type="Resource" id="Param_14"]
+script = ExtResource("2_param")
+group = "Player noise"
+target = "player"
+property = &"landing_noise_min_speed"
+label = "Fall speed for loud landing"
+min_value = 0.0
+max_value = 25.0
+step = 0.5
+suffix = " m/s"
+
+[resource]
+script = ExtResource("1_category")
+title = "Hearing"
+params = Array[ExtResource("2_param")]([SubResource("Param_00"), SubResource("Param_01"), SubResource("Param_02"), SubResource("Param_03"), SubResource("Param_04"), SubResource("Param_05"), SubResource("Param_06"), SubResource("Param_07"), SubResource("Param_08"), SubResource("Param_09"), SubResource("Param_10"), SubResource("Param_11"), SubResource("Param_12"), SubResource("Param_13"), SubResource("Param_14")])

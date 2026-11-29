@@ -10,6 +10,8 @@ var _camera_label: Label
 var _color_swatch: ColorRect
 var _color_label: Label
 var _light_label: Label
+var _noise_label: Label
+var _noise_timer: float = 0.0
 var _switch_prompt: Label
 var _message_label: Label
 var _message_timer: float = 0.0
@@ -28,6 +30,7 @@ func _ready() -> void:
 	add_child(_color_swatch)
 	_color_label = _add_label(Vector2(46, 66), 18)
 	_light_label = _add_label(Vector2(16, 96), 18)
+	_noise_label = _add_label(Vector2(16, 124), 18)
 
 	_switch_prompt = _add_label(Vector2.ZERO, 20)
 	_make_full_width(_switch_prompt, 1.0, -84.0)
@@ -37,7 +40,7 @@ func _ready() -> void:
 	controls.anchor_top = 1.0
 	controls.anchor_bottom = 1.0
 	controls.offset_top = -34.0
-	controls.text = "A/D move   Space jump   S crouch   Q color wheel   1-7 color   B blend   E light   F dim   Esc camera   F2 tuning"
+	controls.text = "A/D move   Space jump   S crouch   Q color wheel   1-7 color   B blend   E light   F dim   H hearing   Esc camera   F2 tuning"
 	controls.modulate = Color(1, 1, 1, 0.7)
 	_message_label = _add_label(Vector2.ZERO, 40)
 	_make_full_width(_message_label, 0.0, 90.0)
@@ -46,6 +49,10 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if _player != null and _player.get_switch_in_reach() != null:
 		_refresh_switch_prompt() # the switch's zone may not cover the player
+	if _noise_timer > 0.0:
+		_noise_timer -= delta
+		if _noise_timer <= 0.0:
+			_noise_label.text = ""
 	if _message_timer > 0.0:
 		_message_timer -= delta
 		if _message_timer <= 0.0:
@@ -69,6 +76,14 @@ func setup(player: Player, rig: CameraRig) -> void:
 	_refresh_camera()
 	_refresh_light()
 	_refresh_switch_prompt()
+
+
+## Shows the player's last noise; [param heard] adds "→ heard!" when a guard heard it.
+func show_noise(loudness: int, heard: bool) -> void:
+	const COLORS: Array[Color] = [Color(0.5, 0.85, 1.0), Color(1.0, 0.85, 0.3), Color(1.0, 0.45, 0.25)]
+	_noise_label.text = "Noise: %s%s" % [StealthNoise.name_of(loudness).to_upper(), "  → heard!" if heard else ""]
+	_noise_label.modulate = COLORS[loudness]
+	_noise_timer = 0.6
 
 
 func _refresh_light() -> void:

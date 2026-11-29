@@ -19,6 +19,8 @@ signal blend_failed
 signal light_level_changed(level: float)
 ## A [LightSwitch] came into or went out of reach (null = none in reach).
 signal switch_in_reach_changed(light_switch: LightSwitch)
+## The player made a sound at [param position] ([enum StealthNoise.Loudness]).
+signal noise_made(position: Vector3, loudness: int)
 signal respawned
 
 @export var tuning: PlayerTuning
@@ -40,6 +42,8 @@ var _shadow_zone_count: int = 0
 var _light_zones: Array[LightZone] = []
 var _zone_levels: PackedFloat32Array = PackedFloat32Array()
 var _switches: Array[LightSwitch] = []
+var _step_timer: float = 0.0
+var _was_on_floor: bool = true
 var _color_boxes: Array[ColorBox] = []
 var _blend_box: ColorBox
 var _coyote_timer: float = 0.0
@@ -96,6 +100,7 @@ func _physics_process(delta: float) -> void:
 			velocity.y = tuning.jump_velocity
 			_jump_buffer_timer = 0.0
 			_coyote_timer = 0.0
+			make_noise(StealthNoise.Loudness.BIG) # jump
 		if Input.is_action_just_released(&"jump") and velocity.y > 0.0:
 			velocity.y *= tuning.jump_cut_multiplier
 		if not is_zero_approx(axis):
@@ -103,7 +108,12 @@ func _physics_process(delta: float) -> void:
 			_visual.rotation.y = 0.0 if facing > 0 else PI
 	velocity.z = 0.0
 
+	var fall_speed := -velocity.y
 	move_and_slide()
+	if is_on_floor() and not _was_on_floor and is_loud_landing(fall_speed, tuning.landing_noise_min_speed):
+		make_noise(StealthNoise.Loudness.BIG) # hard landing
+	_was_on_floor = is_on_floor()
+	_update_footsteps(delta)
 
 	if global_position.y < tuning.kill_height:
 		respawn()
@@ -194,8 +204,8 @@ func toggle_blend() -> void:
 		_blend_into(_color_boxes.back())
 
 
-## Steps out of the wall.
-func unblend() -> void:
+## Steps out of the wall (a SMALL noise unless [param silent]).
+func unblend(silent: bool = false) -> void:
 	if not is_blended:
 		return
 	is_blended = false
@@ -203,6 +213,27 @@ func unblend() -> void:
 	_visual.position.z = 0.0
 	_visual.scale.z = 1.0
 	blend_changed.emit(false, null)
+	if not silent:
+		make_noise(StealthNoise.Loudness.SMALL)
+
+
+## Emits [signal noise_made] at the body centre.
+func make_noise(loudness: StealthNoise.Loudness) -> void:
+	noise_made.emit(get_center(), loudness)
+
+
+## Loudness of a footstep in the current state, or -1 for silent.
+## Running = FAIR, crouch-walking = SMALL, standing/airborne/blended = silent.
+static func footstep_loudness(on_floor: bool, crouching: bool, blended: bool,
+		speed_x: float, min_speed: float) -> int:
+	if not on_floor or blended or absf(speed_x) < min_speed:
+		return -1
+	return StealthNoise.Loudness.SMALL if crouching else StealthNoise.Loudness.FAIR
+
+
+## True when touching down at [param fall_speed] (m/s, positive = down) is a BIG landing.
+static func is_loud_landing(fall_speed: float, min_speed: float) -> bool:
+	return fall_speed >= min_speed
 
 
 ## Called by [ShadowZone] on enter.
@@ -230,7 +261,7 @@ func exit_color_box(box: ColorBox) -> void:
 
 ## Sends the player back to [member spawn_position].
 func respawn() -> void:
-	unblend()
+	unblend(true)
 	global_position = spawn_position
 	velocity = Vector3.ZERO
 	respawned.emit()
@@ -244,6 +275,7 @@ func _blend_into(box: ColorBox) -> void:
 	_visual.position.z = tuning.blend_depth
 	_visual.scale.z = tuning.blend_flatten
 	blend_changed.emit(true, box)
+	make_noise(StealthNoise.Loudness.SMALL)
 
 
 func _apply_gravity(delta: float) -> void:
@@ -271,6 +303,20 @@ func _update_crouch(wants_crouch: bool) -> void:
 	is_crouching = wants_crouch
 	_set_body_height(tuning.crouch_height if is_crouching else tuning.stand_height)
 	crouch_changed.emit(is_crouching)
+	if is_crouching:
+		make_noise(StealthNoise.Loudness.SMALL) # crouching down
+
+
+func _update_footsteps(delta: float) -> void:
+	var loudness := footstep_loudness(is_on_floor(), is_crouching, is_blended,
+		velocity.x, tuning.step_min_speed)
+	if loudness < 0:
+		_step_timer = 0.0 # the first step after starting to move sounds at once
+		return
+	_step_timer -= delta
+	if _step_timer <= 0.0:
+		make_noise(loudness)
+		_step_timer = tuning.crouch_step_interval if loudness == StealthNoise.Loudness.SMALL else tuning.run_step_interval
 
 
 func _can_stand() -> bool:
