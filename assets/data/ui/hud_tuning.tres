@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="HudTuning" format=3]
+
+[ext_resource type="Script" path="res://src/ui/hud_tuning.gd" id="1_hud"]
+
+[resource]
+script = ExtResource("1_hud")
+show_stealth_meter = true
+visibility_low = 0.35
+visibility_medium = 0.7

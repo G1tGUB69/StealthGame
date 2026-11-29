@@ -31,6 +31,8 @@
 [ext_resource type="Script" path="res://src/gameplay/pickups/fly_pickup.gd" id="29_fly"]
 [ext_resource type="Resource" path="res://assets/data/pickups/pickup_tuning.tres" id="30_pickuptuning"]
 [ext_resource type="Resource" path="res://assets/data/tuning/movement_category.tres" id="31_cat_movement"]
+[ext_resource type="Resource" path="res://assets/data/tuning/interface_category.tres" id="32_cat_interface"]
+[ext_resource type="Resource" path="res://assets/data/ui/hud_tuning.tres" id="33_hudtuning"]
 
 [sub_resource type="Environment" id="Environment_main"]
 background_mode = 1
@@ -58,7 +60,8 @@ guard_tuning = ExtResource("17_guardtuning")
 chroma_guard_tuning = ExtResource("18_chromatuning")
 hiding_tuning = ExtResource("26_hidingtuning")
 pickup_tuning = ExtResource("30_pickuptuning")
-tuning_categories = Array[ExtResource("22_catscript")]([ExtResource("19_cat_detection"), ExtResource("20_cat_lighting"), ExtResource("23_cat_hearing"), ExtResource("27_cat_survival"), ExtResource("31_cat_movement")])
+hud_tuning = ExtResource("33_hudtuning")
+tuning_categories = Array[ExtResource("22_catscript")]([ExtResource("19_cat_detection"), ExtResource("20_cat_lighting"), ExtResource("23_cat_hearing"), ExtResource("27_cat_survival"), ExtResource("31_cat_movement"), ExtResource("32_cat_interface")])
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_main")

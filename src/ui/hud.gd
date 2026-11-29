@@ -21,6 +21,8 @@ var _oxygen_box: VBoxContainer
 var _oxygen_bar: ProgressBar
 var _oxygen_label: Label
 var _oxygen_fill: StyleBoxFlat
+var _bars_box: VBoxContainer
+var _stealth_meter: StealthMeter
 var _player: Player
 var _rig: CameraRig
 
@@ -54,6 +56,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _stealth_meter != null:
+		_stealth_meter.refresh()
 	if _player != null and _player.get_switch_in_reach() != null:
 		_refresh_switch_prompt() # the switch's zone may not cover the player
 	if _noise_timer > 0.0:
@@ -93,6 +97,19 @@ func setup(player: Player, rig: CameraRig) -> void:
 	_refresh_camera()
 	_refresh_light()
 	_refresh_switch_prompt()
+
+
+## Adds the stealth indicator under the life/oxygen bars (toggle: [member HudTuning.show_stealth_meter]).
+func setup_stealth_meter(guard_tuning: GuardTuning, chroma_tuning: ChromaGuardTuning,
+		hud_tuning: HudTuning) -> void:
+	var spacer := Control.new()
+	spacer.custom_minimum_size.y = 6.0
+	_bars_box.add_child(spacer)
+	_stealth_meter = StealthMeter.new()
+	_bars_box.add_child(_stealth_meter)
+	_stealth_meter.setup(_player, guard_tuning, chroma_tuning, hud_tuning)
+	spacer.visible = _stealth_meter.visible
+	_stealth_meter.visibility_changed.connect(func() -> void: spacer.visible = _stealth_meter.visible)
 
 
 ## Shows the player's last noise; [param heard] adds "→ heard!" when a guard heard it.
@@ -214,6 +231,7 @@ func _build_bars() -> void:
 	box.offset_top = 12.0
 	box.add_theme_constant_override(&"separation", 2)
 	add_child(box)
+	_bars_box = box
 	_life_label = _add_box_label(box)
 	_life_bar = _make_bar(box, Color(0.35, 0.85, 0.4))
 	_oxygen_box = VBoxContainer.new()

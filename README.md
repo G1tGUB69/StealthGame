@@ -113,6 +113,22 @@ character or to fixed anchors.
 </details>
 
 <details>
+<summary><b>👁️ Stealth indicator</b></summary>
+
+- Top right, under the life bar: a **Visibility** bar from green to red, with **HIDDEN / LOW / MEDIUM / HIGH**, plus a line like `Light 50% · Color: close, slows the Chroma Guard`.
+- **Visibility = light × color camouflage**:
+  - **Light**: the light where you stand, with the guards' darkness strength applied. Full dark = 0.
+  - **Color**: not blended or a wrong color = ×1; a close color = ×0.3 (the Chroma Guard's 1.5 s ÷ 5 s); a perfect match = ×0.
+  - Inside a hiding prop, or crouched in a shadow = HIDDEN.
+- Color only fools the Chroma Guard; the breakdown line says so.
+- Turn it on or off in the Tuning menu's **Interface** tab (*Show stealth indicator*). The LOW and MEDIUM thresholds are there too.
+
+![Close color on the Red wall: LOW](docs/screenshots/stealth_low_close.png)
+![Perfect match: HIDDEN](docs/screenshots/stealth_hidden_match.png)
+
+</details>
+
+<details>
 <summary><b>🕵️ Stealth basics & platforming</b></summary>
 
 - **Stealth**: normal guards with vision cones, sight blocked by walls and crates, and shadow zones you can crouch in to hide.
@@ -132,6 +148,7 @@ Live tweaking, organised in tabs. Every change applies at once.
 | **Hearing** | Zone size and suspicion per loudness for each enemy, the player's step timing, and how hard a landing must be to count as loud |
 | **Survival** | Max life, life regen, life per fly, fly respawn time, the trap, chest and wardrobe oxygen timers, and life lost per second without air |
 | **Movement** | Climb speeds, tongue reach, aim angle, reel speed, swing push, let-go boost and hit radius |
+| **Interface** | *Show stealth indicator* (on/off switch), plus the LOW and MEDIUM visibility thresholds |
 
 Buttons: **Save** (loaded automatically next launch), **Export CSV…**, **Import CSV…** and **Reset tab to defaults**. See [docs/tuning.md](docs/tuning.md).
 
@@ -207,7 +224,7 @@ Launch options go after `--`, for example `godot --path . -- --spawn-x=37.5 --co
 | `--lights-off` | Start with every light zone off |
 | `--lights-dim=<i>` | Start every light zone at dim step i (1 = 75%, 2 = 50%, 3 = 25%) |
 | `--tuning-menu` | Open the Tuning menu on start |
-| `--tuning-tab=<i>` | Tuning tab i (0 = Detection, 1 = Lighting, 2 = Hearing, 3 = Survival, 4 = Movement) |
+| `--tuning-tab=<i>` | Tuning tab i (0 = Detection, 1 = Lighting, 2 = Hearing, 3 = Survival, 4 = Movement, 5 = Interface) |
 | `--hearing-zones` | Show the guards' hearing zones on start |
 | `--make-noise=<l>` | Make one noise after 0.6 s (0 small, 1 fair, 2 big) |
 | `--hide` | Get into the hiding prop in reach of the spawn point (trap x 19, chest x 57, wardrobe x 77) |
@@ -260,7 +277,15 @@ godot --headless --path . -s res://tests/unit/climbing/tongue_test.gd
 ```
 
 ```powershell
+godot --headless --path . -s res://tests/unit/ui/stealth_meter_test.gd
+```
+
+```powershell
 godot --headless --path . -s res://tests/integration/tuning/tuning_csv_file_test.gd
+```
+
+```powershell
+godot --headless --path . -s res://tests/integration/ui/stealth_toggle_test.gd
 ```
 
 They cover:
@@ -274,6 +299,7 @@ They cover:
 - oxygen timers per prop and life lost without air;
 - climbing speed and top-out, and fly healing;
 - tongue aim, target picking and the rope constraint;
+- the stealth indicator's visibility rule and tiers, and on/off toggles (also in the real level);
 - tuning edits, dim-step add/remove, reset, and the CSV format (comma or semicolon) including a real file round-trip.
 
 </details>
@@ -295,7 +321,7 @@ src/gameplay/lighting/  LightZone, LightSwitch, LightingTuning
 src/gameplay/stealth/   Guard, ChromaGuard, ShadowZone, StealthNoise, NoiseRings
 src/gameplay/level/     Goal
 src/levels/             Level scenes + level wiring script
-src/ui/                 HUD, color wheel, camera settings menu, tuning menu
+src/ui/                 HUD, stealth indicator, color wheel, camera settings menu, tuning menu
 tests/unit/             Headless unit tests
 tests/integration/      Headless integration tests (file I/O)
 docs/                   Design and technical documentation

@@ -24,3 +24,5 @@ extends Resource
 @export var min_items: int = 1
 ## Value given to a newly added list entry.
 @export var new_item_value: float = 0.5
+## The property is a [bool]: the menu shows an on/off switch; it is stored as 1/0.
+@export var is_toggle: bool = false

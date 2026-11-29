@@ -59,10 +59,15 @@ func category_of(param: TuningParam) -> String:
 	return ""
 
 
-## Current scalar value.
+## Current scalar value (a bool reads as 1.0 / 0.0).
 func get_value(p: TuningParam) -> float:
 	var r := _targets.get(p.target) as Resource
-	return float(r.get(p.property)) if r != null else 0.0
+	if r == null:
+		return 0.0
+	var v: Variant = r.get(p.property)
+	if v is bool:
+		return 1.0 if v else 0.0
+	return float(v)
 
 
 ## Sets a scalar value (clamped, snapped, int-preserving) and notifies listeners.
@@ -71,7 +76,9 @@ func set_value(p: TuningParam, value: float) -> void:
 	if r == null:
 		return
 	value = clamp_to_param(p, value)
-	if typeof(r.get(p.property)) == TYPE_INT:
+	if typeof(r.get(p.property)) == TYPE_BOOL:
+		r.set(p.property, value >= 0.5)
+	elif typeof(r.get(p.property)) == TYPE_INT:
 		r.set(p.property, roundi(value))
 	else:
 		r.set(p.property, value)
@@ -128,7 +135,7 @@ func reset_to_defaults(category: TuningCategory = null) -> void:
 		if p.is_list:
 			set_list(p, d as PackedFloat32Array)
 		else:
-			set_value(p, float(d))
+			set_value(p, 1.0 if d is bool and d else float(d))
 
 
 ## Saves every value to a ConfigFile.
@@ -151,7 +158,7 @@ func load_saved(path: String = SAVE_PATH) -> Error:
 		var v: Variant = cfg.get_value(p.target, String(p.property))
 		if p.is_list and v is PackedFloat32Array:
 			set_list(p, v)
-		elif not p.is_list and (v is float or v is int):
+		elif not p.is_list and (v is float or v is int or v is bool):
 			set_value(p, float(v))
 	return OK
 
@@ -215,10 +222,15 @@ func apply_csv(text: String) -> Dictionary:
 				continue
 			set_list(p, sorted_descending(values))
 		else:
-			if not row[3].is_valid_float():
+			var cell := row[3].strip_edges().to_lower()
+			if cell == "true" or cell == "on":
+				cell = "1"
+			elif cell == "false" or cell == "off":
+				cell = "0"
+			if not cell.is_valid_float():
 				skipped += 1
 				continue
-			set_value(p, row[3].to_float())
+			set_value(p, cell.to_float())
 		applied += 1
 	return {"applied": applied, "skipped": skipped}
 

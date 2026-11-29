@@ -17,6 +17,7 @@
   - `Player.footstep_loudness`, `Player.is_loud_landing`
   - `HidingTuning.step_oxygen`, `HidingTuning.oxygen_for`
   - `Tongue.aim_direction`, `Tongue.hit_distance`, `Tongue.constrain_to_rope`
+  - `StealthMeter.compute_visibility`, `StealthMeter.tier_of`
   - `Guard.can_hear`, `GuardTuning.hearing_radius_for` / `hearing_suspicion_for`
 
 ## Scene tree (level_01.tscn)
@@ -74,6 +75,8 @@ Level01 (level.gd)
 | `TuningStore` | `src/core/tuning/tuning_store.gd` | Live edits of the registered tuning resources. Save/load, CSV export/import, reset |
 | `TuningCategory` / `TuningParam` | `src/core/tuning/` | Tab and slider definitions: Detection, Lighting, Hearing, Survival (data in `assets/data/tuning/*.tres`) |
 | `TuningMenu` | `src/ui/tuning_menu.gd` | Tabbed tweaking UI, list editor for dim steps, file dialogs |
+| `StealthMeter` | `src/ui/stealth_meter.gd` | Visibility bar and breakdown. Pure `compute_visibility`, `tier_of`, `close_color_factor` |
+| `HudTuning` | `src/ui/hud_tuning.gd` | Interface options: stealth indicator on/off and thresholds |
 | `Hud` | `src/ui/hud.gd` | Status, color swatch, blend quality, camera mode, messages |
 
 ## Signals

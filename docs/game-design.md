@@ -186,6 +186,17 @@ The chameleon makes noises. Each enemy hears a noise only if it happens inside t
 | Chest | 8 s + 5 s = 13 s |
 | Wardrobe | 15 s + 5 s = 20 s |
 
+### Stealth indicator (`StealthMeter`, `assets/data/ui/hud_tuning.tres`)
+
+- `visibility = light_factor × color_factor`, from 0 (invisible) to 1 (fully exposed):
+  - `light_factor = light ^ guard.light_exponent`, or 0 if `light ≤ guard.dark_threshold`;
+  - `color_factor = 1` when not blended or in a wrong color; `chroma.detection_time ÷ chroma.close_detection_time` (0.3) for a close color; `0` for a perfect match;
+  - inside a hiding prop, or crouched in a shadow, the visibility is 0.
+- Tiers: 0 = HIDDEN, below `visibility_low` (35%) = LOW, below `visibility_medium` (70%) = MEDIUM, otherwise HIGH.
+- It reads the live tuning, so changes in the Tuning menu show at once.
+- Color only fools the Chroma Guard; normal guards still use light alone. The breakdown line says so.
+- `show_stealth_meter` (Interface tab switch) shows or hides it.
+
 ### Movement (`assets/data/player/player_tuning.tres`)
 
 | Value | Default | Notes |

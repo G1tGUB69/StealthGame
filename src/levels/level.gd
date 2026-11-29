@@ -15,7 +15,7 @@ extends Node3D
 ##   --lights-off     start with every light zone switched off
 ##   --lights-dim=<i> start every light zone at dim step i (0 = 100%, 3 = 25%)
 ##   --tuning-menu    open the Tuning menu on start
-##   --tuning-tab=<i> select Tuning menu tab i (0 = Detection, 1 = Lighting, 2 = Hearing, 3 = Survival, 4 = Movement)
+##   --tuning-tab=<i> select Tuning menu tab i (0 = Detection, 1 = Lighting, 2 = Hearing, 3 = Survival, 4 = Movement, 5 = Interface)
 ##   --default-tuning ignore tuning saved in user://tuning.cfg
 ##   --hearing-zones  show every guard's hearing zones on start (H toggles)
 ##   --make-noise=<l> make one noise of loudness l (0 small, 1 fair, 2 big) after 0.6 s
@@ -35,7 +35,9 @@ extends Node3D
 @export var hiding_tuning: HidingTuning
 ## Fly (and future pickup) values.
 @export var pickup_tuning: PickupTuning
-## Tabs of the Tuning menu (Detection, Lighting, Hearing, Survival, Movement).
+## Interface options (stealth indicator on/off).
+@export var hud_tuning: HudTuning
+## Tabs of the Tuning menu (Detection, Lighting, Hearing, Survival, Movement, Interface).
 @export var tuning_categories: Array[TuningCategory] = []
 
 var tuning_store: TuningStore
@@ -68,6 +70,7 @@ func _ready() -> void:
 	for fly: Node in $Flies.get_children():
 		(fly as FlyPickup).eaten.connect(_on_fly_eaten)
 	hud.setup(player, camera_rig)
+	hud.setup_stealth_meter(guard_tuning, chroma_guard_tuning, hud_tuning)
 	camera_menu.setup(camera_rig)
 	color_wheel.setup(player.palette, player.color_index)
 	color_wheel.color_chosen.connect(player.set_color_index)
@@ -79,6 +82,7 @@ func _ready() -> void:
 		"player": player.tuning,
 		"hiding": hiding_tuning,
 		"pickups": pickup_tuning,
+		"hud": hud_tuning,
 	}
 	tuning_store = TuningStore.new(targets, tuning_categories)
 	if not "--default-tuning" in OS.get_cmdline_user_args():

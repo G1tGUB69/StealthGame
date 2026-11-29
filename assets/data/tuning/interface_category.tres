@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="TuningCategory" format=3]
+
+[ext_resource type="Script" path="res://src/core/tuning/tuning_category.gd" id="1_category"]
+[ext_resource type="Script" path="res://src/core/tuning/tuning_param.gd" id="2_param"]
+
+[sub_resource type="Resource" id="Param_show_meter"]
+script = ExtResource("2_param")
+group = "HUD"
+target = "hud"
+property = &"show_stealth_meter"
+label = "Show stealth indicator"
+min_value = 0.0
+max_value = 1.0
+step = 1.0
+is_toggle = true
+
+[sub_resource type="Resource" id="Param_low"]
+script = ExtResource("2_param")
+group = "Stealth indicator thresholds"
+target = "hud"
+property = &"visibility_low"
+label = "LOW below"
+min_value = 0.05
+max_value = 1.0
+step = 0.05
+suffix = "%"
+display_scale = 100.0
+
+[sub_resource type="Resource" id="Param_medium"]
+script = ExtResource("2_param")
+group = "Stealth indicator thresholds"
+target = "hud"
+property = &"visibility_medium"
+label = "MEDIUM below (HIGH above)"
+min_value = 0.05
+max_value = 1.0
+step = 0.05
+suffix = "%"
+display_scale = 100.0
+
+[resource]
+script = ExtResource("1_category")
+title = "Interface"
+params = Array[ExtResource("2_param")]([SubResource("Param_show_meter"), SubResource("Param_low"), SubResource("Param_medium")])

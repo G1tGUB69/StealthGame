@@ -164,6 +164,8 @@ func _populate(category: TuningCategory, content: VBoxContainer) -> void:
 			content.add_child(header)
 		if p.is_list:
 			_add_list_editor(content, p)
+		elif p.is_toggle:
+			_add_toggle_row(content, p)
 		else:
 			_add_slider_row(content, p.label, p, _store.get_value(p),
 				func(v: float) -> void: _store.set_value(p, v), Callable())
@@ -217,6 +219,14 @@ func _add_slider_row(content: VBoxContainer, caption: String, p: TuningParam,
 		on_change.call(v)
 		value_label.text = _format(p, v))
 	content.add_child(slider)
+
+
+func _add_toggle_row(content: VBoxContainer, p: TuningParam) -> void:
+	var toggle := CheckButton.new()
+	toggle.text = p.label
+	toggle.button_pressed = _store.get_value(p) >= 0.5
+	toggle.toggled.connect(func(on: bool) -> void: _store.set_value(p, 1.0 if on else 0.0))
+	content.add_child(toggle)
 
 
 func _populate_current_later() -> void:

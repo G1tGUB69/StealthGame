@@ -65,6 +65,13 @@ Oxygen changes apply the next time you get into a prop.
 | Tongue | Let-go boost | `player.tongue_release_boost` | 0 to 12 m/s |
 | Tongue | Hit radius (switch, fly, guard) | `player.tongue_target_radius` | 0.2 to 2 m |
 
+### Interface
+| Group | Setting | Property | Values |
+|---|---|---|---|
+| HUD | Show stealth indicator | `hud.show_stealth_meter` | on/off switch (CSV: `1`/`0`; `true`/`false` and `on`/`off` also accepted on import) |
+| Stealth indicator thresholds | LOW below | `hud.visibility_low` | 5 to 100% |
+| Stealth indicator thresholds | MEDIUM below (HIGH above) | `hud.visibility_medium` | 5 to 100% |
+
 ## Buttons
 
 - **Save**: writes every value to `user://tuning.cfg`, which loads automatically at the next launch.
@@ -96,7 +103,7 @@ Lighting,lighting,darkness_alpha,0.85
 ## Adding a setting or a tab
 
 1. Add a `TuningParam` sub-resource to `assets/data/tuning/detection_category.tres` (or `lighting_category.tres`).
-   Set `group`, `target`, `property`, `label`, `min_value`, `max_value`, `step`, `suffix`, and optionally `display_scale` and `is_list`.
+   Set `group`, `target`, `property`, `label`, `min_value`, `max_value`, `step`, `suffix`, and optionally `display_scale`, `is_list` or `is_toggle` (a bool property, shown as an on/off switch).
 2. For a new tab, create a new `TuningCategory` `.tres` and add it to `tuning_categories` on the `Level01` root node.
 3. For a new target resource, register it in the `targets` dictionary in `src/levels/level.gd`.
    If the game must react live, connect to the resource's `changed` signal.
