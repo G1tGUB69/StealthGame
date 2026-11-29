@@ -126,6 +126,33 @@ The chameleon makes noises. Each enemy hears a noise only if it happens inside t
 | Green | 52 | 3 m | the ledge (Guard 2), with the wall-mounted switch |
 | Indigo | 74.6 | 3.85 m | the overpass above Guard 3 (fly on top) |
 
+### Tongue (`Tongue`, values in `player_tuning.tres` → Tongue)
+
+- **R / right mouse button** shoots the tongue up to `tongue_max_length` (**7 m**) from the mouth.
+  - Aim: `tongue_angle_deg` (65°) up-forward by default; **W** held = straight up; **S** held = straight ahead.
+  - Press again (or Space) while hanging to let go.
+- It acts on the **nearest** thing along its path. Switches, flies and guards count if the path passes within `tongue_target_radius` (0.7 m; ×1.3 for guards).
+
+| Hit | Effect |
+|---|---|
+| **Ceiling or platform underside** (world surface facing down) | Sticks. You **hang like a rope** (length = distance at impact, from 1.2 to 7 m) |
+| **Light switch** | Turns it **on or off** (dimming stays on F) |
+| **Fly** | Pulls it in and **eats** it: `fly_life` life, and its respawn timer starts |
+| **Guard** | Shows its **"?"** only. No damage, no suspicion, no turning |
+| A wall or floor, or nothing | The tongue flicks out and back |
+
+- **Hanging**:
+  - Gravity still applies, and the rope keeps you within its length (`Tongue.constrain_to_rope`).
+  - **A/D** push the swing (`tongue_swing_accel` 9 m/s²). **W/S** reel in or out (`tongue_reel_speed` 3 m/s).
+  - **Space or R** let go with `tongue_release_boost` (+4 m/s up). The swing's sideways momentum is kept for 0.4 s, so you can fling yourself onto platforms.
+- Sticking makes a **small noise**. Hanging is silent.
+- Can't use it while blended or hidden in a prop. Shooting it while climbing lets go of the wall.
+- Grapple points in level 01:
+  - `Beam_Gap` (x 32, y 6.4), over the gap;
+  - `Beam_ColorWall` (x 45, y 7.2), above the color wall;
+  - `Beam_Ledge` (x 70.5, y 7.4), between the ledge and the overpass;
+  - every platform underside (steps, the perch, the overpass).
+
 ### Flies (`assets/data/pickups/pickup_tuning.tres`)
 
 - Buzzing, glowing pickups. Touch one to eat it for `fly_life` (**+15 life**, capped at max life). It comes back after `fly_respawn_time` (**30 s**; 0 = never).

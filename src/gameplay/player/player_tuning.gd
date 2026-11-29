@@ -56,6 +56,24 @@ extends Resource
 ## After jumping off a wall, seconds before it can be grabbed again.
 @export var climb_regrab_delay: float = 0.3
 
+@export_group("Tongue")
+## Reach of the tongue, m.
+@export var tongue_max_length: float = 7.0
+## Default aim: degrees above horizontal, toward the facing side (W = straight up, S = straight ahead).
+@export var tongue_angle_deg: float = 65.0
+## Shortest rope when reeling in, m.
+@export var tongue_min_length: float = 1.2
+## Reel in/out speed (W/S while hanging), m/s.
+@export var tongue_reel_speed: float = 3.0
+## Swing push from A/D while hanging, m/s².
+@export var tongue_swing_accel: float = 9.0
+## Extra upward speed when letting go, m/s.
+@export var tongue_release_boost: float = 4.0
+## How close the tongue must pass to a switch, fly or guard to hit it, m.
+@export var tongue_target_radius: float = 0.7
+## How long a tongue flick stays visible, s.
+@export var tongue_show_time: float = 0.15
+
 @export_group("Life")
 ## Maximum (and starting) life.
 @export var max_life: float = 100.0

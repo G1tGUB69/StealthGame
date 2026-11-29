@@ -54,6 +54,17 @@ Tip: press **H** in game to see each guard's three hearing zones while you tweak
 
 Oxygen changes apply the next time you get into a prop.
 
+### Movement
+| Group | Setting | Property | Range |
+|---|---|---|---|
+| Climbing | Climb speed / Sideways speed on a wall / Top hop | `player.climb_speed`, `climb_side_speed`, `climb_top_hop` | 0.5 to 8, 0 to 5, 2 to 12 m/s |
+| Tongue | Tongue reach | `player.tongue_max_length` | 2 to 15 m |
+| Tongue | Default aim angle | `player.tongue_angle_deg` | 20 to 90° |
+| Tongue | Reel speed | `player.tongue_reel_speed` | 0.5 to 8 m/s |
+| Tongue | Swing push | `player.tongue_swing_accel` | 0 to 25 m/s² |
+| Tongue | Let-go boost | `player.tongue_release_boost` | 0 to 12 m/s |
+| Tongue | Hit radius (switch, fly, guard) | `player.tongue_target_radius` | 0.2 to 2 m |
+
 ## Buttons
 
 - **Save**: writes every value to `user://tuning.cfg`, which loads automatically at the next launch.

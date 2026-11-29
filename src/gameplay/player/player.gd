@@ -13,6 +13,10 @@ extends CharacterBody3D
 ## Holding [code]climb_up[/code] (W/↑) at a [ClimbWall] grabs it: climb with
 ## W/S, shuffle with A/D, Space jumps off, and at the top the player hops
 ## onto the ledge. Light switches stay usable on a wall (climbing or blended).
+## [code]tongue[/code] (R / right click) shoots the tongue (up-forward; W = up,
+## S = ahead): it sticks to ceilings to swing like a rope (A/D swing, W/S reel,
+## Space/R let go), toggles light switches on/off, eats flies, and only makes
+## guards show "?" (no damage, no suspicion).
 
 signal crouch_changed(is_crouching: bool)
 signal hidden_changed(is_hidden: bool)
@@ -40,6 +44,10 @@ signal died
 signal climbing_changed(wall: ClimbWall)
 ## Life gained from a pickup (e.g. a fly).
 signal healed(amount: float)
+## The tongue hit something: "ceiling", "switch", "fly", "guard" or "miss".
+signal tongue_used(kind: String)
+## Started (true) or stopped (false) hanging from the tongue.
+signal swinging_changed(is_swinging: bool)
 signal respawned
 
 @export var tuning: PlayerTuning
@@ -66,6 +74,14 @@ var oxygen: float = 0.0
 var oxygen_capacity: float = 0.0
 ## True while holding onto a [ClimbWall].
 var is_climbing: bool = false
+## True while hanging from the tongue.
+var is_swinging: bool = false
+
+var _anchor: Vector3
+var _rope_length: float = 0.0
+var _tongue: Tongue
+var _tongue_flash_timer: float = 0.0
+var _tongue_flash_end: Vector3
 
 var _climb_walls: Array[ClimbWall] = []
 var _climb_wall: ClimbWall
@@ -109,6 +125,8 @@ func _ready() -> void:
 	_set_body_height(tuning.stand_height)
 	set_color_index(tuning.start_color_index)
 	life = tuning.max_life
+	_tongue = Tongue.new()
+	add_child(_tongue)
 	tuning.changed.connect(func() -> void: set_life(life)) # re-clamp if max life is tweaked
 
 
@@ -135,15 +153,21 @@ func _physics_process(delta: float) -> void:
 	elif light_switch != null and Input.is_action_just_pressed(&"dim_light"):
 		light_switch.cycle_dim()
 	_regenerate_life(delta)
+	if Input.is_action_just_pressed(&"tongue"):
+		if is_swinging:
+			release_tongue()
+		elif not is_blended:
+			fire_tongue()
+	_update_tongue_visual(delta)
 
 	var climb_input := Input.get_axis(&"climb_down", &"climb_up")
-	if Input.is_action_just_pressed(&"blend"):
+	if Input.is_action_just_pressed(&"blend") and not is_swinging:
 		toggle_blend()
 	elif is_blended and (not is_zero_approx(axis) or Input.is_action_just_pressed(&"jump")
 			or (is_climbing and not is_zero_approx(climb_input))):
 		unblend()
 
-	if not is_climbing and not is_blended and _can_grab_wall():
+	if not is_climbing and not is_blended and not is_swinging and _can_grab_wall():
 		start_climbing(get_climb_wall_in_reach())
 
 	if is_blended:
@@ -153,6 +177,8 @@ func _physics_process(delta: float) -> void:
 		_jump_buffer_timer = 0.0
 	elif is_climbing:
 		_process_climbing(delta, axis, climb_input)
+	elif is_swinging:
+		_process_swinging(delta, axis, climb_input)
 	else:
 		_update_crouch(Input.is_action_pressed(&"crouch"))
 		var max_speed := tuning.crouch_speed if is_crouching else tuning.run_speed
@@ -180,6 +206,116 @@ func _physics_process(delta: float) -> void:
 		respawn()
 	_update_hidden()
 	_update_light_level()
+
+
+## Mouth position: where the tongue starts.
+func get_mouth_position() -> Vector3:
+	return global_position + Vector3(0.35 * facing, _capsule.height * 0.8, 0.0)
+
+
+## Shoots the tongue along the current aim and acts on the first thing hit:
+## ceiling → hang (swing); light switch → on/off; fly → eat; guard → "?".
+func fire_tongue() -> void:
+	var origin := get_mouth_position()
+	var dir := Tongue.aim_direction(facing, Input.is_action_pressed(&"climb_up"),
+		Input.is_action_pressed(&"climb_down"), tuning.tongue_angle_deg)
+	var reach := tuning.tongue_max_length
+	var end := origin + dir * reach
+	var kind := "miss"
+	var best := reach
+	var target: Node = null
+	var query := PhysicsRayQueryParameters3D.create(origin, end, 1) # world layer
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if not hit.is_empty():
+		best = origin.distance_to(hit["position"])
+		var normal: Vector3 = hit["normal"]
+		kind = "ceiling" if normal.y < -0.5 else "miss"
+	var radius := tuning.tongue_target_radius
+	for node: Node in get_tree().get_nodes_in_group(&"light_switch"):
+		var sw := node as LightSwitch
+		var d := Tongue.hit_distance(sw.get_plate_position(), origin, end, radius)
+		if d < best:
+			best = d
+			kind = "switch"
+			target = sw
+	for node: Node in get_tree().get_nodes_in_group(&"fly"):
+		var fly := node as FlyPickup
+		if not fly.is_available():
+			continue
+		var d := Tongue.hit_distance(fly.global_position, origin, end, radius)
+		if d < best:
+			best = d
+			kind = "fly"
+			target = fly
+	for node: Node in get_tree().get_nodes_in_group(&"guard"):
+		var guard := node as Guard
+		if not guard.visible:
+			continue
+		var d := Tongue.hit_distance(guard.get_body_center(), origin, end, radius * 1.3)
+		if d < best:
+			best = d
+			kind = "guard"
+			target = guard
+	var point := origin + dir * best
+	match kind:
+		"ceiling":
+			_attach_tongue(point)
+		"switch":
+			(target as LightSwitch).toggle() # on/off only; dimming stays on F
+		"fly":
+			(target as FlyPickup).eat(self)
+		"guard":
+			(target as Guard).show_question_mark()
+	if kind != "ceiling":
+		_tongue_flash_end = point
+		_tongue_flash_timer = tuning.tongue_show_time
+	tongue_used.emit(kind)
+
+
+## Lets go of the tongue rope, adding [member PlayerTuning.tongue_release_boost] upward.
+func release_tongue(boost: bool = true) -> void:
+	if not is_swinging:
+		return
+	is_swinging = false
+	_tongue.visible = false
+	if boost:
+		velocity.y = maxf(velocity.y, 0.0) + tuning.tongue_release_boost
+		_top_out_timer = tuning.climb_top_assist_time # keep the swing's momentum briefly
+	swinging_changed.emit(false)
+
+
+func _attach_tongue(anchor: Vector3) -> void:
+	stop_climbing()
+	_update_crouch(false)
+	is_swinging = true
+	_anchor = anchor
+	_rope_length = clampf(global_position.distance_to(anchor) - _capsule.height * 0.5,
+		tuning.tongue_min_length, tuning.tongue_max_length)
+	_jump_buffer_timer = 0.0
+	make_noise(StealthNoise.Loudness.SMALL) # tongue slap on the ceiling
+	swinging_changed.emit(true)
+
+
+func _process_swinging(delta: float, axis: float, climb_input: float) -> void:
+	if Input.is_action_just_pressed(&"jump"):
+		release_tongue()
+		return
+	velocity.x += axis * tuning.tongue_swing_accel * delta
+	_rope_length = clampf(_rope_length - climb_input * tuning.tongue_reel_speed * delta,
+		tuning.tongue_min_length, tuning.tongue_max_length)
+	var hold_point := global_position + Vector3.UP * (_capsule.height * 0.5)
+	velocity = Tongue.constrain_to_rope(hold_point, velocity, _anchor, _rope_length, delta)
+	_face(axis)
+
+
+func _update_tongue_visual(delta: float) -> void:
+	if is_swinging:
+		_tongue.show_between(get_mouth_position(), _anchor)
+	elif _tongue_flash_timer > 0.0:
+		_tongue_flash_timer -= delta
+		_tongue.show_between(get_mouth_position(), _tongue_flash_end)
+		if _tongue_flash_timer <= 0.0:
+			_tongue.visible = false
 
 
 ## The climbable wall the player can grab right now, or null.
@@ -271,6 +407,7 @@ func exit_hiding_reach(spot: HidingSpot) -> void:
 func enter_hiding(spot: HidingSpot) -> void:
 	if hiding_spot != null:
 		return
+	release_tongue(false)
 	unblend(true)
 	_update_crouch(false)
 	hiding_spot = spot
@@ -452,6 +589,7 @@ func exit_color_box(box: ColorBox) -> void:
 
 ## Sends the player back to [member spawn_position].
 func respawn() -> void:
+	release_tongue(false)
 	exit_hiding(true)
 	stop_climbing()
 	unblend(true)

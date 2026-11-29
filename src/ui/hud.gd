@@ -46,7 +46,7 @@ func _ready() -> void:
 	controls.anchor_top = 1.0
 	controls.anchor_bottom = 1.0
 	controls.offset_top = -34.0
-	controls.text = "A/D move   Space jump   S crouch   W climb   Q color wheel   1-7 color   B blend   E hide / light   F dim   H hearing   Esc camera   F2 tuning"
+	controls.text = "A/D move   Space jump   S crouch   W climb   R tongue   Q color wheel   1-7 color   B blend   E hide / light   F dim   H hearing   Esc camera   F2 tuning"
 	controls.modulate = Color(1, 1, 1, 0.7)
 	_message_label = _add_label(Vector2.ZERO, 40)
 	_make_full_width(_message_label, 0.0, 90.0)
@@ -86,6 +86,7 @@ func setup(player: Player, rig: CameraRig) -> void:
 		_refresh_switch_prompt())
 	player.oxygen_changed.connect(_on_oxygen_changed)
 	player.climbing_changed.connect(func(_w: ClimbWall) -> void: _refresh_status())
+	player.swinging_changed.connect(func(_s: bool) -> void: _refresh_status())
 	player.life_changed.connect(_on_life_changed)
 	_on_life_changed(player.life, player.tuning.max_life)
 	_refresh_status()
@@ -146,6 +147,9 @@ func _refresh_status() -> void:
 	if _player.is_in_hiding():
 		_status_label.text = "HIDING IN THE %s" % _player.hiding_spot.get_kind_name().to_upper()
 		_status_label.modulate = Color(0.5, 1.0, 0.8)
+	elif _player.is_swinging:
+		_status_label.text = "SWINGING  (A/D swing, W/S reel, Space let go)"
+		_status_label.modulate = Color(1.0, 0.65, 0.8)
 	elif _player.is_climbing and not _player.is_blended:
 		var wall := _player.get_climb_wall_in_reach()
 		_status_label.text = "CLIMBING%s" % ("" if wall == null else " (%s wall)" % palette.get_color_name(wall.color_index))

@@ -16,6 +16,7 @@
   - `LightZone.combined_level`
   - `Player.footstep_loudness`, `Player.is_loud_landing`
   - `HidingTuning.step_oxygen`, `HidingTuning.oxygen_for`
+  - `Tongue.aim_direction`, `Tongue.hit_distance`, `Tongue.constrain_to_rope`
   - `Guard.can_hear`, `GuardTuning.hearing_radius_for` / `hearing_suspicion_for`
 
 ## Scene tree (level_01.tscn)
@@ -57,6 +58,7 @@ Level01 (level.gd)
 | `LightZone` | `src/gameplay/lighting/light_zone.gd` | Lit area: on/off, dim steps, lamp, darkness overlay |
 | `LightSwitch` | `src/gameplay/lighting/light_switch.gd` | Controls zones (E toggles, F dims). Indicator light |
 | `LightingTuning` | `src/gameplay/lighting/lighting_tuning.gd` | Dim steps, outdoor light level, overlay and lamp values |
+| `Tongue` | `src/gameplay/player/tongue.gd` | Tongue visual, plus pure `aim_direction`, `hit_distance` and `constrain_to_rope` |
 | `ClimbWall` | `src/gameplay/climbing/climb_wall.gd` | A climbable ColorBox: grip slats, top height, exit side |
 | `FlyPickup` | `src/gameplay/pickups/fly_pickup.gd` | Bobbing fly. Heals on touch, respawns after a delay |
 | `PickupTuning` | `src/gameplay/pickups/pickup_tuning.gd` | Fly life and respawn. Pure `heal()` |
@@ -87,7 +89,8 @@ Level01 (level.gd)
 | `Guard` | `heard_noise(guard, loudness)` | (available for audio/VFX hooks) |
 | `Player` | `hiding_changed`, `hiding_in_reach_changed`, `oxygen_changed`, `life_changed` | HUD status, prompt, oxygen and life bars |
 | `Player` | `died` | level → "Out of air!", `respawn()`, `restore_life()` |
-| `Player` | `climbing_changed`, `healed` | HUD status |
+| `Player` | `climbing_changed`, `swinging_changed`, `healed` | HUD status |
+| `Player` | `tongue_used(kind)` | (available for audio/VFX hooks) |
 | `FlyPickup` | `eaten` | level → "Yum! +15 life" |
 | `Player` | `respawned` | `CameraRig.snap_to_focus()` |
 | `Guard` / `ChromaGuard` | `player_spotted` | level → HUD "SPOTTED!", `Player.respawn()` |

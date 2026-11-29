@@ -1,0 +1,108 @@
+[gd_resource type="Resource" script_class="TuningCategory" format=3]
+
+[ext_resource type="Script" path="res://src/core/tuning/tuning_category.gd" id="1_category"]
+[ext_resource type="Script" path="res://src/core/tuning/tuning_param.gd" id="2_param"]
+
+[sub_resource type="Resource" id="Param_00"]
+script = ExtResource("2_param")
+group = "Climbing"
+target = "player"
+property = &"climb_speed"
+label = "Climb speed"
+min_value = 0.5
+max_value = 8.0
+step = 0.1
+suffix = " m/s"
+
+[sub_resource type="Resource" id="Param_01"]
+script = ExtResource("2_param")
+group = "Climbing"
+target = "player"
+property = &"climb_side_speed"
+label = "Sideways speed on a wall"
+min_value = 0.0
+max_value = 5.0
+step = 0.1
+suffix = " m/s"
+
+[sub_resource type="Resource" id="Param_02"]
+script = ExtResource("2_param")
+group = "Climbing"
+target = "player"
+property = &"climb_top_hop"
+label = "Top hop"
+min_value = 2.0
+max_value = 12.0
+step = 0.5
+suffix = " m/s"
+
+[sub_resource type="Resource" id="Param_03"]
+script = ExtResource("2_param")
+group = "Tongue"
+target = "player"
+property = &"tongue_max_length"
+label = "Tongue reach"
+min_value = 2.0
+max_value = 15.0
+step = 0.5
+suffix = " m"
+
+[sub_resource type="Resource" id="Param_04"]
+script = ExtResource("2_param")
+group = "Tongue"
+target = "player"
+property = &"tongue_angle_deg"
+label = "Default aim angle"
+min_value = 20.0
+max_value = 90.0
+step = 1.0
+suffix = "°"
+
+[sub_resource type="Resource" id="Param_05"]
+script = ExtResource("2_param")
+group = "Tongue"
+target = "player"
+property = &"tongue_reel_speed"
+label = "Reel speed"
+min_value = 0.5
+max_value = 8.0
+step = 0.1
+suffix = " m/s"
+
+[sub_resource type="Resource" id="Param_06"]
+script = ExtResource("2_param")
+group = "Tongue"
+target = "player"
+property = &"tongue_swing_accel"
+label = "Swing push"
+min_value = 0.0
+max_value = 25.0
+step = 0.5
+suffix = " m/s²"
+
+[sub_resource type="Resource" id="Param_07"]
+script = ExtResource("2_param")
+group = "Tongue"
+target = "player"
+property = &"tongue_release_boost"
+label = "Let-go boost"
+min_value = 0.0
+max_value = 12.0
+step = 0.5
+suffix = " m/s"
+
+[sub_resource type="Resource" id="Param_08"]
+script = ExtResource("2_param")
+group = "Tongue"
+target = "player"
+property = &"tongue_target_radius"
+label = "Hit radius (switch, fly, guard)"
+min_value = 0.2
+max_value = 2.0
+step = 0.05
+suffix = " m"
+
+[resource]
+script = ExtResource("1_category")
+title = "Movement"
+params = Array[ExtResource("2_param")]([SubResource("Param_00"), SubResource("Param_01"), SubResource("Param_02"), SubResource("Param_03"), SubResource("Param_04"), SubResource("Param_05"), SubResource("Param_06"), SubResource("Param_07"), SubResource("Param_08")])

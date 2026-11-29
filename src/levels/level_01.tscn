@@ -30,6 +30,7 @@
 [ext_resource type="Script" path="res://src/gameplay/climbing/climb_wall.gd" id="28_climbwall"]
 [ext_resource type="Script" path="res://src/gameplay/pickups/fly_pickup.gd" id="29_fly"]
 [ext_resource type="Resource" path="res://assets/data/pickups/pickup_tuning.tres" id="30_pickuptuning"]
+[ext_resource type="Resource" path="res://assets/data/tuning/movement_category.tres" id="31_cat_movement"]
 
 [sub_resource type="Environment" id="Environment_main"]
 background_mode = 1
@@ -44,6 +45,9 @@ albedo_color = Color(0.36, 0.4, 0.5, 1)
 [sub_resource type="StandardMaterial3D" id="Mat_backdrop"]
 albedo_color = Color(0.13, 0.14, 0.2, 1)
 
+[sub_resource type="StandardMaterial3D" id="Mat_beam"]
+albedo_color = Color(0.5, 0.36, 0.22, 1)
+
 [sub_resource type="StandardMaterial3D" id="Mat_crate"]
 albedo_color = Color(0.55, 0.38, 0.22, 1)
 
@@ -54,7 +58,7 @@ guard_tuning = ExtResource("17_guardtuning")
 chroma_guard_tuning = ExtResource("18_chromatuning")
 hiding_tuning = ExtResource("26_hidingtuning")
 pickup_tuning = ExtResource("30_pickuptuning")
-tuning_categories = Array[ExtResource("22_catscript")]([ExtResource("19_cat_detection"), ExtResource("20_cat_lighting"), ExtResource("23_cat_hearing"), ExtResource("27_cat_survival")])
+tuning_categories = Array[ExtResource("22_catscript")]([ExtResource("19_cat_detection"), ExtResource("20_cat_lighting"), ExtResource("23_cat_hearing"), ExtResource("27_cat_survival"), ExtResource("31_cat_movement")])
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_main")
@@ -142,6 +146,24 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.5, 5.25, 0)
 use_collision = true
 size = Vector3(4, 0.5, 4)
 material = SubResource("Mat_platform")
+
+[node name="Beam_Gap" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 6.4, 0)
+use_collision = true
+size = Vector3(2.5, 0.4, 2)
+material = SubResource("Mat_beam")
+
+[node name="Beam_ColorWall" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 7.2, 0)
+use_collision = true
+size = Vector3(2.5, 0.4, 2)
+material = SubResource("Mat_beam")
+
+[node name="Beam_Ledge" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70.5, 7.4, 0)
+use_collision = true
+size = Vector3(2.5, 0.4, 2)
+material = SubResource("Mat_beam")
 
 [node name="ShadowZones" type="Node3D" parent="."]
 

@@ -91,6 +91,17 @@ func hear_noise(noise_position: Vector3, loudness: int) -> bool:
 	return true
 
 
+## Shows the "?" mark without adding suspicion or turning (e.g. a tongue tap).
+func show_question_mark() -> void:
+	_heard_timer = tuning.heard_mark_time
+	_question_mark.visible = true
+
+
+## World point of the guard's body centre (tongue target).
+func get_body_center() -> Vector3:
+	return global_position + Vector3.UP * 1.0
+
+
 ## Pure hearing test: is [param noise] within [param radius] of [param ear]?
 static func can_hear(ear: Vector3, noise: Vector3, radius: float) -> bool:
 	return ear.distance_to(noise) <= radius

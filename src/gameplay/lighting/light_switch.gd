@@ -18,6 +18,7 @@ var _indicator_material: StandardMaterial3D
 
 
 func _ready() -> void:
+	add_to_group(&"light_switch")
 	collision_layer = 0
 	collision_mask = 2
 	for path: NodePath in target_paths:
@@ -27,6 +28,11 @@ func _ready() -> void:
 			zone.light_changed.connect(func(_l: float) -> void: _refresh_indicator())
 	_build()
 	_refresh_indicator()
+
+
+## World position of the switch plate (tongue target).
+func get_plate_position() -> Vector3:
+	return global_position + Vector3(0.0, 1.2, plate_z)
 
 
 ## True if any controlled zone is lit.

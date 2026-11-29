@@ -17,6 +17,7 @@ var _available: bool = true
 
 
 func _ready() -> void:
+	add_to_group(&"fly")
 	collision_layer = 0
 	collision_mask = 2 # player layer
 	_base_y = position.y
@@ -50,13 +51,19 @@ func is_available() -> bool:
 	return _available
 
 
-func _on_body_entered(body: Node3D) -> void:
-	if not _available or not body is Player:
+## Eaten by [param player] (touch or tongue): heals and starts the respawn timer.
+func eat(player: Player) -> void:
+	if not _available:
 		return
-	(body as Player).heal(tuning.fly_life)
+	player.heal(tuning.fly_life)
 	_set_available(false)
 	_respawn_timer = tuning.fly_respawn_time
 	eaten.emit(self)
+
+
+func _on_body_entered(body: Node3D) -> void:
+	if body is Player:
+		eat(body as Player)
 
 
 func _set_available(available: bool) -> void:

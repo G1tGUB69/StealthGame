@@ -15,12 +15,13 @@ extends Node3D
 ##   --lights-off     start with every light zone switched off
 ##   --lights-dim=<i> start every light zone at dim step i (0 = 100%, 3 = 25%)
 ##   --tuning-menu    open the Tuning menu on start
-##   --tuning-tab=<i> select Tuning menu tab i (0 = Detection, 1 = Lighting, 2 = Hearing, 3 = Survival)
+##   --tuning-tab=<i> select Tuning menu tab i (0 = Detection, 1 = Lighting, 2 = Hearing, 3 = Survival, 4 = Movement)
 ##   --default-tuning ignore tuning saved in user://tuning.cfg
 ##   --hearing-zones  show every guard's hearing zones on start (H toggles)
 ##   --make-noise=<l> make one noise of loudness l (0 small, 1 fair, 2 big) after 0.6 s
 ##   --hide           get into the hiding prop in reach of the spawn point after 0.2 s
 ##   --climb          grab the climb wall in reach of the spawn point after 0.2 s
+##   --tongue         shoot the tongue after 0.4 s (combine with --hold=climb_up / crouch to aim)
 ##   --no-guards      disable every guard (automated movement checks)
 ##   --hold=<action>  hold an input action from 0.3 s on (e.g. climb_up), for automated checks
 
@@ -34,7 +35,7 @@ extends Node3D
 @export var hiding_tuning: HidingTuning
 ## Fly (and future pickup) values.
 @export var pickup_tuning: PickupTuning
-## Tabs of the Tuning menu (Detection, Lighting, Hearing, Survival).
+## Tabs of the Tuning menu (Detection, Lighting, Hearing, Survival, Movement).
 @export var tuning_categories: Array[TuningCategory] = []
 
 var tuning_store: TuningStore
@@ -127,6 +128,8 @@ func _apply_launch_args(args: PackedStringArray) -> void:
 		for guard: Guard in _guards:
 			guard.process_mode = Node.PROCESS_MODE_DISABLED
 			guard.visible = false
+	if "--tongue" in args:
+		get_tree().create_timer(0.4).timeout.connect(player.fire_tongue)
 	if "--climb" in args:
 		get_tree().create_timer(0.2).timeout.connect(func() -> void:
 			player.start_climbing(player.get_climb_wall_in_reach()))
