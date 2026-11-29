@@ -137,9 +137,23 @@ character or to fixed anchors.
 </details>
 
 <details>
+<summary><b>⏱️ Level timer & pause</b></summary>
+
+- **Timer**: a countdown at the top centre (4:00 by default). It turns red in the last 30 s.
+  - At 0 you get "Time's up!" and go back to the start, with full life and a fresh countdown.
+  - Reaching the exit stops it and shows your time.
+  - It stops while any menu is open.
+- **Pause (P)**: Resume, Restart level, Camera settings, Tuning, Quit game. P or Esc resumes.
+- The timer's on/off switch, time limit and red warning threshold are in the Tuning menu's **Level** tab.
+
+![Pause screen](docs/screenshots/pause_menu.png)
+
+</details>
+
+<details>
 <summary><b>🎛️ Tuning menu (F2)</b></summary>
 
-Live tweaking, organised in tabs. Every change applies at once.
+Live tweaking, organised in tabs, each with an icon. Every change applies at once.
 
 | Tab | What it tunes |
 |---|---|
@@ -149,10 +163,12 @@ Live tweaking, organised in tabs. Every change applies at once.
 | **Survival** | Max life, life regen, life per fly, fly respawn time, the trap, chest and wardrobe oxygen timers, and life lost per second without air |
 | **Movement** | Climb speeds, tongue reach, aim angle, reel speed, swing push, let-go boost and hit radius |
 | **Interface** | *Show stealth indicator* (on/off switch), plus the LOW and MEDIUM visibility thresholds |
+| **Level** | *Level timer* (on/off switch), time limit (it restarts the countdown) and the red warning threshold |
 
 Buttons: **Save** (loaded automatically next launch), **Export CSV…**, **Import CSV…** and **Reset tab to defaults**. See [docs/tuning.md](docs/tuning.md).
 
-![Tuning menu, Detection tab](docs/screenshots/tuning_detection.png)
+![Tuning menu with icons, Detection tab](docs/screenshots/tuning_icons_detection.png)
+![Tuning menu, Level tab](docs/screenshots/tuning_level.png)
 ![Tuning menu, Lighting tab](docs/screenshots/tuning_lighting.png)
 
 </details>
@@ -188,6 +204,7 @@ Buttons: **Save** (loaded automatically next launch), **Export CSV…**, **Impor
 | Dim light 100/75/50/25% (at a switch) | F |
 | Camera settings menu | Esc |
 | Tuning menu | F2 |
+| Pause | P |
 | Show/hide guards' hearing zones | H |
 | Zoom | Mouse wheel |
 | Toggle lock character/anchor | C |
@@ -224,7 +241,8 @@ Launch options go after `--`, for example `godot --path . -- --spawn-x=37.5 --co
 | `--lights-off` | Start with every light zone off |
 | `--lights-dim=<i>` | Start every light zone at dim step i (1 = 75%, 2 = 50%, 3 = 25%) |
 | `--tuning-menu` | Open the Tuning menu on start |
-| `--tuning-tab=<i>` | Tuning tab i (0 = Detection, 1 = Lighting, 2 = Hearing, 3 = Survival, 4 = Movement, 5 = Interface) |
+| `--tuning-tab=<i>` | Tuning tab i (0 = Detection, 1 = Lighting, 2 = Hearing, 3 = Survival, 4 = Movement, 5 = Interface, 6 = Level) |
+| `--pause` | Open the pause screen on start |
 | `--hearing-zones` | Show the guards' hearing zones on start |
 | `--make-noise=<l>` | Make one noise after 0.6 s (0 small, 1 fair, 2 big) |
 | `--hide` | Get into the hiding prop in reach of the spawn point (trap x 19, chest x 57, wardrobe x 77) |
@@ -288,6 +306,14 @@ godot --headless --path . -s res://tests/integration/tuning/tuning_csv_file_test
 godot --headless --path . -s res://tests/integration/ui/stealth_toggle_test.gd
 ```
 
+```powershell
+godot --headless --path . -s res://tests/unit/level/level_timer_test.gd
+```
+
+```powershell
+godot --headless --path . -s res://tests/integration/level/pause_timer_test.gd
+```
+
 They cover:
 - color distance on the wheel, including Violet wrapping round to Red;
 - Chroma Guard detection times for a match, a close color, a wrong color and no blend;
@@ -300,6 +326,7 @@ They cover:
 - climbing speed and top-out, and fly healing;
 - tongue aim, target picking and the rope constraint;
 - the stealth indicator's visibility rule and tiers, and on/off toggles (also in the real level);
+- the level countdown and time format; the timer freezing while paused in the real level;
 - tuning edits, dim-step add/remove, reset, and the CSV format (comma or semicolon) including a real file round-trip.
 
 </details>
@@ -309,6 +336,7 @@ They cover:
 
 ```
 project.godot
+assets/icons/ui/        Tuning menu icons (SVG)
 assets/data/            Tuning resources (.tres): camera, player, guards, rainbow palette, lighting, tuning menu tabs
 src/core/camera/        CameraRig + CameraSettings
 src/core/tuning/        TuningStore, TuningCategory, TuningParam
@@ -319,9 +347,9 @@ src/gameplay/pickups/   FlyPickup, PickupTuning
 src/gameplay/hiding/    HidingSpot (trap, chest, wardrobe), HidingTuning
 src/gameplay/lighting/  LightZone, LightSwitch, LightingTuning
 src/gameplay/stealth/   Guard, ChromaGuard, ShadowZone, StealthNoise, NoiseRings
-src/gameplay/level/     Goal
+src/gameplay/level/     Goal, LevelTimer
 src/levels/             Level scenes + level wiring script
-src/ui/                 HUD, stealth indicator, color wheel, camera settings menu, tuning menu
+src/ui/                 HUD, pause menu, stealth indicator, color wheel, camera settings menu, tuning menu
 tests/unit/             Headless unit tests
 tests/integration/      Headless integration tests (file I/O)
 docs/                   Design and technical documentation

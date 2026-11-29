@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://src/core/tuning/tuning_category.gd" id="1_category"]
 [ext_resource type="Script" path="res://src/core/tuning/tuning_param.gd" id="2_param"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui/lighting.svg" id="3_icon"]
 
 [sub_resource type="Resource" id="Param_dim_levels"]
 script = ExtResource("2_param")
@@ -43,4 +44,5 @@ step = 0.1
 [resource]
 script = ExtResource("1_category")
 title = "Lighting"
+icon = ExtResource("3_icon")
 params = Array[ExtResource("2_param")]([SubResource("Param_dim_levels"), SubResource("Param_darkness"), SubResource("Param_lamp_energy")])

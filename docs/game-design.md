@@ -186,6 +186,16 @@ The chameleon makes noises. Each enemy hears a noise only if it happens inside t
 | Chest | 8 s + 5 s = 13 s |
 | Wardrobe | 15 s + 5 s = 20 s |
 
+### Level timer & pause (`assets/data/level/level_timer_tuning.tres`)
+
+- **Countdown** from `time_limit` (240 s), shown at the top centre as `Time m:ss`. It turns red below `warning_time` (30 s).
+- At 0: "Time's up! Back to the start." The player respawns with full life and the countdown restarts.
+- Reaching the exit stops it and shows the time used.
+- `timer_enabled` off hides the timer and freezes it.
+- Changing `time_limit` in the Tuning menu restarts the countdown.
+- `LevelTimer` is a normal pausable node, so it stops while any menu (pause, camera, tuning) pauses the game.
+- **Pause (P)**: Resume, Restart level (reloads the scene), Camera settings, Tuning, Quit game. P or Esc resumes.
+
 ### Stealth indicator (`StealthMeter`, `assets/data/ui/hud_tuning.tres`)
 
 - `visibility = light_factor × color_factor`, from 0 (invisible) to 1 (fully exposed):

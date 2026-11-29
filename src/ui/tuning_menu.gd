@@ -10,8 +10,14 @@ extends CanvasLayer
 signal opened
 signal closed
 
-const PANEL_WIDTH := 500.0
+const PANEL_WIDTH := 760.0
 const CSV_DEFAULT_NAME := "chroma_chameleon_tuning.csv"
+const ICON_SIZE := 18
+const ICON_SAVE := preload("res://assets/icons/ui/save.svg")
+const ICON_EXPORT := preload("res://assets/icons/ui/export.svg")
+const ICON_IMPORT := preload("res://assets/icons/ui/import.svg")
+const ICON_RESET := preload("res://assets/icons/ui/reset.svg")
+const ICON_CLOSE := preload("res://assets/icons/ui/close.svg")
 
 var is_open: bool = false
 
@@ -116,6 +122,8 @@ func _build_ui() -> void:
 
 	_tabs = TabContainer.new()
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_tabs.add_theme_constant_override(&"icon_max_width", ICON_SIZE)
+	_tabs.add_theme_font_size_override(&"font_size", 14) # all 7 tabs fit without scrolling
 	box.add_child(_tabs)
 	for category: TuningCategory in _store.categories:
 		var scroll := ScrollContainer.new()
@@ -126,17 +134,19 @@ func _build_ui() -> void:
 		content.add_theme_constant_override(&"separation", 4)
 		scroll.add_child(content)
 		_tabs.add_child(scroll)
+		if category.icon != null:
+			_tabs.set_tab_icon(_tabs.get_tab_count() - 1, category.icon)
 
 	var file_row := HBoxContainer.new()
 	file_row.add_theme_constant_override(&"separation", 6)
-	_add_button(file_row, "Save", _on_save)
-	_add_button(file_row, "Export CSV…", func() -> void: _export_dialog.popup_centered(Vector2i(820, 520)))
-	_add_button(file_row, "Import CSV…", func() -> void: _import_dialog.popup_centered(Vector2i(820, 520)))
+	_add_button(file_row, "Save", _on_save, ICON_SAVE)
+	_add_button(file_row, "Export CSV…", func() -> void: _export_dialog.popup_centered(Vector2i(820, 520)), ICON_EXPORT)
+	_add_button(file_row, "Import CSV…", func() -> void: _import_dialog.popup_centered(Vector2i(820, 520)), ICON_IMPORT)
 	box.add_child(file_row)
 	var action_row := HBoxContainer.new()
 	action_row.add_theme_constant_override(&"separation", 6)
-	_add_button(action_row, "Reset tab to defaults", _on_reset_tab)
-	_add_button(action_row, "Close", close)
+	_add_button(action_row, "Reset tab to defaults", _on_reset_tab, ICON_RESET)
+	_add_button(action_row, "Close", close, ICON_CLOSE)
 	box.add_child(action_row)
 
 	_status = Label.new()
@@ -244,9 +254,12 @@ func _format(p: TuningParam, value: float) -> String:
 	return ("%." + str(decimals) + "f%s") % [shown, p.suffix]
 
 
-func _add_button(row: HBoxContainer, text: String, on_pressed: Callable) -> void:
+func _add_button(row: HBoxContainer, text: String, on_pressed: Callable, icon: Texture2D = null) -> void:
 	var button := Button.new()
 	button.text = text
+	if icon != null:
+		button.icon = icon
+		button.add_theme_constant_override(&"icon_max_width", ICON_SIZE)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.pressed.connect(on_pressed)
 	row.add_child(button)

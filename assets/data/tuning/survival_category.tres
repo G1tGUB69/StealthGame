@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://src/core/tuning/tuning_category.gd" id="1_category"]
 [ext_resource type="Script" path="res://src/core/tuning/tuning_param.gd" id="2_param"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui/survival.svg" id="3_icon"]
 
 [sub_resource type="Resource" id="Param_00"]
 script = ExtResource("2_param")
@@ -94,4 +95,5 @@ suffix = " s"
 [resource]
 script = ExtResource("1_category")
 title = "Survival"
+icon = ExtResource("3_icon")
 params = Array[ExtResource("2_param")]([SubResource("Param_00"), SubResource("Param_01"), SubResource("Param_02"), SubResource("Param_03"), SubResource("Param_04"), SubResource("Param_05"), SubResource("Param_fly_life"), SubResource("Param_fly_respawn")])

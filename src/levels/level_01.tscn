@@ -33,6 +33,10 @@
 [ext_resource type="Resource" path="res://assets/data/tuning/movement_category.tres" id="31_cat_movement"]
 [ext_resource type="Resource" path="res://assets/data/tuning/interface_category.tres" id="32_cat_interface"]
 [ext_resource type="Resource" path="res://assets/data/ui/hud_tuning.tres" id="33_hudtuning"]
+[ext_resource type="Resource" path="res://assets/data/tuning/level_category.tres" id="34_cat_level"]
+[ext_resource type="Resource" path="res://assets/data/level/level_timer_tuning.tres" id="35_timertuning"]
+[ext_resource type="Script" path="res://src/gameplay/level/level_timer.gd" id="36_timer"]
+[ext_resource type="Script" path="res://src/ui/pause_menu.gd" id="37_pause"]
 
 [sub_resource type="Environment" id="Environment_main"]
 background_mode = 1
@@ -61,7 +65,7 @@ chroma_guard_tuning = ExtResource("18_chromatuning")
 hiding_tuning = ExtResource("26_hidingtuning")
 pickup_tuning = ExtResource("30_pickuptuning")
 hud_tuning = ExtResource("33_hudtuning")
-tuning_categories = Array[ExtResource("22_catscript")]([ExtResource("19_cat_detection"), ExtResource("20_cat_lighting"), ExtResource("23_cat_hearing"), ExtResource("27_cat_survival"), ExtResource("31_cat_movement"), ExtResource("32_cat_interface")])
+tuning_categories = Array[ExtResource("22_catscript")]([ExtResource("19_cat_detection"), ExtResource("20_cat_lighting"), ExtResource("23_cat_hearing"), ExtResource("27_cat_survival"), ExtResource("31_cat_movement"), ExtResource("32_cat_interface"), ExtResource("34_cat_level")])
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_main")
@@ -421,3 +425,10 @@ script = ExtResource("13_wheel")
 
 [node name="TuningMenu" type="CanvasLayer" parent="."]
 script = ExtResource("21_tuningmenu")
+
+[node name="LevelTimer" type="Node" parent="."]
+script = ExtResource("36_timer")
+tuning = ExtResource("35_timertuning")
+
+[node name="PauseMenu" type="CanvasLayer" parent="."]
+script = ExtResource("37_pause")

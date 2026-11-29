@@ -77,6 +77,8 @@ Level01 (level.gd)
 | `TuningMenu` | `src/ui/tuning_menu.gd` | Tabbed tweaking UI, list editor for dim steps, file dialogs |
 | `StealthMeter` | `src/ui/stealth_meter.gd` | Visibility bar and breakdown. Pure `compute_visibility`, `tier_of`, `close_color_factor` |
 | `HudTuning` | `src/ui/hud_tuning.gd` | Interface options: stealth indicator on/off and thresholds |
+| `LevelTimer` / `LevelTimerTuning` | `src/gameplay/level/` | Countdown, `expired` signal. Pure `step_countdown`, `format_time` |
+| `PauseMenu` | `src/ui/pause_menu.gd` | P pause screen. Emits one signal per button; the level acts on them |
 | `Hud` | `src/ui/hud.gd` | Status, color swatch, blend quality, camera mode, messages |
 
 ## Signals
@@ -100,6 +102,8 @@ Level01 (level.gd)
 | `CameraRig` | `settings_changed` | menu sync, HUD camera label |
 | `GuardTuning` / `ChromaGuardTuning` | `changed` (emitted by TuningStore) | every guard rebuilds its vision cone |
 | `LightingTuning` | `changed` | every LightZone clamps its dim step and re-applies |
+| `LevelTimer` | `ticked`, `expired` | HUD timer; level → "Time's up!", respawn, restart |
+| `PauseMenu` | `restart_requested`, `camera_requested`, `tuning_requested`, `quit_requested` | level → reload scene, open a menu, quit |
 | `Goal` | `reached` | level → HUD "Level complete!" |
 
 ## Physics layers

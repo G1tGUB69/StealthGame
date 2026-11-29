@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="TuningCategory" format=3]
+
+[ext_resource type="Script" path="res://src/core/tuning/tuning_category.gd" id="1_category"]
+[ext_resource type="Script" path="res://src/core/tuning/tuning_param.gd" id="2_param"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui/level.svg" id="3_icon"]
+
+[sub_resource type="Resource" id="Param_enabled"]
+script = ExtResource("2_param")
+group = "Timer"
+target = "timer"
+property = &"timer_enabled"
+label = "Level timer"
+min_value = 0.0
+max_value = 1.0
+step = 1.0
+is_toggle = true
+
+[sub_resource type="Resource" id="Param_limit"]
+script = ExtResource("2_param")
+group = "Timer"
+target = "timer"
+property = &"time_limit"
+label = "Time limit (restarts the countdown)"
+min_value = 30.0
+max_value = 900.0
+step = 10.0
+suffix = " s"
+
+[sub_resource type="Resource" id="Param_warning"]
+script = ExtResource("2_param")
+group = "Timer"
+target = "timer"
+property = &"warning_time"
+label = "Red warning under"
+min_value = 0.0
+max_value = 120.0
+step = 5.0
+suffix = " s"
+
+[resource]
+script = ExtResource("1_category")
+title = "Level"
+icon = ExtResource("3_icon")
+params = Array[ExtResource("2_param")]([SubResource("Param_enabled"), SubResource("Param_limit"), SubResource("Param_warning")])

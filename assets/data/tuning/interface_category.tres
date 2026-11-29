@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://src/core/tuning/tuning_category.gd" id="1_category"]
 [ext_resource type="Script" path="res://src/core/tuning/tuning_param.gd" id="2_param"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui/interface.svg" id="3_icon"]
 
 [sub_resource type="Resource" id="Param_show_meter"]
 script = ExtResource("2_param")
@@ -41,4 +42,5 @@ display_scale = 100.0
 [resource]
 script = ExtResource("1_category")
 title = "Interface"
+icon = ExtResource("3_icon")
 params = Array[ExtResource("2_param")]([SubResource("Param_show_meter"), SubResource("Param_low"), SubResource("Param_medium")])

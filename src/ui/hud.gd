@@ -23,6 +23,8 @@ var _oxygen_label: Label
 var _oxygen_fill: StyleBoxFlat
 var _bars_box: VBoxContainer
 var _stealth_meter: StealthMeter
+var _timer_label: Label
+var _timer: LevelTimer
 var _player: Player
 var _rig: CameraRig
 
@@ -48,7 +50,7 @@ func _ready() -> void:
 	controls.anchor_top = 1.0
 	controls.anchor_bottom = 1.0
 	controls.offset_top = -34.0
-	controls.text = "A/D move   Space jump   S crouch   W climb   R tongue   Q color wheel   1-7 color   B blend   E hide / light   F dim   H hearing   Esc camera   F2 tuning"
+	controls.text = "A/D move   Space jump   S crouch   W climb   R tongue   Q color wheel   1-7 color   B blend   E hide / light   F dim   H hearing   Esc camera   F2 tuning   P pause"
 	controls.modulate = Color(1, 1, 1, 0.7)
 	_message_label = _add_label(Vector2.ZERO, 40)
 	_make_full_width(_message_label, 0.0, 90.0)
@@ -110,6 +112,23 @@ func setup_stealth_meter(guard_tuning: GuardTuning, chroma_tuning: ChromaGuardTu
 	_stealth_meter.setup(_player, guard_tuning, chroma_tuning, hud_tuning)
 	spacer.visible = _stealth_meter.visible
 	_stealth_meter.visibility_changed.connect(func() -> void: spacer.visible = _stealth_meter.visible)
+
+
+## Shows the level countdown at the top centre (hidden when the timer is off).
+func setup_timer(timer: LevelTimer) -> void:
+	_timer = timer
+	_timer_label = _add_label(Vector2.ZERO, 30)
+	_make_full_width(_timer_label, 0.0, 8.0)
+	timer.ticked.connect(func(_t: float) -> void: _refresh_timer())
+	timer.tuning.changed.connect(_refresh_timer)
+	_refresh_timer()
+
+
+func _refresh_timer() -> void:
+	var tuning := _timer.tuning
+	_timer_label.visible = tuning.timer_enabled
+	_timer_label.text = "Time  %s" % LevelTimer.format_time(_timer.time_left)
+	_timer_label.modulate = Color(1.0, 0.4, 0.35) if _timer.time_left <= tuning.warning_time else Color(1, 1, 1, 0.9)
 
 
 ## Shows the player's last noise; [param heard] adds "→ heard!" when a guard heard it.

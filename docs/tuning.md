@@ -72,6 +72,18 @@ Oxygen changes apply the next time you get into a prop.
 | Stealth indicator thresholds | LOW below | `hud.visibility_low` | 5 to 100% |
 | Stealth indicator thresholds | MEDIUM below (HIGH above) | `hud.visibility_medium` | 5 to 100% |
 
+### Level
+| Group | Setting | Property | Values |
+|---|---|---|---|
+| Timer | Level timer | `timer.timer_enabled` | on/off switch |
+| Timer | Time limit (restarts the countdown) | `timer.time_limit` | 30 to 900 s |
+| Timer | Red warning under | `timer.warning_time` | 0 to 120 s |
+
+## Icons
+
+Each tab and button has a white line icon (`assets/icons/ui/*.svg`, 24 px, drawn at 18 px).
+A tab's icon is the `icon` field of its `TuningCategory` `.tres`; a new tab without one simply shows its title.
+
 ## Buttons
 
 - **Save**: writes every value to `user://tuning.cfg`, which loads automatically at the next launch.

@@ -15,13 +15,14 @@ extends Node3D
 ##   --lights-off     start with every light zone switched off
 ##   --lights-dim=<i> start every light zone at dim step i (0 = 100%, 3 = 25%)
 ##   --tuning-menu    open the Tuning menu on start
-##   --tuning-tab=<i> select Tuning menu tab i (0 = Detection, 1 = Lighting, 2 = Hearing, 3 = Survival, 4 = Movement, 5 = Interface)
+##   --tuning-tab=<i> select Tuning menu tab i (0 = Detection, 1 = Lighting, 2 = Hearing, 3 = Survival, 4 = Movement, 5 = Interface, 6 = Level)
 ##   --default-tuning ignore tuning saved in user://tuning.cfg
 ##   --hearing-zones  show every guard's hearing zones on start (H toggles)
 ##   --make-noise=<l> make one noise of loudness l (0 small, 1 fair, 2 big) after 0.6 s
 ##   --hide           get into the hiding prop in reach of the spawn point after 0.2 s
 ##   --climb          grab the climb wall in reach of the spawn point after 0.2 s
 ##   --tongue         shoot the tongue after 0.4 s (combine with --hold=climb_up / crouch to aim)
+##   --pause          open the pause screen on start
 ##   --no-guards      disable every guard (automated movement checks)
 ##   --hold=<action>  hold an input action from 0.3 s on (e.g. climb_up), for automated checks
 
@@ -37,7 +38,7 @@ extends Node3D
 @export var pickup_tuning: PickupTuning
 ## Interface options (stealth indicator on/off).
 @export var hud_tuning: HudTuning
-## Tabs of the Tuning menu (Detection, Lighting, Hearing, Survival, Movement, Interface).
+## Tabs of the Tuning menu (Detection, Lighting, Hearing, Survival, Movement, Interface, Level).
 @export var tuning_categories: Array[TuningCategory] = []
 
 var tuning_store: TuningStore
@@ -53,6 +54,8 @@ var _hearing_zones_visible: bool = false
 @onready var goal: Goal = $Goal
 @onready var tuning_menu: TuningMenu = $TuningMenu
 @onready var noise_rings: NoiseRings = $NoiseRings
+@onready var level_timer: LevelTimer = $LevelTimer
+@onready var pause_menu: PauseMenu = $PauseMenu
 
 
 func _ready() -> void:
@@ -71,6 +74,12 @@ func _ready() -> void:
 		(fly as FlyPickup).eaten.connect(_on_fly_eaten)
 	hud.setup(player, camera_rig)
 	hud.setup_stealth_meter(guard_tuning, chroma_guard_tuning, hud_tuning)
+	hud.setup_timer(level_timer)
+	level_timer.expired.connect(_on_time_up)
+	pause_menu.restart_requested.connect(_restart_level)
+	pause_menu.camera_requested.connect(camera_menu.open)
+	pause_menu.tuning_requested.connect(tuning_menu.open)
+	pause_menu.quit_requested.connect(func() -> void: get_tree().quit())
 	camera_menu.setup(camera_rig)
 	color_wheel.setup(player.palette, player.color_index)
 	color_wheel.color_chosen.connect(player.set_color_index)
@@ -83,6 +92,7 @@ func _ready() -> void:
 		"hiding": hiding_tuning,
 		"pickups": pickup_tuning,
 		"hud": hud_tuning,
+		"timer": level_timer.tuning,
 	}
 	tuning_store = TuningStore.new(targets, tuning_categories)
 	if not "--default-tuning" in OS.get_cmdline_user_args():
@@ -151,6 +161,8 @@ func _apply_launch_args(args: PackedStringArray) -> void:
 		if arg.begins_with("--make-noise="):
 			var loudness := clampi(arg.get_slice("=", 1).to_int(), 0, 2)
 			get_tree().create_timer(0.6).timeout.connect(func() -> void: player.make_noise(loudness))
+	if "--pause" in args:
+		pause_menu.open()
 	if "--tuning-menu" in args:
 		tuning_menu.open()
 	for arg: String in args:
@@ -201,5 +213,21 @@ func _on_fly_eaten(_fly: FlyPickup) -> void:
 	hud.show_message("Yum! +%d life" % roundi(pickup_tuning.fly_life), Color(0.55, 1.0, 0.6), 1.0)
 
 
+func _on_time_up() -> void:
+	hud.show_message("Time's up! Back to the start.", Color(1.0, 0.5, 0.3))
+	player.respawn()
+	player.restore_life()
+	level_timer.restart()
+
+
+func _restart_level() -> void:
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
+
 func _on_goal_reached() -> void:
-	hud.show_message("Level complete!", Color(0.5, 1.0, 0.6), 0.0)
+	level_timer.stop()
+	var text := "Level complete!"
+	if level_timer.tuning.timer_enabled:
+		text += "  Time: %s" % LevelTimer.format_time(level_timer.elapsed)
+	hud.show_message(text, Color(0.5, 1.0, 0.6), 0.0)
