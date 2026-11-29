@@ -363,6 +363,7 @@ docs/                   Design and technical documentation
 - [Camera system](docs/camera-system.md): how the rig works, its settings, anchors and tuning
 - [Tuning](docs/tuning.md): the Tuning menu, the CSV format and how to add a tab
 - [Architecture](docs/architecture.md): scenes, scripts, signals and data flow
+- [UX review](docs/ux-review.md): the latest UI review and the UI redo backlog
 
 ## License
 
