@@ -169,8 +169,19 @@ max_value = 25.0
 step = 0.5
 suffix = " m/s"
 
+[sub_resource type="Resource" id="Param_bush_rustle"]
+script = ExtResource("2_param")
+group = "Player noise"
+target = "player"
+property = &"bush_step_interval"
+label = "Time between bush rustles (fair noise)"
+min_value = 0.1
+max_value = 1.5
+step = 0.05
+suffix = " s"
+
 [resource]
 script = ExtResource("1_category")
 title = "Hearing"
 icon = ExtResource("3_icon")
-params = Array[ExtResource("2_param")]([SubResource("Param_00"), SubResource("Param_01"), SubResource("Param_02"), SubResource("Param_03"), SubResource("Param_04"), SubResource("Param_05"), SubResource("Param_06"), SubResource("Param_07"), SubResource("Param_08"), SubResource("Param_09"), SubResource("Param_10"), SubResource("Param_11"), SubResource("Param_12"), SubResource("Param_13"), SubResource("Param_14")])
+params = Array[ExtResource("2_param")]([SubResource("Param_00"), SubResource("Param_01"), SubResource("Param_02"), SubResource("Param_03"), SubResource("Param_04"), SubResource("Param_05"), SubResource("Param_06"), SubResource("Param_07"), SubResource("Param_08"), SubResource("Param_09"), SubResource("Param_10"), SubResource("Param_11"), SubResource("Param_12"), SubResource("Param_13"), SubResource("Param_14"), SubResource("Param_bush_rustle")])

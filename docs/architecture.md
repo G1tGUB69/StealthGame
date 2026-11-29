@@ -30,6 +30,7 @@ Level01 (level.gd)
 ├── ColorWall          7 ColorBox areas (one per rainbow color)
 ├── Lights             LightZone ×3 (lamp, OmniLight3D, darkness overlay)
 ├── Switches           LightSwitch ×3 (target_paths → zones)
+├── Bushes             Bush ×4 (Green, Orange)
 ├── ClimbWalls         ClimbWall ×4 (Blue, Orange, Green, Indigo)
 ├── Flies              FlyPickup ×6
 ├── HidingSpots        HidingSpot ×3 (Trap, Chest, Wardrobe)
@@ -60,6 +61,7 @@ Level01 (level.gd)
 | `LightSwitch` | `src/gameplay/lighting/light_switch.gd` | Controls zones (E toggles, F dims). Indicator light |
 | `LightingTuning` | `src/gameplay/lighting/lighting_tuning.gd` | Dim steps, outdoor light level, overlay and lamp values |
 | `Tongue` | `src/gameplay/player/tongue.gd` | Tongue visual, plus pure `aim_direction`, `hit_distance` and `constrain_to_rope` |
+| `Bush` | `src/gameplay/color/bush.gd` | A walkable ColorBox (Green/Orange foliage). Pure `hides_from_all`, `covers_from_normal_guards` |
 | `ClimbWall` | `src/gameplay/climbing/climb_wall.gd` | A climbable ColorBox: grip slats, top height, exit side |
 | `FlyPickup` | `src/gameplay/pickups/fly_pickup.gd` | Bobbing fly. Heals on touch, respawns after a delay |
 | `PickupTuning` | `src/gameplay/pickups/pickup_tuning.gd` | Fly life and respawn. Pure `heal()` |

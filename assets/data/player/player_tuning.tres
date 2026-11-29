@@ -46,3 +46,5 @@ tongue_swing_accel = 9.0
 tongue_release_boost = 4.0
 tongue_target_radius = 0.7
 tongue_show_time = 0.15
+bush_move_speed = 2.0
+bush_step_interval = 0.45

@@ -103,8 +103,19 @@ max_value = 2.0
 step = 0.05
 suffix = " m"
 
+[sub_resource type="Resource" id="Param_bush_speed"]
+script = ExtResource("2_param")
+group = "Bush"
+target = "player"
+property = &"bush_move_speed"
+label = "Speed while blended in a bush"
+min_value = 0.5
+max_value = 5.0
+step = 0.1
+suffix = " m/s"
+
 [resource]
 script = ExtResource("1_category")
 title = "Movement"
 icon = ExtResource("3_icon")
-params = Array[ExtResource("2_param")]([SubResource("Param_00"), SubResource("Param_01"), SubResource("Param_02"), SubResource("Param_03"), SubResource("Param_04"), SubResource("Param_05"), SubResource("Param_06"), SubResource("Param_07"), SubResource("Param_08")])
+params = Array[ExtResource("2_param")]([SubResource("Param_00"), SubResource("Param_01"), SubResource("Param_02"), SubResource("Param_03"), SubResource("Param_04"), SubResource("Param_05"), SubResource("Param_06"), SubResource("Param_07"), SubResource("Param_08"), SubResource("Param_bush_speed")])

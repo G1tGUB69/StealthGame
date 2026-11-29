@@ -11,6 +11,11 @@ extends Guard
 ## [member tuning] must be a [ChromaGuardTuning].
 
 
+## The Chroma Guard judges color, so leaves don't fool it: its color rules apply.
+func sees_through_bush_cover() -> bool:
+	return true
+
+
 func current_detection_time() -> float:
 	var chroma := tuning as ChromaGuardTuning
 	return chroma.detection_time_for(player.get_blend_color_distance())

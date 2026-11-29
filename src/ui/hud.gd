@@ -183,14 +183,15 @@ func _status_text() -> Array:
 		return ["Climbing%s" % ("" if wall == null else " the %s wall" % palette.get_color_name(wall.color_index)),
 			Color(0.85, 0.95, 1.0)]
 	if _player.is_blended:
-		var wall := palette.get_color_name(_player.get_blend_box().color_index)
+		var color_name := palette.get_color_name(_player.get_blend_box().color_index)
+		var place := ("in the %s bush" if _player.is_blended_in_bush() else "on %s") % color_name
 		match _player.get_blend_color_distance():
 			0:
-				return ["Blended: perfect match on %s" % wall, Color(0.5, 1.0, 0.8)]
+				return ["Blended: perfect match %s" % place, Color(0.5, 1.0, 0.8)]
 			1:
-				return ["Blended: close color on %s" % wall, Color(1.0, 0.9, 0.5)]
+				return ["Blended: close color %s" % place, Color(1.0, 0.9, 0.5)]
 			_:
-				return ["Blended: wrong color on %s" % wall, Color(1.0, 0.6, 0.5)]
+				return ["Blended: wrong color %s" % place, Color(1.0, 0.6, 0.5)]
 	if _player.get_light_level() <= 0.0:
 		return ["In the dark", Color(0.6, 0.7, 1.0)]
 	if _player.is_hidden():

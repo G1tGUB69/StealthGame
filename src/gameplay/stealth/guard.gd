@@ -116,6 +116,8 @@ func set_hearing_zones_visible(zones_visible: bool) -> void:
 func can_see_player() -> bool:
 	if player == null or player.is_hidden():
 		return false
+	if player.is_bush_covered() and not sees_through_bush_cover():
+		return false # leaves hide a close-colored chameleon from normal guards
 	var eye := global_position + Vector3.UP * tuning.eye_height
 	var target := player.get_center()
 	var to_player := target - eye
@@ -128,6 +130,12 @@ func can_see_player() -> bool:
 		return false
 	var query := PhysicsRayQueryParameters3D.create(eye, target, tuning.sight_blocking_mask)
 	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+
+## Normal guards can't see a chameleon blended in a bush of a close color.
+## Override to return true for guards that judge color (see [ChromaGuard]).
+func sees_through_bush_cover() -> bool:
+	return false
 
 
 ## Seconds of continuous sight needed to catch the visible player right now.

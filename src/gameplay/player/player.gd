@@ -163,7 +163,8 @@ func _physics_process(delta: float) -> void:
 	var climb_input := Input.get_axis(&"climb_down", &"climb_up")
 	if Input.is_action_just_pressed(&"blend") and not is_swinging:
 		toggle_blend()
-	elif is_blended and (not is_zero_approx(axis) or Input.is_action_just_pressed(&"jump")
+	elif is_blended and (Input.is_action_just_pressed(&"jump")
+			or (not is_zero_approx(axis) and not is_blended_in_bush()) # bushes allow walking
 			or (is_climbing and not is_zero_approx(climb_input))):
 		unblend()
 
@@ -171,7 +172,11 @@ func _physics_process(delta: float) -> void:
 		start_climbing(get_climb_wall_in_reach())
 
 	if is_blended:
-		velocity.x = 0.0
+		if is_blended_in_bush():
+			velocity.x = move_toward(velocity.x, axis * tuning.bush_move_speed, tuning.ground_accel * delta)
+			_face(axis)
+		else:
+			velocity.x = 0.0
 		if is_climbing:
 			velocity.y = 0.0
 		_jump_buffer_timer = 0.0
@@ -488,7 +493,8 @@ func exit_switch(light_switch: LightSwitch) -> void:
 
 ## True while every guard is unable to see the player (crouched in shadow).
 func is_hidden() -> bool:
-	return hiding_spot != null or (is_crouching and _shadow_zone_count > 0)
+	return (hiding_spot != null or (is_crouching and _shadow_zone_count > 0)
+		or (is_blended_in_bush() and Bush.hides_from_all(get_blend_color_distance())))
 
 
 ## True while overlapping at least one [ShadowZone].
@@ -529,7 +535,7 @@ func toggle_blend() -> void:
 	elif _color_boxes.is_empty():
 		blend_failed.emit()
 	else:
-		_blend_into(_color_boxes.back())
+		_blend_into(_pick_blend_target())
 
 
 ## Steps out of the wall (a SMALL noise unless [param silent]).
@@ -551,12 +557,36 @@ func make_noise(loudness: StealthNoise.Loudness) -> void:
 
 
 ## Loudness of a footstep in the current state, or -1 for silent.
-## Running = FAIR, crouch-walking = SMALL, standing/airborne/blended = silent.
+## Moving inside a bush = FAIR (rustling, blended or not); running = FAIR;
+## crouch-walking = SMALL; standing, airborne or blended on a wall = silent.
 static func footstep_loudness(on_floor: bool, crouching: bool, blended: bool,
-		speed_x: float, min_speed: float) -> int:
-	if not on_floor or blended or absf(speed_x) < min_speed:
+		speed_x: float, min_speed: float, in_bush: bool = false) -> int:
+	if not on_floor or absf(speed_x) < min_speed:
+		return -1
+	if in_bush:
+		return StealthNoise.Loudness.FAIR
+	if blended:
 		return -1
 	return StealthNoise.Loudness.SMALL if crouching else StealthNoise.Loudness.FAIR
+
+
+## True while overlapping at least one [Bush].
+func is_in_bush() -> bool:
+	for box: ColorBox in _color_boxes:
+		if box is Bush:
+			return true
+	return false
+
+
+## True while blended into a [Bush] (the player can walk).
+func is_blended_in_bush() -> bool:
+	return is_blended and _blend_box is Bush
+
+
+## True while blended in a bush close enough in color that normal guards
+## can't see through the leaves ([method Bush.covers_from_normal_guards]).
+func is_bush_covered() -> bool:
+	return is_blended_in_bush() and Bush.covers_from_normal_guards(get_blend_color_distance())
 
 
 ## True when touching down at [param fall_speed] (m/s, positive = down) is a BIG landing.
@@ -598,13 +628,24 @@ func respawn() -> void:
 	respawned.emit()
 
 
+## The box to blend into: a [Bush] wins over a wall when both are in reach.
+func _pick_blend_target() -> ColorBox:
+	for i: int in range(_color_boxes.size() - 1, -1, -1):
+		if _color_boxes[i] is Bush:
+			return _color_boxes[i]
+	return _color_boxes.back()
+
+
 func _blend_into(box: ColorBox) -> void:
-	_update_crouch(false)
 	is_blended = true
 	_blend_box = box
-	velocity.x = 0.0
-	_visual.position.z = tuning.blend_depth
-	_visual.scale.z = tuning.blend_flatten
+	if box is Bush:
+		_update_crouch(true) # duck down inside the leaves; keep walking
+	else:
+		_update_crouch(false)
+		velocity.x = 0.0
+		_visual.position.z = tuning.blend_depth
+		_visual.scale.z = tuning.blend_flatten
 	blend_changed.emit(true, box)
 	make_noise(StealthNoise.Loudness.SMALL)
 
@@ -701,15 +742,21 @@ func _update_crouch(wants_crouch: bool) -> void:
 func _update_footsteps(delta: float) -> void:
 	if is_climbing:
 		return # climbing moves make their own noise
+	var in_bush := is_in_bush()
 	var loudness := footstep_loudness(is_on_floor(), is_crouching, is_blended,
-		velocity.x, tuning.step_min_speed)
+		velocity.x, tuning.step_min_speed, in_bush)
 	if loudness < 0:
 		_step_timer = 0.0 # the first step after starting to move sounds at once
 		return
 	_step_timer -= delta
 	if _step_timer <= 0.0:
 		make_noise(loudness)
-		_step_timer = tuning.crouch_step_interval if loudness == StealthNoise.Loudness.SMALL else tuning.run_step_interval
+		if in_bush:
+			_step_timer = tuning.bush_step_interval # rustling leaves
+		elif loudness == StealthNoise.Loudness.SMALL:
+			_step_timer = tuning.crouch_step_interval
+		else:
+			_step_timer = tuning.run_step_interval
 
 
 func _can_stand() -> bool:

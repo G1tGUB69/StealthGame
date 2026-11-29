@@ -23,7 +23,16 @@ character or to fixed anchors.
   - **Close color** (a neighbour on the wheel, e.g. Orange on a Red wall): it detects you slowly, in 5 s.
   - **Any other color**, or not blended: it detects you in **X = 1.5 s**.
 
+- **Bushes** (Green or Orange): blend in with **B** and you can **keep walking** inside, slowly. Moving inside a bush always rustles: a **fair** noise.
+
+| Your color vs the bush | Normal guards | Chroma Guard |
+|---|---|---|
+| Same | can't see you | can't see you |
+| Close (e.g. Red in Orange) | can't see you through the leaves | detects you slowly |
+| Wrong | see you | sees you |
+
 ![Wrong color: the Chroma Guard's cone turns red](docs/screenshots/chroma_wall.png)
+![Walking blended in the Green bush: the guard hears the rustle but can't see you](docs/screenshots/bush_green_moving.png)
 ![Color wheel](docs/screenshots/color_wheel.png)
 
 </details>
@@ -45,6 +54,7 @@ character or to fixed anchors.
 
 - Every enemy hears you inside a hearing zone that depends on how loud you are.
 - **Big** noise: jumping, or landing after a fall. **Fair** noise: every running step.
+- **Fair** noise also: moving inside a bush (rustling), blended or not.
 - **Small** noise:
   - blending in or out, and crouching down;
   - every crouch-walking step and every climbing move;
@@ -213,7 +223,7 @@ In game, press **P** to see this list on the pause screen.
 | Crouch | S, ↓ or Ctrl |
 | Color wheel | Hold Q, aim with the mouse, release (or click) |
 | Pick color directly | 1–7 (Red … Violet) |
-| Blend into wall / step out | B |
+| Blend into a wall or bush / step out | B (Space also steps out of a bush) |
 | Grab a climb wall / climb up, down | Hold W or ↑ / W, S |
 | Tongue: shoot / let go (aim: W up, S ahead) | R or right mouse button |
 | While hanging: swing / reel in, out / let go | A, D / W, S / Space or R |
@@ -289,6 +299,10 @@ godot --headless --path . -s res://tests/unit/color/chroma_detection_test.gd
 ```
 
 ```powershell
+godot --headless --path . -s res://tests/unit/color/bush_test.gd
+```
+
+```powershell
 godot --headless --path . -s res://tests/unit/lighting/lighting_test.gd
 ```
 
@@ -336,6 +350,7 @@ They cover:
 - color distance on the wheel, including Violet wrapping round to Red;
 - Chroma Guard detection times for a match, a close color, a wrong color and no blend;
 - color wheel segment picking;
+- bush cover by color and bush rustling;
 - light-scaled detection time (100/75/50/25% and full dark) and overlapping light zones;
 - camera follow math and settings clamping;
 - the guard vision cone test;
@@ -359,7 +374,7 @@ assets/data/            Tuning resources (.tres): camera, player, guards, rainbo
 src/core/camera/        CameraRig + CameraSettings
 src/core/tuning/        TuningStore, TuningCategory, TuningParam
 src/gameplay/player/    Chameleon player controller, scene, Tongue
-src/gameplay/color/     ChromaPalette, ColorBox (blendable wall)
+src/gameplay/color/     ChromaPalette, ColorBox (blendable wall), Bush (blendable, walkable cover)
 src/gameplay/climbing/  ClimbWall (climbable ColorBox)
 src/gameplay/pickups/   FlyPickup, PickupTuning
 src/gameplay/hiding/    HidingSpot (trap, chest, wardrobe), HidingTuning

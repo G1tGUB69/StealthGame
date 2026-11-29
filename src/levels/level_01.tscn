@@ -37,6 +37,7 @@
 [ext_resource type="Resource" path="res://assets/data/level/level_timer_tuning.tres" id="35_timertuning"]
 [ext_resource type="Script" path="res://src/gameplay/level/level_timer.gd" id="36_timer"]
 [ext_resource type="Script" path="res://src/ui/pause_menu.gd" id="37_pause"]
+[ext_resource type="Script" path="res://src/gameplay/color/bush.gd" id="38_bush"]
 
 [sub_resource type="Environment" id="Environment_main"]
 background_mode = 1
@@ -361,6 +362,32 @@ tuning = ExtResource("30_pickuptuning")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88.0, 1.2, 0)
 script = ExtResource("29_fly")
 tuning = ExtResource("30_pickuptuning")
+
+[node name="Bushes" type="Node3D" parent="."]
+
+[node name="Bush_Green_Guard1" type="Area3D" parent="Bushes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0, 0)
+script = ExtResource("38_bush")
+palette = ExtResource("11_palette")
+color_index = 3
+
+[node name="Bush_Orange_Chroma" type="Area3D" parent="Bushes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.0, 0, 0)
+script = ExtResource("38_bush")
+palette = ExtResource("11_palette")
+color_index = 1
+
+[node name="Bush_Green_Ledge" type="Area3D" parent="Bushes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63.5, 3, 0)
+script = ExtResource("38_bush")
+palette = ExtResource("11_palette")
+color_index = 3
+
+[node name="Bush_Orange_Guard3" type="Area3D" parent="Bushes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 83.5, 0, 0)
+script = ExtResource("38_bush")
+palette = ExtResource("11_palette")
+color_index = 1
 
 [node name="Guards" type="Node3D" parent="."]
 

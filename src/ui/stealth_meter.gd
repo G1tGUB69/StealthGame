@@ -110,6 +110,14 @@ static func tier_of(visibility: float, low: float, medium: float) -> String:
 func _color_text(distance: int, hidden: bool) -> String:
 	if _player.is_in_hiding():
 		return "inside a %s" % _player.hiding_spot.get_kind_name()
+	if _player.is_blended_in_bush():
+		match distance:
+			0:
+				return "bush, perfect match, hidden from all"
+			1:
+				return "bush, close: hidden from guards, Chroma Guard slowed"
+			_:
+				return "bush, wrong color, you stick out"
 	if hidden:
 		return "in shadow"
 	if distance == 0:

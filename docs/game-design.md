@@ -87,7 +87,7 @@ The chameleon makes noises. Each enemy hears a noise only if it happens inside t
 | Loudness | Made by | Guard zone | Chroma Guard zone | Suspicion added |
 |---|---|---|---|---|
 | **Big** | jumping, or landing at a fall speed of `landing_noise_min_speed` (6 m/s) or more | 11 m | 9 m | 0.6 |
-| **Fair** | each running step (every `run_step_interval` = 0.33 s) | 6 m | 5 m | 0.3 |
+| **Fair** | each running step (every `run_step_interval` = 0.33 s); moving inside a bush (every `bush_step_interval` = 0.45 s) | 6 m | 5 m | 0.3 |
 | **Small** | blending in, stepping out, crouching down, and each crouch-walking step (every 0.5 s) | 2.5 m | 2 m | 0.15 |
 
 - Silent: standing still, airborne steps, staying blended, and moving slower than `step_min_speed` (0.5 m/s).
@@ -105,6 +105,29 @@ The chameleon makes noises. Each enemy hears a noise only if it happens inside t
   - the HUD shows "Noise: BIG → heard!";
   - **H** draws each guard's three hearing zones.
 - All values are in `guard_tuning.tres`, `chroma_guard_tuning.tres` and `player_tuning.tres`, and editable live in the Tuning menu's **Hearing** tab.
+
+### Bushes (`Bush`, values in `player_tuning.tres` → Bush)
+
+- Leafy cover in the play lane, colored **Green** (index 3) or **Orange** (index 1). A Bush is a **ColorBox**, so **B** blends you in.
+  - Blending ducks you down inside the leaves; the front leaves sit in front of the chameleon.
+  - Unlike a wall, **you can keep walking** while blended, at `bush_move_speed` (2 m/s).
+  - **B** or **Space** steps out, and walking out of the bush ends the blend.
+  - When a bush and a color wall are both in reach, B picks the bush.
+- **Noise**: any movement inside a bush, blended or not, is a **FAIR** noise every `bush_step_interval` (0.45 s). Standing still is silent.
+- **Cover** while blended, by color distance to the bush (`Bush.hides_from_all`, `Bush.covers_from_normal_guards`):
+
+| Distance | Normal guards | Chroma Guard | Stealth indicator |
+|---|---|---|---|
+| 0 (same color) | can't see you | can't see you | HIDDEN |
+| 1 (close color) | can't see you through the leaves | its color rules: slow detection (5 s) | LOW (×0.3) |
+| 2+ (wrong color) | see you | see you (1.5 s) | light only |
+
+- Walking through a bush *without* blending gives no cover (but still rustles).
+- Level 01 has four:
+  - Green at x 23.5 (Guard 1's room);
+  - Orange at x 44 (the Chroma Guard's section, in front of the Blue wall);
+  - Green at x 63.5 (the ledge);
+  - Orange at x 83.5 (Guard 3's area).
 
 ### Climbable walls (`ClimbWall`, values in `player_tuning.tres` → Climbing)
 

@@ -40,6 +40,12 @@ extends Resource
 @export var blend_depth: float = -0.55
 ## Body depth scale while blended (flattened against the wall).
 @export var blend_flatten: float = 0.35
+@export_group("Bush")
+## Walking speed while blended in a [Bush], m/s.
+@export var bush_move_speed: float = 2.0
+## Seconds between rustles while moving inside a bush (each one is a FAIR noise).
+@export var bush_step_interval: float = 0.45
+
 @export_group("Climbing")
 ## Vertical climbing speed on a [ClimbWall], m/s.
 @export var climb_speed: float = 3.0
