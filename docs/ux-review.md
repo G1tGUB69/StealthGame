@@ -40,4 +40,4 @@ Still open, and needs the studio inputs listed above before a full review can pa
 
 - write the HUD/menu UX specs (`/ux-design hud`, one per menu);
 - commit an accessibility tier (`/ux-design accessibility`);
-- add gamepad navigation (not specified yet).
+- ~~add gamepad navigation~~ done: full joypad play, menu navigation (A / B / D-pad, LB / RB tabs), a start-screen controls choice, and prompts that follow keyboard or joypad mode.

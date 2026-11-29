@@ -22,6 +22,7 @@ const ICON_CLOSE := preload("res://assets/icons/ui/close.svg")
 var is_open: bool = false
 
 var _store: TuningStore
+var _hint: Label
 var _tabs: TabContainer
 var _status: Label
 var _export_dialog: FileDialog
@@ -41,6 +42,21 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif is_open and event.is_action_pressed(&"toggle_camera_menu"):
 		close() # Esc closes this menu instead of opening the camera one
 		get_viewport().set_input_as_handled()
+	elif is_open and event.is_action_pressed(&"ui_cancel") and not event is InputEventKey:
+		close() # joypad B
+		get_viewport().set_input_as_handled()
+	elif is_open and event.is_action_pressed(&"ui_prev_tab"):
+		show_tab(_tabs.current_tab - 1)
+		get_viewport().set_input_as_handled()
+	elif is_open and event.is_action_pressed(&"ui_next_tab"):
+		show_tab(_tabs.current_tab + 1)
+		get_viewport().set_input_as_handled()
+
+
+## Updates the close hint for keyboard or joypad prompts.
+func set_input_mode(joypad: bool) -> void:
+	if _hint != null:
+		_hint.text = "B: close  ·  LB / RB: tabs" if joypad else "F2 / Esc to close"
 
 
 ## Binds the menu to [param store] and builds one tab per category.
@@ -57,6 +73,7 @@ func open() -> void:
 	is_open = true
 	visible = true
 	get_tree().paused = true
+	_focus_first_control.call_deferred()
 	opened.emit()
 
 
@@ -76,9 +93,19 @@ func toggle() -> void:
 		open()
 
 
-## Selects tab [param index].
+## Selects tab [param index] (wraps around, so LB / RB cycle).
 func show_tab(index: int) -> void:
-	_tabs.current_tab = clampi(index, 0, _tabs.get_tab_count() - 1)
+	_tabs.current_tab = wrapi(index, 0, _tabs.get_tab_count())
+	if is_open:
+		_focus_first_control.call_deferred()
+
+
+# Gives keyboard/joypad focus to the first slider or switch of the open tab.
+func _focus_first_control() -> void:
+	for node: Node in _tab_content(_tabs.current_tab).get_children():
+		if node is Control and (node as Control).focus_mode != Control.FOCUS_NONE:
+			(node as Control).grab_focus()
+			return
 
 
 ## Rebuilds every tab from the store's current values.
@@ -110,8 +137,9 @@ func _build_ui() -> void:
 	title_row.add_child(title)
 	var hint := Label.new()
 	hint.text = "F2 / Esc to close"
-	hint.modulate = Color(1, 1, 1, 0.55)
+	hint.modulate = UiTheme.TEXT_DIM
 	title_row.add_child(hint)
+	_hint = hint
 	box.add_child(title_row)
 
 	_tabs = TabContainer.new()

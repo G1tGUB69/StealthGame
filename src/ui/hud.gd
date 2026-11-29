@@ -36,6 +36,8 @@ var _timer: LevelTimer
 var _player: Player
 var _rig: CameraRig
 var _last_lock_text: String = ""
+var _glyphs: InputGlyphs
+var _hint_label: Label
 
 
 func _ready() -> void:
@@ -97,6 +99,24 @@ func setup(player: Player, rig: CameraRig) -> void:
 	_refresh_prompt()
 
 
+## Makes the prompts and the hint use keyboard or joypad names from [param glyphs].
+func setup_input(glyphs: InputGlyphs) -> void:
+	_glyphs = glyphs
+	glyphs.mode_changed.connect(func(_m: InputGlyphs.Mode) -> void:
+		_refresh_hint()
+		_refresh_prompt())
+	_refresh_hint()
+	_refresh_prompt()
+
+
+func _key(action: String) -> String:
+	return "[%s]" % (_glyphs.name_of(action) if _glyphs != null else InputGlyphs.name_for(action, InputGlyphs.Mode.KEYBOARD))
+
+
+func _refresh_hint() -> void:
+	_hint_label.text = "%s  Pause & controls    ·    %s  Tuning" % [_glyphs.name_of("pause"), _glyphs.name_of("tuning")]
+
+
 ## Adds the stealth indicator under the life/oxygen bars (toggle: [member HudTuning.show_stealth_meter]).
 func setup_stealth_meter(guard_tuning: GuardTuning, chroma_tuning: ChromaGuardTuning,
 		hud_tuning: HudTuning) -> void:
@@ -149,14 +169,14 @@ func _refresh_timer() -> void:
 func _refresh_prompt() -> void:
 	var text := ""
 	if _player.is_in_hiding():
-		text = "[E]  Get out of the %s" % _player.hiding_spot.get_kind_name()
+		text = "%s  Get out of the %s" % [_key("interact"), _player.hiding_spot.get_kind_name()]
 	elif _player.get_hiding_spot_in_reach() != null:
 		var spot := _player.get_hiding_spot_in_reach()
-		text = "[E]  Hide in the %s  ·  %.0f s of air" % [spot.get_kind_name(), spot.get_oxygen()]
+		text = "%s  Hide in the %s  ·  %.0f s of air" % [_key("interact"), spot.get_kind_name(), spot.get_oxygen()]
 	elif _player.get_switch_in_reach() != null:
 		var level := _player.get_switch_in_reach().get_light_level()
 		var state := "off" if level <= 0.0 else "%d%%" % roundi(level * 100.0)
-		text = "Lights %s   ·   [E]  on / off   ·   [F]  dim" % state
+		text = "Lights %s   ·   %s  on / off   ·   %s  dim" % [state, _key("interact"), _key("dim_light")]
 	_prompt_label.text = text
 	_prompt_panel.visible = not text.is_empty()
 
@@ -302,6 +322,7 @@ func _build_prompt() -> void:
 
 func _build_hint() -> void:
 	var hint := _make_label(14)
+	_hint_label = hint
 	hint.text = "P  Pause & controls    ·    F2  Tuning"
 	hint.modulate = UiTheme.TEXT_DIM
 	var panel := UiTheme.hud_panel(hint)

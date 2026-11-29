@@ -37,9 +37,26 @@ func _ready() -> void:
 	visible = false
 
 
+## Right-stick tilt (0..1) needed to pick a segment on a joypad.
+const STICK_PICK_THRESHOLD := 0.5
+
+
 func _process(_delta: float) -> void:
 	if is_open and get_tree().paused:
 		close() # another menu paused the game
+	elif is_open:
+		_update_hover_from_stick()
+
+
+func _update_hover_from_stick() -> void:
+	for device: int in Input.get_connected_joypads():
+		var stick := Vector2(Input.get_joy_axis(device, JOY_AXIS_RIGHT_X), Input.get_joy_axis(device, JOY_AXIS_RIGHT_Y))
+		if stick.length() >= STICK_PICK_THRESHOLD:
+			var idx := index_for_offset(stick * 100.0, palette.count(), 30.0)
+			if idx != hovered_index:
+				hovered_index = idx
+				_canvas.queue_redraw()
+			return
 
 
 func _exit_tree() -> void:
@@ -62,6 +79,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if hovered_index >= 0:
 			choose(hovered_index)
 		close()
+	elif is_open and event is InputEventJoypadMotion:
+		pass # the right stick picks a segment (see _process); don't let it zoom the camera
 	elif is_open and event is InputEventMouseMotion:
 		_update_hover((event as InputEventMouseMotion).position)
 	elif is_open and event is InputEventMouseButton:

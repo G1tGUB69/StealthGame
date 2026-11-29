@@ -23,6 +23,8 @@ extends Node3D
 ##   --climb          grab the climb wall in reach of the spawn point after 0.2 s
 ##   --tongue         shoot the tongue after 0.4 s (combine with --hold=climb_up / crouch to aim)
 ##   --pause          open the pause screen on start
+##   --skip-start-menu  don't show the controls selection screen (also skipped headless)
+##   --input=<mode>   force prompts: keyboard, joypad or auto (not saved)
 ##   --no-guards      disable every guard (automated movement checks)
 ##   --hold=<action>  hold an input action from 0.3 s on (e.g. climb_up), for automated checks
 
@@ -56,6 +58,8 @@ var _hearing_zones_visible: bool = false
 @onready var noise_rings: NoiseRings = $NoiseRings
 @onready var level_timer: LevelTimer = $LevelTimer
 @onready var pause_menu: PauseMenu = $PauseMenu
+@onready var input_glyphs: InputGlyphs = $InputGlyphs
+@onready var start_menu: StartMenu = $StartMenu
 
 
 func _ready() -> void:
@@ -76,6 +80,11 @@ func _ready() -> void:
 	hud.setup_stealth_meter(guard_tuning, chroma_guard_tuning, hud_tuning)
 	hud.setup_timer(level_timer)
 	level_timer.expired.connect(_on_time_up)
+	hud.setup_input(input_glyphs)
+	pause_menu.setup_input(input_glyphs)
+	start_menu.setup(input_glyphs)
+	input_glyphs.mode_changed.connect(_on_input_mode_changed)
+	_on_input_mode_changed(input_glyphs.mode)
 	pause_menu.restart_requested.connect(_restart_level)
 	pause_menu.camera_requested.connect(camera_menu.open)
 	pause_menu.tuning_requested.connect(tuning_menu.open)
@@ -161,6 +170,23 @@ func _apply_launch_args(args: PackedStringArray) -> void:
 		if arg.begins_with("--make-noise="):
 			var loudness := clampi(arg.get_slice("=", 1).to_int(), 0, 3)
 			get_tree().create_timer(0.6).timeout.connect(func() -> void: player.make_noise(loudness))
+	var forced_input := ""
+	for arg: String in args:
+		if arg.begins_with("--input="):
+			forced_input = arg.get_slice("=", 1)
+	if forced_input == "joypad":
+		input_glyphs.preference = InputGlyphs.Preference.JOYPAD
+		input_glyphs.mode = InputGlyphs.Mode.JOYPAD
+		input_glyphs.mode_changed.emit(input_glyphs.mode)
+	elif forced_input == "keyboard":
+		input_glyphs.preference = InputGlyphs.Preference.KEYBOARD
+		input_glyphs.mode = InputGlyphs.Mode.KEYBOARD
+		input_glyphs.mode_changed.emit(input_glyphs.mode)
+	var opens_screen := false
+	for flag: String in ["--pause", "--tuning-menu", "--camera-menu", "--color-wheel"]:
+		opens_screen = opens_screen or flag in args
+	if not opens_screen and not "--skip-start-menu" in args and DisplayServer.get_name() != "headless":
+		start_menu.open()
 	if "--pause" in args:
 		pause_menu.open()
 	if "--tuning-menu" in args:
@@ -211,6 +237,17 @@ func _on_player_died() -> void:
 
 func _on_fly_eaten(_fly: FlyPickup) -> void:
 	hud.show_message("Yum! +%d life" % roundi(pickup_tuning.fly_life), Color(0.55, 1.0, 0.6), 1.0)
+
+
+## Points every key hint in the level at keyboard or joypad names.
+func _on_input_mode_changed(_mode: InputGlyphs.Mode) -> void:
+	var pad := input_glyphs.is_joypad()
+	var switch_text := "%s / %s" % [input_glyphs.name_of("interact"), input_glyphs.name_of("dim_light")]
+	for node: Node in get_tree().get_nodes_in_group(&"light_switch"):
+		(node as LightSwitch).set_prompt_text(switch_text)
+	($Geometry/Crawl_Sign as Label3D).text = "Crawl (hold %s)" % input_glyphs.name_of("crawl")
+	camera_menu.set_input_mode(pad)
+	tuning_menu.set_input_mode(pad)
 
 
 func _on_time_up() -> void:

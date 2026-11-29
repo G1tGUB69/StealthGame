@@ -18,6 +18,7 @@ var _sliders: Dictionary[String, HSlider] = {}
 var _value_labels: Dictionary[String, Label] = {}
 var _lock_option: OptionButton
 var _anchor_option: OptionButton
+var _hint: Label
 
 
 func _ready() -> void:
@@ -30,6 +31,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"toggle_camera_menu"):
 		toggle()
 		get_viewport().set_input_as_handled()
+	elif is_open and event.is_action_pressed(&"ui_cancel") and not event is InputEventKey:
+		close() # joypad B
+		get_viewport().set_input_as_handled()
+
+
+## Updates the hint line for keyboard or joypad prompts.
+func set_input_mode(joypad: bool) -> void:
+	if _hint != null:
+		_hint.text = "Right stick: zoom  ·  B: close" if joypad else "Wheel: zoom   C: lock toggle   V: next anchor"
 
 
 ## Binds the menu to [param rig] and builds the controls.
@@ -123,6 +133,7 @@ func _build_ui() -> void:
 	var hint := _make_label("Wheel: zoom   C: lock toggle   V: next anchor")
 	hint.modulate = UiTheme.TEXT_DIM
 	box.add_child(hint)
+	_hint = hint
 
 
 func _add_slider(parent: Control, key: String, caption: String,

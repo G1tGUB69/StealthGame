@@ -43,6 +43,8 @@ Level01 (level.gd)
 ├── Hud                CanvasLayer
 ├── CameraSettingsMenu CanvasLayer (layer 10)
 ├── ColorWheel         CanvasLayer (layer 5)
+├── InputGlyphs        Node (input mode and prompt names)
+├── StartMenu          CanvasLayer (layer 13)
 └── TuningMenu         CanvasLayer (layer 11)
 ```
 
@@ -82,6 +84,8 @@ Level01 (level.gd)
 | `LevelTimer` / `LevelTimerTuning` | `src/gameplay/level/` | Countdown, `expired` signal. Pure `step_countdown`, `format_time` |
 | `PauseMenu` | `src/ui/pause_menu.gd` | P pause screen. Emits one signal per button; the level acts on them |
 | `UiTheme` | `src/ui/ui_theme.gd` | Shared menu theme (panels, buttons, tabs, sliders, focus), `hud_panel()` backing panels, `header()` |
+| `InputGlyphs` | `src/ui/input_glyphs.gd` | Keyboard vs joypad mode (Auto / Keyboard / Joypad, saved to `user://input.cfg`), and the on-screen name of each action. `mode_changed` drives every prompt |
+| `StartMenu` | `src/ui/start_menu.gd` | Launch screen: choose the controls. Pauses until a choice is made; skipped headless |
 | `Hud` | `src/ui/hud.gd` | HUD panels: status (state, color, light, notices), timer, life/oxygen/visibility, context prompt, hint, centre messages |
 
 ## Signals

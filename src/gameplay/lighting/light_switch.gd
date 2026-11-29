@@ -15,6 +15,7 @@ extends Area3D
 var targets: Array[LightZone] = []
 
 var _indicator_material: StandardMaterial3D
+var _label: Label3D
 
 
 func _ready() -> void:
@@ -28,6 +29,12 @@ func _ready() -> void:
 			zone.light_changed.connect(func(_l: float) -> void: _refresh_indicator())
 	_build()
 	_refresh_indicator()
+
+
+## Sets the key hint shown above the switch (e.g. "E / F" or "X / Y").
+func set_prompt_text(text: String) -> void:
+	if _label != null:
+		_label.text = text
 
 
 ## World position of the switch plate (tongue target).
@@ -97,6 +104,7 @@ func _build() -> void:
 	add_child(indicator)
 
 	var label := Label3D.new()
+	_label = label
 	label.text = "E / F"
 	label.font_size = 40
 	label.pixel_size = 0.006

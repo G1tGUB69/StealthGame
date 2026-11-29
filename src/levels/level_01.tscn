@@ -38,6 +38,8 @@
 [ext_resource type="Script" path="res://src/gameplay/level/level_timer.gd" id="36_timer"]
 [ext_resource type="Script" path="res://src/ui/pause_menu.gd" id="37_pause"]
 [ext_resource type="Script" path="res://src/gameplay/color/bush.gd" id="38_bush"]
+[ext_resource type="Script" path="res://src/ui/input_glyphs.gd" id="39_glyphs"]
+[ext_resource type="Script" path="res://src/ui/start_menu.gd" id="40_start"]
 
 [sub_resource type="Environment" id="Environment_main"]
 background_mode = 1
@@ -474,3 +476,9 @@ tuning = ExtResource("35_timertuning")
 
 [node name="PauseMenu" type="CanvasLayer" parent="."]
 script = ExtResource("37_pause")
+
+[node name="InputGlyphs" type="Node" parent="."]
+script = ExtResource("39_glyphs")
+
+[node name="StartMenu" type="CanvasLayer" parent="."]
+script = ExtResource("40_start")

@@ -190,6 +190,20 @@ Buttons: **Save** (loaded automatically next launch), **Export CSV…**, **Impor
 </details>
 
 <details>
+<summary><b>🕹️ Joypad & controls selection</b></summary>
+
+- **Fully playable with a joypad** (Xbox-style names; a PlayStation pad works the same by position). The mapping is in **🎮 Controls** below.
+- **Start screen: "Choose your controls"**: **Keyboard & mouse**, **Joypad** or **Auto-detect**. Auto-detect switches to whatever you last touched. The choice is saved, and the pause screen's **Controls** button changes it later.
+- **The whole GUI follows the choice**: HUD prompts (`[X] on / off · [Y] dim`), the hint (*Start Pause & controls · R3 Tuning*), the pause screen's controls list, menu hints, the switch labels (*X / Y*) and the crawl sign (*hold LT*).
+- **Menus on the pad**: D-pad or stick to move and adjust sliders, A to select, B to go back, and LB / RB to switch Tuning tabs. The color wheel is aimed with the right stick.
+
+![Start screen: choose your controls](docs/screenshots/start_menu.png)
+![HUD in joypad mode](docs/screenshots/joypad_hud.png)
+![Pause screen with the joypad controls list](docs/screenshots/joypad_pause.png)
+
+</details>
+
+<details>
 <summary><b>🖥️ Interface</b></summary>
 
 - **HUD**: grouped on translucent panels.
@@ -220,30 +234,26 @@ Buttons: **Save** (loaded automatically next launch), **Export CSV…**, **Impor
 <details>
 <summary><b>🎮 Controls</b></summary>
 
-In game, press **P** to see this list on the pause screen.
+In game, press **P** (or **Start**) to see this list on the pause screen, in your chosen input mode.
 
-| Action | Keys |
-|---|---|
-| Move | A / D or ← / → |
-| Jump | Space, W or ↑ (hold for higher) |
-| Crouch | S, ↓ or Ctrl |
-| Crawl | Hold X |
-| Color wheel | Hold Q, aim with the mouse, release (or click) |
-| Pick color directly | 1–7 (Red … Violet) |
-| Blend into a wall or bush / step out | B (Space also steps out of a bush) |
-| Grab a climb wall / climb up, down | Hold W or ↑ / W, S |
-| Tongue: shoot / let go (aim: W up, S ahead) | R or right mouse button |
-| While hanging: swing / reel in, out / let go | A, D / W, S / Space or R |
-| Get in / out of a trap, chest or wardrobe (in reach) | E |
-| Light switch on/off (at a switch) | E |
-| Dim light 100/75/50/25% (at a switch) | F |
-| Camera settings menu | Esc |
-| Tuning menu | F2 |
-| Pause | P |
-| Show/hide guards' hearing zones | H |
-| Zoom | Mouse wheel |
-| Toggle lock character/anchor | C |
-| Next anchor | V |
+| Action | Keyboard & mouse | Joypad (Xbox names) |
+|---|---|---|
+| Move | A / D or ← / → | Left stick / D-pad |
+| Jump | Space, W or ↑ (hold for higher) | A |
+| Crouch / crawl | S, ↓ or Ctrl / hold X | Hold B / hold LT |
+| Grab a climb wall · climb | Hold W or ↑ · W, S | Left stick up · up / down |
+| Tongue (aim up / ahead) | R or right click (W / S) | RT (stick up / down) |
+| While hanging: swing · reel · let go | A, D · W, S · Space or R | Stick · stick up/down · A or RT |
+| Color wheel | Hold Q, aim with the mouse, release · 1–7 direct | Hold LB, aim with the right stick, release |
+| Blend into a wall or bush / step out | B | RB |
+| Hide in a prop · light switch on/off | E | X |
+| Dim the lights | F | Y |
+| Camera settings | Esc | Back |
+| Tuning menu | F2 | R3 |
+| Pause | P | Start |
+| Hearing zones | H | L3 |
+| Zoom · camera lock · next anchor | Mouse wheel · C · V | Right stick up / down |
+| Menus | Mouse, arrows, Enter, Esc | D-pad / stick, A, B; LB / RB switch tuning tabs |
 
 </details>
 
@@ -286,6 +296,8 @@ Launch options go after `--`, for example `godot --path . -- --spawn-x=37.5 --co
 | `--hold=<action>` | Hold an input action from 0.3 s on (e.g. `climb_up`) |
 | `--no-guards` | Disable every guard |
 | `--default-tuning` | Ignore tuning saved in `user://tuning.cfg` |
+| `--skip-start-menu` | Don't show the controls selection screen (it is also skipped headless) |
+| `--input=<mode>` | Force prompts to `keyboard`, `joypad` or `auto` for this run (not saved) |
 | `--default-camera` | Use default camera options and don't save them |
 
 </details>
@@ -354,6 +366,14 @@ godot --headless --path . -s res://tests/unit/level/level_timer_test.gd
 ```
 
 ```powershell
+godot --headless --path . -s res://tests/unit/ui/input_glyphs_test.gd
+```
+
+```powershell
+godot --headless --path . -s res://tests/integration/ui/input_mode_test.gd
+```
+
+```powershell
 godot --headless --path . -s res://tests/integration/level/pause_timer_test.gd
 ```
 
@@ -371,6 +391,7 @@ They cover:
 - tongue aim, target picking and the rope constraint;
 - the stealth indicator's visibility rule and tiers, and on/off toggles (also in the real level);
 - the level countdown and time format; the timer freezing while paused in the real level;
+- input-mode detection, prompt names, every action having a joypad event, and the real level's prompts switching between keyboard and joypad;
 - tuning edits, dim-step add/remove, reset, and the CSV format (comma or semicolon) including a real file round-trip.
 
 </details>
@@ -393,7 +414,7 @@ src/gameplay/lighting/  LightZone, LightSwitch, LightingTuning
 src/gameplay/stealth/   Guard, ChromaGuard, ShadowZone, StealthNoise, NoiseRings
 src/gameplay/level/     Goal, LevelTimer
 src/levels/             Level scenes + level wiring script
-src/ui/                 UiTheme (shared style), HUD, pause menu, stealth indicator, color wheel, camera settings menu, tuning menu
+src/ui/                 UiTheme (shared style), InputGlyphs, start menu, HUD, pause menu, stealth indicator, color wheel, camera settings menu, tuning menu
 tests/unit/             Headless unit tests
 tests/integration/      Headless integration tests (file I/O)
 docs/                   Design and technical documentation

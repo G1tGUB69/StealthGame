@@ -223,6 +223,14 @@ The chameleon makes noises. Each enemy hears a noise only if it happens inside t
 | Chest | 8 s + 5 s = 13 s |
 | Wardrobe | 15 s + 5 s = 20 s |
 
+### Controls & input modes (`InputGlyphs`)
+
+- Every action has a keyboard **and** a joypad binding in `project.godot`.
+  Xbox layout: A jump · B crouch · LT crawl · RT tongue · LB color wheel (right stick aims) · RB blend · X interact · Y dim · Start pause · Back camera · L3 hearing zones · R3 tuning · right stick Y zoom.
+- **Start screen** "Choose your controls": Keyboard & mouse / Joypad / Auto-detect, saved to `user://input.cfg`. The pause screen's *Controls* button cycles it.
+- **Auto-detect** switches on the last device used. A small stick tilt (< 0.4) or mouse jitter doesn't count.
+- Prompts ask `InputGlyphs.name_of(action)` and refresh on `mode_changed`: the HUD prompt and hint, the pause controls list, the menu hints, the switch `Label3D`s and the crawl sign.
+
 ### Level timer & pause (`assets/data/level/level_timer_tuning.tres`)
 
 - **Countdown** from `time_limit` (240 s), shown at the top centre as `Time m:ss`. It turns red below `warning_time` (30 s).
